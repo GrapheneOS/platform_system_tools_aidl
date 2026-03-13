@@ -1771,7 +1771,6 @@ bool AidlUnionDecl::CheckValid(const AidlTypenames& typenames) const {
   // now, visit self!
   bool success = true;
 
-  // TODO(b/170807936) do we need to allow ParcelableHolder in union?
   for (const auto& v : GetFields()) {
     if (v->GetType().GetName() == "ParcelableHolder") {
       AIDL_ERROR(*v) << "A union can't have a member of ParcelableHolder '" << v->GetName() << "'";
