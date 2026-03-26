@@ -269,7 +269,7 @@ func (g *aidlGenRule) generateBuildActionsForSingleAidl(ctx android.ModuleContex
 		if !strings.HasPrefix(baseDir, ctx.Config().SoongOutDir()) {
 			hashFile := android.ExistentPathForSource(ctx, baseDir, ".hash")
 			if hashFile.Valid() {
-				tail, _, err := tail.GetValueAndDeps(ctx.Config())
+				tail, _, _, err := tail.GetValueAndDeps(ctx.Config())
 				if err != nil {
 					ctx.ModuleErrorf("%s", err)
 				}
@@ -325,7 +325,7 @@ func (g *aidlGenRule) generateBuildActionsForSingleAidl(ctx android.ModuleContex
 		}
 		hashFile := android.ExistentPathForSource(ctx, previousApiDir, ".hash")
 		if hashFile.Valid() {
-			tail, _, err := tail.GetValueAndDeps(ctx.Config())
+			tail, _, _, err := tail.GetValueAndDeps(ctx.Config())
 			if err != nil {
 				ctx.ModuleErrorf("%s", err)
 			}
