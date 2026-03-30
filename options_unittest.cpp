@@ -553,5 +553,38 @@ TEST(OptionsTests, PreviousApiDir) {
   EXPECT_THAT(GetCapturedStderr(), testing::HasSubstr(expected_error));
 }
 
+TEST(OptionsTests, RejectEmptyInputFileLegacyJava) {
+  // Verifies that an empty string passed as an input file is rejected in legacy Java format.
+  const char* args[] = {
+      "aidl", "", nullptr,
+  };
+  CaptureStderr();
+  auto options = GetOptions(args);
+  EXPECT_FALSE(options->Ok());
+  EXPECT_THAT(GetCapturedStderr(), testing::HasSubstr("Input file is empty"));
+}
+
+TEST(OptionsTests, RejectEmptyInputFileLegacyCpp) {
+  // Verifies that an empty string passed as an input file is rejected in legacy C++ format.
+  const char* args[] = {
+      "aidl-cpp", "", "header_dir", "output_file", nullptr,
+  };
+  CaptureStderr();
+  auto options = GetOptions(args, Options::Language::CPP);
+  EXPECT_FALSE(options->Ok());
+  EXPECT_THAT(GetCapturedStderr(), testing::HasSubstr("Input file is empty"));
+}
+
+TEST(OptionsTests, RejectEmptyInputFileNewFormat) {
+  // Verifies that an empty string passed as an input file is rejected in the new format.
+  const char* args[] = {
+      "aidl", "--lang=java", "--out=out", "", nullptr,
+  };
+  CaptureStderr();
+  auto options = GetOptions(args);
+  EXPECT_FALSE(options->Ok());
+  EXPECT_THAT(GetCapturedStderr(), testing::HasSubstr("Input file is empty"));
+}
+
 }  // namespace aidl
 }  // namespace android
