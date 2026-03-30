@@ -1208,7 +1208,6 @@ bool AidlMethod::CheckValid(const AidlTypenames& typenames) const {
     return false;
   }
 
-  // TODO(b/156872582): Support it when ParcelableHolder supports every backend.
   if (GetType().GetName() == "ParcelableHolder") {
     AIDL_ERROR(this) << "ParcelableHolder cannot be a return type";
     return false;
