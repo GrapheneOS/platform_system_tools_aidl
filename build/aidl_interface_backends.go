@@ -88,7 +88,7 @@ func addCppLibrary(mctx android.DefaultableHookContext, i *aidlInterface, versio
 
 	importExportDependencies := []string{}
 	sharedLibDependency := commonProperties.Additional_shared_libraries
-	var headerLibs []string
+	headerLibs := commonProperties.Additional_header_libraries
 	var sdkVersion *string
 	var stl *string
 	var cpp_std *string
@@ -255,6 +255,7 @@ func addCppAnalyzerLibrary(mctx android.DefaultableHookContext, i *aidlInterface
 		Generated_headers:         []string{cppAnalyzerSourceGen},
 		Export_generated_headers:  []string{cppAnalyzerSourceGen},
 		Shared_libs:               append(append(importExportDependencies, i.versionedName(version)+"-"+langCpp), commonProperties.Additional_shared_libraries...),
+		Header_libs:               commonProperties.Additional_header_libraries,
 		Static_libs:               []string{"aidl-analyzer-main"},
 		Export_shared_lib_headers: importExportDependencies,
 		Cflags:                    append(addCflags, "-Wextra", "-Wall", "-Werror", "-Wextra-semi"),

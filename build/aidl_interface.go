@@ -369,6 +369,9 @@ type CommonNativeBackendProperties struct {
 	// Must be NDK libraries, for stable types.
 	Additional_shared_libraries []string
 
+	// List of header libraries to forward to native compilation.
+	Additional_header_libraries []string
+
 	// cflags to forward to native compilation. This is expected to be
 	// used more for AIDL compiler developers than being actually
 	// practical.
