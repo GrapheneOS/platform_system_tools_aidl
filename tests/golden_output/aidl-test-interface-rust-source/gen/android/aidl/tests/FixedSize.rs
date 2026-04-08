@@ -1,6 +1,6 @@
 /*
  * This file is auto-generated.  DO NOT MODIFY.
- * Using: out/host/linux-x86/bin/aidl --lang=rust -Weverything -Wno-missing-permission-annotation -Werror -t --min_sdk_version current --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-rust-source/gen/android/aidl/tests/FixedSize.rs.d -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-rust-source/gen -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/FixedSize.aidl
+ * Using: out/host/linux-x86/bin/aidl --lang=rust -Weverything -Wno-missing-permission-annotation -Werror -t --min_sdk_version current -pout/soong/.intermediates/system/tools/aidl/aidl-fixedsize-transitive_interface/preprocessed.aidl --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-rust-source/gen/android/aidl/tests/FixedSize.rs.d -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-rust-source/gen -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/FixedSize.aidl
  *
  * DO NOT CHECK THIS FILE INTO A CODE TREE (e.g. git, etc..).
  * ALWAYS GENERATE THIS FILE FROM UPDATED AIDL COMPILER
@@ -53,6 +53,7 @@ pub mod r#FixedParcelable {
     pub r#parcelableValue: crate::mangled::_7_android_4_aidl_5_tests_9_FixedSize_10_FixedUnion,
     pub r#parcelableArray: [crate::mangled::_7_android_4_aidl_5_tests_9_FixedSize_15_EmptyParcelable; 3],
     pub r#unionArray: [crate::mangled::_7_android_4_aidl_5_tests_9_FixedSize_10_FixedUnion; 4],
+    pub r#t: crate::mangled::_7_android_4_aidl_5_tests_10_transitive_19_FixedSizeTransitive,
   }
   static_assertions::const_assert_eq!(core::mem::offset_of!(FixedParcelable, r#booleanValue), 0);
   static_assertions::const_assert_eq!(core::mem::size_of::<bool>(), 1);
@@ -80,8 +81,10 @@ pub mod r#FixedParcelable {
   static_assertions::const_assert_eq!(core::mem::size_of::<[crate::mangled::_7_android_4_aidl_5_tests_9_FixedSize_15_EmptyParcelable; 3]>(), 3);
   static_assertions::const_assert_eq!(core::mem::offset_of!(FixedParcelable, r#unionArray), 160);
   static_assertions::const_assert_eq!(core::mem::size_of::<[crate::mangled::_7_android_4_aidl_5_tests_9_FixedSize_10_FixedUnion; 4]>(), 224);
+  static_assertions::const_assert_eq!(core::mem::offset_of!(FixedParcelable, r#t), 384);
+  static_assertions::const_assert_eq!(core::mem::size_of::<crate::mangled::_7_android_4_aidl_5_tests_10_transitive_19_FixedSizeTransitive>(), 8);
   static_assertions::const_assert_eq!(core::mem::align_of::<FixedParcelable>(), 8);
-  static_assertions::const_assert_eq!(core::mem::size_of::<FixedParcelable>(), 384);
+  static_assertions::const_assert_eq!(core::mem::size_of::<FixedParcelable>(), 392);
   impl Default for r#FixedParcelable {
     fn default() -> Self {
       Self {
@@ -98,6 +101,7 @@ pub mod r#FixedParcelable {
         r#parcelableValue: Default::default(),
         r#parcelableArray: [Default::default(), Default::default(), Default::default()],
         r#unionArray: [Default::default(), Default::default(), Default::default(), Default::default()],
+        r#t: Default::default(),
       }
     }
   }
@@ -117,6 +121,7 @@ pub mod r#FixedParcelable {
         subparcel.write(&self.r#parcelableValue)?;
         subparcel.write(&self.r#parcelableArray)?;
         subparcel.write(&self.r#unionArray)?;
+        subparcel.write(&self.r#t)?;
         Ok(())
       })
     }
@@ -161,6 +166,9 @@ pub mod r#FixedParcelable {
         if subparcel.has_more_data() {
           self.r#unionArray = subparcel.read()?;
         }
+        if subparcel.has_more_data() {
+          self.r#t = subparcel.read()?;
+        }
         Ok(())
       })
     }
@@ -189,6 +197,7 @@ pub mod r#FixedParcelable {
         binder::WriteTo::write_to(&self.r#parcelableValue, &raw mut (*_target).r#parcelableValue);
         binder::WriteTo::write_to(&self.r#parcelableArray, &raw mut (*_target).r#parcelableArray);
         binder::WriteTo::write_to(&self.r#unionArray, &raw mut (*_target).r#unionArray);
+        binder::WriteTo::write_to(&self.r#t, &raw mut (*_target).r#t);
       }
     }
     #[inline]
@@ -209,6 +218,7 @@ pub mod r#FixedParcelable {
         binder::WriteTo::write_to_volatile(&self.r#parcelableValue, &raw mut (*_target).r#parcelableValue);
         binder::WriteTo::write_to_volatile(&self.r#parcelableArray, &raw mut (*_target).r#parcelableArray);
         binder::WriteTo::write_to_volatile(&self.r#unionArray, &raw mut (*_target).r#unionArray);
+        binder::WriteTo::write_to_volatile(&self.r#t, &raw mut (*_target).r#t);
       }
     }
   }

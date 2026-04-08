@@ -17,6 +17,7 @@
 package android.aidl.tests;
 
 import android.aidl.tests.LongEnum;
+import android.aidl.tests.transitive.FixedSizeTransitive;
 
 parcelable FixedSize {
     @FixedSize
@@ -34,6 +35,7 @@ parcelable FixedSize {
         FixedUnion parcelableValue;
         EmptyParcelable[3] parcelableArray;
         FixedUnion[4] unionArray;
+        FixedSizeTransitive t;
     }
 
     /*

@@ -3165,7 +3165,7 @@ TEST_P(AidlTest, MultipleFilesWithFixedSizeDependencies) {
                                "}");
   io_delegate_.SetFileContents("FmqResult.aidl",
                                "@VintfStability @FixedSize parcelable FmqResult {\n"
-                               "   FmqData data;"
+                               "   FmqData data;\n"
                                "}");
   Options options = Options::From("aidl -I . --lang=" + to_string(GetLanguage()) +
                                   " --structured --stability=vintf FmqResult.aidl FmqData.aidl");
@@ -3180,6 +3180,24 @@ TEST_F(AidlTest, PreprocessWithImportedFixedSize) {
 
   auto options = Options::From("aidl --preprocess preprocessed -I . p/Foo.aidl");
   EXPECT_TRUE(Preprocess(options, io_delegate_));
+
+  std::string contents;
+  EXPECT_TRUE(io_delegate_.GetWrittenContents("preprocessed", &contents));
+  EXPECT_THAT(contents, HasSubstr("@FixedSize(size=32, align=4)\nparcelable p.Foo"));
+}
+
+TEST_F(AidlTest, PreprocessWithPreprocessedFixedSize) {
+  io_delegate_.SetFileContents("p/Foo.aidl", "package p; @FixedSize parcelable Foo { p.Bar b; }");
+  io_delegate_.SetFileContents("preprocessed_bar.aidl",
+                               "@FixedSize(size=32,align=4) parcelable p.Bar {}");
+
+  auto options =
+      Options::From("aidl --preprocess preprocessed -I . p/Foo.aidl -p preprocessed_bar.aidl");
+  EXPECT_TRUE(Preprocess(options, io_delegate_));
+
+  std::string contents;
+  EXPECT_TRUE(io_delegate_.GetWrittenContents("preprocessed", &contents));
+  EXPECT_THAT(contents, HasSubstr("@FixedSize(size=32, align=4)\nparcelable p.Foo"));
 }
 
 TEST_F(AidlTest, ConflictWithMetaTransactionGetVersion) {
@@ -6230,6 +6248,38 @@ TEST_F(AidlTest, CheckApiForFixedSizeUnion) {
   CaptureStderr();
   EXPECT_TRUE(::android::aidl::check_api(options, io_delegate_));
   EXPECT_EQ("", GetCapturedStderr());
+}
+
+TEST_F(AidlTest, FixedSizeParametersNotAllowedInInputFiles) {
+  AidlError error;
+  CaptureStderr();
+  EXPECT_EQ(nullptr,
+            Parse("a/Foo.aidl", "package a; @FixedSize(size=8, align=8) parcelable Foo { int a; }",
+                  typenames_, Options::Language::NDK, &error));
+  EXPECT_THAT(GetCapturedStderr(),
+              HasSubstr("FixedSize parameters are only allowed in preprocessed files, not input "
+                        "files."));
+}
+
+TEST_F(AidlTest, FixedSizeParametersInPreprocessedFile) {
+  Options options =
+      Options::From("aidl --lang=ndk bar/Bar.aidl -I . -ppreprocessed_foo -o out -h out");
+  io_delegate_.SetFileContents(
+      "preprocessed_foo",
+      "@FixedSize(size=8, align=8) parcelable foo.Foo ndk_header \"foo/Foo.h\";\n");
+  io_delegate_.SetFileContents("bar/Bar.aidl",
+                               "package bar;\n"
+                               "import foo.Foo;\n"
+                               "@FixedSize parcelable Bar { Foo foo; }\n");
+
+  CaptureStderr();
+  EXPECT_TRUE(compile_aidl(options, io_delegate_));
+  EXPECT_EQ("", GetCapturedStderr());
+
+  string output;
+  EXPECT_TRUE(io_delegate_.GetWrittenContents("out/aidl/bar/Bar.h", &output));
+  EXPECT_THAT(output, HasSubstr("static_assert(sizeof(Bar) == 8)"));
+  EXPECT_THAT(output, HasSubstr("static_assert(alignof(Bar) == 8)"));
 }
 
 }  // namespace aidl

@@ -539,6 +539,9 @@ std::optional<size_t> AlignmentOfDefinedType(const AidlDefinedType& defined_type
   if (!defined_type.IsFixedSize() || language == Options::Language::CPP) {
     return std::nullopt;
   }
+  if (const auto alignment = defined_type.FixedSizeAlign(); alignment) {
+    return static_cast<size_t>(*alignment);
+  }
   // Overall alignment is the maximum alignment of all fields
   size_t align = 1;
   for (const auto& variable : defined_type.GetFields()) {
@@ -594,6 +597,9 @@ std::optional<size_t> SizeOfDefinedType(const AidlDefinedType& defined_type,
                                         Options::Language language) {
   if (!defined_type.IsFixedSize() || language == Options::Language::CPP) {
     return std::nullopt;
+  }
+  if (const auto size = defined_type.FixedSizeSize(); size) {
+    return static_cast<size_t>(*size);
   }
   if (auto union_decl = defined_type.AsUnionDeclaration(); union_decl) {
     // If it's a union find the size of the largest field

@@ -1,6 +1,6 @@
 /*
  * This file is auto-generated.  DO NOT MODIFY.
- * Using: out/host/linux-x86/bin/aidl --lang=java -Weverything -Wno-missing-permission-annotation -Werror -t --min_sdk_version platform_apis --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-java-source/gen/android/aidl/tests/FixedSize.java.d -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-java-source/gen -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/FixedSize.aidl
+ * Using: out/host/linux-x86/bin/aidl --lang=java -Weverything -Wno-missing-permission-annotation -Werror -t --min_sdk_version platform_apis -pout/soong/.intermediates/system/tools/aidl/aidl-fixedsize-transitive_interface/preprocessed.aidl --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-java-source/gen/android/aidl/tests/FixedSize.java.d -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-java-source/gen -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/FixedSize.aidl
  *
  * DO NOT CHECK THIS FILE INTO A CODE TREE (e.g. git, etc..).
  * ALWAYS GENERATE THIS FILE FROM UPDATED AIDL COMPILER
@@ -63,6 +63,7 @@ public class FixedSize implements android.os.Parcelable
     public android.aidl.tests.FixedSize.FixedUnion parcelableValue;
     public android.aidl.tests.FixedSize.EmptyParcelable[] parcelableArray;
     public android.aidl.tests.FixedSize.FixedUnion[] unionArray;
+    public android.aidl.tests.transitive.FixedSizeTransitive t;
     public static final android.os.Parcelable.Creator<FixedParcelable> CREATOR = new android.os.Parcelable.Creator<FixedParcelable>() {
       @Override
       public FixedParcelable createFromParcel(android.os.Parcel _aidl_source) {
@@ -92,6 +93,7 @@ public class FixedSize implements android.os.Parcelable
       _aidl_parcel.writeTypedObject(parcelableValue, _aidl_flag);
       _aidl_parcel.writeFixedArray(parcelableArray, _aidl_flag, 3);
       _aidl_parcel.writeFixedArray(unionArray, _aidl_flag, 4);
+      _aidl_parcel.writeTypedObject(t, _aidl_flag);
       int _aidl_end_pos = _aidl_parcel.dataPosition();
       _aidl_parcel.setDataPosition(_aidl_start_pos);
       _aidl_parcel.writeInt(_aidl_end_pos - _aidl_start_pos);
@@ -129,6 +131,8 @@ public class FixedSize implements android.os.Parcelable
         parcelableArray = _aidl_parcel.createFixedArray(android.aidl.tests.FixedSize.EmptyParcelable[].class, android.aidl.tests.FixedSize.EmptyParcelable.CREATOR, 3);
         if (_aidl_parcel.dataPosition() - _aidl_start_pos >= _aidl_parcelable_size) return;
         unionArray = _aidl_parcel.createFixedArray(android.aidl.tests.FixedSize.FixedUnion[].class, android.aidl.tests.FixedSize.FixedUnion.CREATOR, 4);
+        if (_aidl_parcel.dataPosition() - _aidl_start_pos >= _aidl_parcelable_size) return;
+        t = _aidl_parcel.readTypedObject(android.aidl.tests.transitive.FixedSizeTransitive.CREATOR);
       } finally {
         if (_aidl_start_pos > (Integer.MAX_VALUE - _aidl_parcelable_size)) {
           throw new android.os.BadParcelableException("Overflow in the size of parcelable");
@@ -142,6 +146,7 @@ public class FixedSize implements android.os.Parcelable
       _mask |= describeContents(parcelableValue);
       _mask |= describeContents(parcelableArray);
       _mask |= describeContents(unionArray);
+      _mask |= describeContents(t);
       return _mask;
     }
     private int describeContents(Object _v) {

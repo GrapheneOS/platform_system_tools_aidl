@@ -188,7 +188,7 @@ const std::vector<AidlAnnotation::Schema>& AidlAnnotation::AllSchemas() {
       {AidlAnnotation::Type::FIXED_SIZE,
        "FixedSize",
        CONTEXT_TYPE_STRUCTURED_PARCELABLE | CONTEXT_TYPE_UNION | CONTEXT_TYPE_PARAM,
-       {}},
+       {{"size", kIntType}, {"align", kIntType}}},
       {AidlAnnotation::Type::DESCRIPTOR,
        "Descriptor",
        CONTEXT_TYPE_INTERFACE,
@@ -287,6 +287,11 @@ struct ConstReferenceFinder : AidlVisitor {
 // - every parameter is known and has well-typed value.
 // - every required parameter is present.
 bool AidlAnnotation::CheckValid() const {
+  if (schema_.type == AidlAnnotation::Type::FIXED_SIZE && !parameters_.empty()) {
+    AIDL_ERROR(this) << "@FixedSize parameters are only allowed "
+                     << "in preprocessed files, not input files.";
+    return false;
+  }
   for (const auto& name_and_param : parameters_) {
     const std::string& param_name = name_and_param.first;
     const std::shared_ptr<AidlConstantValue>& param = name_and_param.second;
@@ -502,6 +507,20 @@ bool AidlAnnotatable::IsJavaOnlyImmutable() const {
 
 bool AidlAnnotatable::IsFixedSize() const {
   return GetAnnotation(annotations_, AidlAnnotation::Type::FIXED_SIZE);
+}
+
+std::optional<int32_t> AidlAnnotatable::FixedSizeSize() const {
+  if (const auto* annotation = GetAnnotation(annotations_, AidlAnnotation::Type::FIXED_SIZE)) {
+    return annotation->ParamValue<int32_t>("size");
+  }
+  return std::nullopt;
+}
+
+std::optional<int32_t> AidlAnnotatable::FixedSizeAlign() const {
+  if (const auto* annotation = GetAnnotation(annotations_, AidlAnnotation::Type::FIXED_SIZE)) {
+    return annotation->ParamValue<int32_t>("align");
+  }
+  return std::nullopt;
 }
 
 std::optional<int> AidlAnnotatable::GetVersionSupportVersion() const {
