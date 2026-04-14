@@ -151,7 +151,7 @@ fn test_oneway() {
 }
 
 macro_rules! test_primitive {
-    ($test:ident, $func:ident, $value:expr) => {
+    ($test:ident, $func:ident, $value:expr_2021) => {
         #[test]
         fn $test() {
             let value = $value;
@@ -300,7 +300,7 @@ fn test_repeat_parcelable() {
 }
 
 macro_rules! test_reverse_array {
-    ($test:ident, $func:ident, $array:expr) => {
+    ($test:ident, $func:ident, $array:expr_2021) => {
         #[test]
         fn $test() {
             let mut array = $array.to_vec();
@@ -558,7 +558,7 @@ fn test_service_specific_exception() {
 }
 
 macro_rules! test_nullable {
-    ($test:ident, $func:ident, $value:expr) => {
+    ($test:ident, $func:ident, $value:expr_2021) => {
         #[test]
         fn $test() {
             let service = get_test_service();
@@ -651,7 +651,7 @@ fn test_binder() {
 }
 
 macro_rules! test_reverse_null_array {
-    ($service:expr, $func:ident, $expect_repeated:expr) => {{
+    ($service:expr_2021, $func:ident, $expect_repeated:expr_2021) => {{
         let mut repeated = None;
         let result = $service.$func(None, &mut repeated);
         assert_eq!(repeated, $expect_repeated);
@@ -660,7 +660,7 @@ macro_rules! test_reverse_null_array {
 }
 
 macro_rules! test_reverse_nullable_array {
-    ($service:expr, $func:ident, $array:expr) => {{
+    ($service:expr_2021, $func:ident, $array:expr_2021) => {{
         let mut array = $array;
         // Java needs initial values here (can't resize arrays)
         let mut repeated = Some(vec![Default::default(); array.len()]);
@@ -1338,7 +1338,7 @@ fn test_fixed_size_array_uses_array_optimization() {
 }
 
 macro_rules! test_repeat_fixed_size_array {
-    ($service:ident, $func:ident, $value:expr) => {
+    ($service:ident, $func:ident, $value:expr_2021) => {
         let array = $value;
         let mut repeated = Default::default();
         let result = $service.$func(&array, &mut repeated).unwrap();
@@ -1348,7 +1348,7 @@ macro_rules! test_repeat_fixed_size_array {
 }
 
 macro_rules! test_repeat_fixed_size_array_1d_binder {
-    ($service:ident, $func:ident, $value:expr) => {
+    ($service:ident, $func:ident, $value:expr_2021) => {
         let array = $value;
         let mut repeated = Default::default();
         let result = $service.$func(&array, &mut repeated).unwrap();
@@ -1358,7 +1358,7 @@ macro_rules! test_repeat_fixed_size_array_1d_binder {
 }
 
 macro_rules! test_repeat_fixed_size_array_2d_binder {
-    ($service:ident, $func:ident, $value:expr) => {
+    ($service:ident, $func:ident, $value:expr_2021) => {
         let array = $value;
         let mut repeated = Default::default();
         let result = $service.$func(&array, &mut repeated).unwrap();
