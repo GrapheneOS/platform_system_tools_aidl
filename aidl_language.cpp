@@ -339,7 +339,7 @@ bool AidlAnnotation::CheckValid() const {
   // For @Enforce annotations, validates the expression.
   if (schema_.type == AidlAnnotation::Type::PERMISSION_ENFORCE) {
     auto expr = EnforceExpression();
-    if (!expr.ok()) {
+    if (!expr.has_value()) {
       AIDL_ERROR(this) << "Unable to parse @EnforcePermission annotation: " << expr.error();
       return false;
     }
@@ -546,7 +546,7 @@ std::unique_ptr<android::aidl::perm::Expression> AidlAnnotatable::EnforceExpress
   auto annot = GetAnnotation(annotations_, AidlAnnotation::Type::PERMISSION_ENFORCE);
   if (annot) {
     auto perm_expr = annot->EnforceExpression();
-    if (!perm_expr.ok()) {
+    if (!perm_expr.has_value()) {
       // This should have been caught during validation.
       AIDL_FATAL(this) << "Unable to parse @EnforcePermission annotation: " << perm_expr.error();
     }

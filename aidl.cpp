@@ -798,7 +798,7 @@ bool compile_aidl(const Options& options, const IoDelegate& io_delegate) {
     previous_typenames_result =
         LoadApiDump(options.WithNoWarnings().WithoutVersion().AsPreviousVersion(), io_delegate,
                     options.PreviousApiDir().substr(0, options.PreviousApiDir().size() - 1));
-    if (!previous_typenames_result.ok()) {
+    if (!previous_typenames_result.has_value()) {
       AIDL_ERROR(options.PreviousApiDir())
           << "Failed to load api dump for '" << options.PreviousApiDir()
           << "'. Error: " << previous_typenames_result.error().message();

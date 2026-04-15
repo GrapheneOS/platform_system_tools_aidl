@@ -488,7 +488,7 @@ static bool are_compatible_enums(const AidlEnumDeclaration& older,
 Result<AidlTypenames> LoadApiDump(const Options& options, const IoDelegate& io_delegate,
                                   const std::string& dir) {
   Result<std::vector<std::string>> dir_files = io_delegate.ListFiles(dir);
-  if (!dir_files.ok()) {
+  if (!dir_files.has_value()) {
     AIDL_ERROR(dir) << dir_files.error();
     return Error();
   }
@@ -518,11 +518,11 @@ bool check_api(const Options& options, const IoDelegate& io_delegate) {
     return false;
   }
   auto old_tns = LoadApiDump(options, io_delegate, options.InputFiles().at(0));
-  if (!old_tns.ok()) {
+  if (!old_tns.has_value()) {
     return false;
   }
   auto new_tns = LoadApiDump(options, io_delegate, options.InputFiles().at(1));
-  if (!new_tns.ok()) {
+  if (!new_tns.has_value()) {
     return false;
   }
 
