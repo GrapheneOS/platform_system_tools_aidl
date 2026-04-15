@@ -226,7 +226,7 @@ static Result<void> add_list_files(const string& dirname, vector<string>* result
       // NOLINTNEXTLINE(misc-include-cleaner)
       if (find_data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
         if (auto ret = add_list_files(dirname + OS_PATH_SEPARATOR + find_data.cFileName, result);
-            !ret.ok()) {
+            !ret.has_value()) {
           return ret;
         }
       } else {
@@ -274,7 +274,8 @@ static Result<void> add_list_files(const string& dirname, vector<string>* result
     if (ent->d_type == DT_REG) {
       result->emplace_back(dirname + OS_PATH_SEPARATOR + ent->d_name);
     } else if (ent->d_type == DT_DIR) {
-      if (auto ret = add_list_files(dirname + OS_PATH_SEPARATOR + ent->d_name, result); !ret.ok()) {
+      if (auto ret = add_list_files(dirname + OS_PATH_SEPARATOR + ent->d_name, result);
+          !ret.has_value()) {
         return ret;
       }
     }
@@ -286,7 +287,7 @@ static Result<void> add_list_files(const string& dirname, vector<string>* result
 
 Result<vector<string>> IoDelegate::ListFiles(const string& dir) const {
   vector<string> result;
-  if (auto ret = add_list_files(dir, &result); !ret.ok()) {
+  if (auto ret = add_list_files(dir, &result); !ret.has_value()) {
     return ret.error();
   }
   return result;

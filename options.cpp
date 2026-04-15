@@ -457,7 +457,7 @@ Options::Options(int argc, const char* const raw_argv[], Options::Language defau
         break;
       }
       case 'm':
-        if (auto ret = MinSdkVersionFromString(Trim(optarg)); ret.ok()) {
+        if (auto ret = MinSdkVersionFromString(Trim(optarg)); ret.has_value()) {
           min_sdk_version_ = *ret;
         } else {
           error_message_ << ret.error();
