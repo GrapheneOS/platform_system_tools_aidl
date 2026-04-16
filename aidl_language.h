@@ -369,6 +369,8 @@ class AidlAnnotatable : public AidlCommentable {
   bool IsVintfStability() const;
   bool IsJavaOnlyImmutable() const;
   bool IsFixedSize() const;
+  std::optional<int32_t> FixedSizeSize() const;
+  std::optional<int32_t> FixedSizeAlign() const;
   std::optional<int> GetVersionSupportVersion() const;
   bool IsStableApiParcelable(Options::Language lang) const;
   bool JavaDerive(const std::string& method) const;
