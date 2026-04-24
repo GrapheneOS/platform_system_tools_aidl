@@ -1,6 +1,6 @@
 module android/soong/aidl
 
-go 1.23
+go 1.25
 
 require (
 	android/soong v0.0.0
