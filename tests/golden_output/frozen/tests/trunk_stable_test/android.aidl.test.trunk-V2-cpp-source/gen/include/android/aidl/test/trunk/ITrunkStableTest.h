@@ -23,6 +23,7 @@
 #include <cstdint>
 #include <functional>
 #include <string>
+#include <string_view>
 #include <tuple>
 #include <type_traits>
 #include <utility>
@@ -48,7 +49,7 @@ public:
   // RELEASE_AIDL_USE_UNFROZEN. See
   // https://source.android.com/docs/core/architecture/aidl/stable-aidl#flag-based-development
   static inline const int32_t VERSION = true ? 1 : 2;
-  static inline const std::string HASH = true ? "c294a8f61da748b69ce6a09db92094e68c67614a" : "notfrozen";
+  static inline constexpr std::string_view HASH = true ? "c294a8f61da748b69ce6a09db92094e68c67614a" : "notfrozen";
   class LIBBINDER_EXPORTED MyParcelable : public ::android::Parcelable {
   public:
     int32_t a = 0;
@@ -242,7 +243,7 @@ public:
     // RELEASE_AIDL_USE_UNFROZEN. See
     // https://source.android.com/docs/core/architecture/aidl/stable-aidl#flag-based-development
     static inline const int32_t VERSION = true ? 1 : 2;
-    static inline const std::string HASH = true ? "c294a8f61da748b69ce6a09db92094e68c67614a" : "notfrozen";
+    static inline constexpr std::string_view HASH = true ? "c294a8f61da748b69ce6a09db92094e68c67614a" : "notfrozen";
     virtual ::android::binder::Status repeatParcelable(const ::android::aidl::test::trunk::ITrunkStableTest::MyParcelable& input, ::android::aidl::test::trunk::ITrunkStableTest::MyParcelable* _aidl_return) = 0;
     virtual ::android::binder::Status repeatEnum(::android::aidl::test::trunk::ITrunkStableTest::MyEnum input, ::android::aidl::test::trunk::ITrunkStableTest::MyEnum* _aidl_return) = 0;
     virtual ::android::binder::Status repeatUnion(const ::android::aidl::test::trunk::ITrunkStableTest::MyUnion& input, ::android::aidl::test::trunk::ITrunkStableTest::MyUnion* _aidl_return) = 0;

@@ -17,6 +17,7 @@
 #include <optional>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -203,7 +204,7 @@ public:
     virtual ~IMyCallback();
 
     static inline const int32_t version = 1;
-    static inline const std::string hash = "c294a8f61da748b69ce6a09db92094e68c67614a";
+    static inline constexpr std::string_view hash = "c294a8f61da748b69ce6a09db92094e68c67614a";
     static constexpr uint32_t TRANSACTION_repeatParcelable = FIRST_CALL_TRANSACTION + 0;
     static constexpr uint32_t TRANSACTION_repeatEnum = FIRST_CALL_TRANSACTION + 1;
     static constexpr uint32_t TRANSACTION_repeatUnion = FIRST_CALL_TRANSACTION + 2;
@@ -282,7 +283,7 @@ public:
   private:
   };
   static inline const int32_t version = 1;
-  static inline const std::string hash = "c294a8f61da748b69ce6a09db92094e68c67614a";
+  static inline constexpr std::string_view hash = "c294a8f61da748b69ce6a09db92094e68c67614a";
   static constexpr uint32_t TRANSACTION_repeatParcelable = FIRST_CALL_TRANSACTION + 0;
   static constexpr uint32_t TRANSACTION_repeatEnum = FIRST_CALL_TRANSACTION + 1;
   static constexpr uint32_t TRANSACTION_repeatUnion = FIRST_CALL_TRANSACTION + 2;

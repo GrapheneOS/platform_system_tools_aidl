@@ -399,7 +399,7 @@ int32_t BnFooInterface::getInterfaceVersion() {
   return IFooInterface::VERSION;
 }
 std::string BnFooInterface::getInterfaceHash() {
-  return IFooInterface::HASH;
+  return std::string(IFooInterface::HASH);
 }
 }  // namespace tests
 }  // namespace versioned

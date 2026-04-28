@@ -12,6 +12,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 #include <android/binder_interface_utils.h>
 #include <aidl/android/aidl/versioned/tests/BazUnion.h>
@@ -38,7 +39,7 @@ public:
   virtual ~IFooInterface();
 
   static inline const int32_t version = 2;
-  static inline const std::string hash = "da8c4bc94ca7feff0e0a65563a466787698b5891";
+  static inline constexpr std::string_view hash = "da8c4bc94ca7feff0e0a65563a466787698b5891";
   static constexpr uint32_t TRANSACTION_originalApi = FIRST_CALL_TRANSACTION + 0;
   static constexpr uint32_t TRANSACTION_acceptUnionAndReturnString = FIRST_CALL_TRANSACTION + 1;
   static constexpr uint32_t TRANSACTION_ignoreParcelablesAndRepeatInt = FIRST_CALL_TRANSACTION + 2;

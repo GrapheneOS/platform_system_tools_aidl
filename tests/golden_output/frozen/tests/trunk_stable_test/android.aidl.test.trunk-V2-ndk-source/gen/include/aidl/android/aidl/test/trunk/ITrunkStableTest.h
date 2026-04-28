@@ -17,6 +17,7 @@
 #include <optional>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -252,7 +253,7 @@ public:
     // RELEASE_AIDL_USE_UNFROZEN. See
     // https://source.android.com/docs/core/architecture/aidl/stable-aidl#flag-based-development
     static inline const int32_t version = true ? 1 : 2;
-    static inline const std::string hash = true ? "c294a8f61da748b69ce6a09db92094e68c67614a" : "notfrozen";
+    static inline constexpr std::string_view hash = true ? "c294a8f61da748b69ce6a09db92094e68c67614a" : "notfrozen";
     static constexpr uint32_t TRANSACTION_repeatParcelable = FIRST_CALL_TRANSACTION + 0;
     static constexpr uint32_t TRANSACTION_repeatEnum = FIRST_CALL_TRANSACTION + 1;
     static constexpr uint32_t TRANSACTION_repeatUnion = FIRST_CALL_TRANSACTION + 2;
@@ -338,7 +339,7 @@ public:
   // RELEASE_AIDL_USE_UNFROZEN. See
   // https://source.android.com/docs/core/architecture/aidl/stable-aidl#flag-based-development
   static inline const int32_t version = true ? 1 : 2;
-  static inline const std::string hash = true ? "c294a8f61da748b69ce6a09db92094e68c67614a" : "notfrozen";
+  static inline constexpr std::string_view hash = true ? "c294a8f61da748b69ce6a09db92094e68c67614a" : "notfrozen";
   static constexpr uint32_t TRANSACTION_repeatParcelable = FIRST_CALL_TRANSACTION + 0;
   static constexpr uint32_t TRANSACTION_repeatEnum = FIRST_CALL_TRANSACTION + 1;
   static constexpr uint32_t TRANSACTION_repeatUnion = FIRST_CALL_TRANSACTION + 2;

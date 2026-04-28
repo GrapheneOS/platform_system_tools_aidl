@@ -721,7 +721,7 @@ void GenerateServerSource(CodeWriter& out, const AidlInterface& interface,
   }
   if (!options.Hash().empty()) {
     out << "std::string " << q_name << "::" << kGetInterfaceHash << "() {\n"
-        << "  return " << i_name << "::HASH;\n"
+        << "  return std::string(" << i_name << "::HASH);\n"
         << "}\n";
   }
   if (options.GenLog()) {
@@ -1064,10 +1064,10 @@ void GenerateInterfaceClassDecl(CodeWriter& out, const AidlInterface& interface,
   }
   if (!options.Hash().empty()) {
     if (options.IsLatestUnfrozenVersion()) {
-      out << "static inline const std::string HASH = true ? \"" << options.PreviousHash()
+      out << "static inline constexpr std::string_view HASH = true ? \"" << options.PreviousHash()
           << "\" : \"" << options.Hash() << "\";\n";
     } else {
-      out << "static inline const std::string HASH = \"" << options.Hash() << "\";\n";
+      out << "static inline constexpr std::string_view HASH = \"" << options.Hash() << "\";\n";
     }
   }
   GenerateNestedTypeDecls(out, interface, typenames, options);
@@ -1402,6 +1402,9 @@ void GenerateHeaderIncludes(CodeWriter& out, const AidlDefinedType& defined_type
       includes.insert(kIInterfaceHeader);     // IInterface
       includes.insert(kStatusHeader);         // Status
       includes.insert(kStrongPointerHeader);  // sp<>
+      if (!options.Hash().empty()) {
+        includes.insert("string_view");
+      }
 
       // TODO(b/394661050): Remove this header and fix deps. Tracing in AIDL generated code is
       // turned off by default. Some interfaces inherited from the generated code use other tracing
