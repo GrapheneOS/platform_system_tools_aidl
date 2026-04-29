@@ -1298,8 +1298,10 @@ void GenerateParcelClassDecl(CodeWriter& out, const ParcelableType& parcel,
 
   const string canonical_name = parcel.GetCanonicalName();
   out << "static const ::android::String16& getParcelableDescriptor() {\n"
-      << "  [[clang::no_destroy]] static const ::android::StaticString16 DESCRIPTOR (u\""
+      << "  [[clang::no_destroy]] static constexpr ::android::String16StaticStorage "
+         "static_DESCRIPTOR (u\""
       << canonical_name << "\");\n"
+      << "  [[clang::no_destroy]] static const ::android::String16 DESCRIPTOR(static_DESCRIPTOR);\n"
       << "  return DESCRIPTOR;\n"
       << "}\n";
 

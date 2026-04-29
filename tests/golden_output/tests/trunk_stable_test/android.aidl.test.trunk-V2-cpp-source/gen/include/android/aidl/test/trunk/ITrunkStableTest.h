@@ -74,7 +74,8 @@ public:
     ::android::status_t readFromParcel(const ::android::Parcel* _aidl_parcel) final;
     ::android::status_t writeToParcel(::android::Parcel* _aidl_parcel) const final;
     static const ::android::String16& getParcelableDescriptor() {
-      [[clang::no_destroy]] static const ::android::StaticString16 DESCRIPTOR (u"android.aidl.test.trunk.ITrunkStableTest.MyParcelable");
+      [[clang::no_destroy]] static constexpr ::android::String16StaticStorage static_DESCRIPTOR (u"android.aidl.test.trunk.ITrunkStableTest.MyParcelable");
+      [[clang::no_destroy]] static const ::android::String16 DESCRIPTOR(static_DESCRIPTOR);
       return DESCRIPTOR;
     }
     inline std::string toString() const {
@@ -175,7 +176,8 @@ public:
     ::android::status_t readFromParcel(const ::android::Parcel* _aidl_parcel) final;
     ::android::status_t writeToParcel(::android::Parcel* _aidl_parcel) const final;
     static const ::android::String16& getParcelableDescriptor() {
-      [[clang::no_destroy]] static const ::android::StaticString16 DESCRIPTOR (u"android.aidl.test.trunk.ITrunkStableTest.MyUnion");
+      [[clang::no_destroy]] static constexpr ::android::String16StaticStorage static_DESCRIPTOR (u"android.aidl.test.trunk.ITrunkStableTest.MyUnion");
+      [[clang::no_destroy]] static const ::android::String16 DESCRIPTOR(static_DESCRIPTOR);
       return DESCRIPTOR;
     }
     inline std::string toString() const {
@@ -218,7 +220,8 @@ public:
     ::android::status_t readFromParcel(const ::android::Parcel* _aidl_parcel) final;
     ::android::status_t writeToParcel(::android::Parcel* _aidl_parcel) const final;
     static const ::android::String16& getParcelableDescriptor() {
-      [[clang::no_destroy]] static const ::android::StaticString16 DESCRIPTOR (u"android.aidl.test.trunk.ITrunkStableTest.MyOtherParcelable");
+      [[clang::no_destroy]] static constexpr ::android::String16StaticStorage static_DESCRIPTOR (u"android.aidl.test.trunk.ITrunkStableTest.MyOtherParcelable");
+      [[clang::no_destroy]] static const ::android::String16 DESCRIPTOR(static_DESCRIPTOR);
       return DESCRIPTOR;
     }
     inline std::string toString() const {
