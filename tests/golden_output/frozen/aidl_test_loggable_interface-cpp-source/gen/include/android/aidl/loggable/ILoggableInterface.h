@@ -72,7 +72,7 @@ public:
       int32_t transaction_error;
       int32_t service_specific_error_code;
     };
-    static std::function<void(const TransactionLog&)> logFunc;
+    [[clang::no_destroy]] static std::function<void(const TransactionLog&)> logFunc;
   };  // class BpSub
   class LIBBINDER_EXPORTED BnSub : public ::android::BnInterface<ISub> {
   public:
@@ -93,7 +93,7 @@ public:
       int32_t transaction_error;
       int32_t service_specific_error_code;
     };
-    static std::function<void(const TransactionLog&)> logFunc;
+    [[clang::no_destroy]] static std::function<void(const TransactionLog&)> logFunc;
   };  // class BnSub
 
   class LIBBINDER_EXPORTED ISubDelegator : public BnSub {

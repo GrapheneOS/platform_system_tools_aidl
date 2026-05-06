@@ -289,7 +289,7 @@ static AIBinder_Class* get_g_aidl_android_aidl_test_trunk_ITrunkStableTest_clazz
 
 BpTrunkStableTest::BpTrunkStableTest(const ::ndk::SpAIBinder& binder) : BpCInterface(binder) {}
 BpTrunkStableTest::~BpTrunkStableTest() {}
-std::function<void(const BpTrunkStableTest::TransactionLog&)> BpTrunkStableTest::logFunc;
+[[clang::no_destroy]] std::function<void(const BpTrunkStableTest::TransactionLog&)> BpTrunkStableTest::logFunc;
 
 ::ndk::ScopedAStatus BpTrunkStableTest::repeatParcelable(const ::aidl::android::aidl::test::trunk::ITrunkStableTest::MyParcelable& in_input, ::aidl::android::aidl::test::trunk::ITrunkStableTest::MyParcelable* _aidl_return) {
   binder_status_t _aidl_ret_status = STATUS_OK;
@@ -680,7 +680,7 @@ std::function<void(const BpTrunkStableTest::TransactionLog&)> BpTrunkStableTest:
 // Source for BnTrunkStableTest
 BnTrunkStableTest::BnTrunkStableTest() {}
 BnTrunkStableTest::~BnTrunkStableTest() {}
-std::function<void(const BnTrunkStableTest::TransactionLog&)> BnTrunkStableTest::logFunc;
+[[clang::no_destroy]] std::function<void(const BnTrunkStableTest::TransactionLog&)> BnTrunkStableTest::logFunc;
 ::ndk::SpAIBinder BnTrunkStableTest::createBinder() {
   AIBinder* binder = AIBinder_new(get_g_aidl_android_aidl_test_trunk_ITrunkStableTest_clazz(), static_cast<void*>(this));
   #ifdef BINDER_STABILITY_SUPPORT
@@ -1142,7 +1142,7 @@ static AIBinder_Class* get_g_aidl_android_aidl_test_trunk_ITrunkStableTest_IMyCa
 
 ITrunkStableTest::BpMyCallback::BpMyCallback(const ::ndk::SpAIBinder& binder) : BpCInterface(binder) {}
 ITrunkStableTest::BpMyCallback::~BpMyCallback() {}
-std::function<void(const ITrunkStableTest::BpMyCallback::TransactionLog&)> ITrunkStableTest::BpMyCallback::logFunc;
+[[clang::no_destroy]] std::function<void(const ITrunkStableTest::BpMyCallback::TransactionLog&)> ITrunkStableTest::BpMyCallback::logFunc;
 
 ::ndk::ScopedAStatus ITrunkStableTest::BpMyCallback::repeatParcelable(const ::aidl::android::aidl::test::trunk::ITrunkStableTest::MyParcelable& in_input, ::aidl::android::aidl::test::trunk::ITrunkStableTest::MyParcelable* _aidl_return) {
   binder_status_t _aidl_ret_status = STATUS_OK;
@@ -1482,7 +1482,7 @@ std::function<void(const ITrunkStableTest::BpMyCallback::TransactionLog&)> ITrun
 // Source for BnMyCallback
 ITrunkStableTest::BnMyCallback::BnMyCallback() {}
 ITrunkStableTest::BnMyCallback::~BnMyCallback() {}
-std::function<void(const ITrunkStableTest::BnMyCallback::TransactionLog&)> ITrunkStableTest::BnMyCallback::logFunc;
+[[clang::no_destroy]] std::function<void(const ITrunkStableTest::BnMyCallback::TransactionLog&)> ITrunkStableTest::BnMyCallback::logFunc;
 ::ndk::SpAIBinder ITrunkStableTest::BnMyCallback::createBinder() {
   AIBinder* binder = AIBinder_new(get_g_aidl_android_aidl_test_trunk_ITrunkStableTest_IMyCallback_clazz(), static_cast<void*>(this));
   #ifdef BINDER_STABILITY_SUPPORT

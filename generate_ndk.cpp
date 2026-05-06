@@ -783,8 +783,8 @@ void GenerateClientSource(CodeWriter& out, const AidlTypenames& types,
   out << q_name << "::" << clazz << "(const ::ndk::SpAIBinder& binder) : BpCInterface(binder) {}\n";
   out << q_name << "::~" << clazz << "() {}\n";
   if (options.GenLog()) {
-    out << "std::function<void(const " << q_name << "::TransactionLog&)> " << q_name
-        << "::logFunc;\n";
+    out << "[[clang::no_destroy]] std::function<void(const " << q_name << "::TransactionLog&)> "
+        << q_name << "::logFunc;\n";
   }
   out << "\n";
   for (const auto& method : defined_type.GetMethods()) {
@@ -802,8 +802,8 @@ void GenerateServerSource(CodeWriter& out, const AidlTypenames& types,
   out << q_name << "::" << clazz << "() {}\n";
   out << q_name << "::~" << clazz << "() {}\n";
   if (options.GenLog()) {
-    out << "std::function<void(const " << q_name << "::TransactionLog&)> " << q_name
-        << "::logFunc;\n";
+    out << "[[clang::no_destroy]] std::function<void(const " << q_name << "::TransactionLog&)> "
+        << q_name << "::logFunc;\n";
   }
   out << "::ndk::SpAIBinder " << q_name << "::createBinder() {\n";
   out.Indent();
@@ -993,7 +993,7 @@ void GenerateClientClassDecl(CodeWriter& out, const AidlTypenames& types,
   }
   if (options.GenLog()) {
     out << cpp::kTransactionLogStruct;
-    out << "static std::function<void(const TransactionLog&)> logFunc;\n";
+    out << "[[clang::no_destroy]] static std::function<void(const TransactionLog&)> logFunc;\n";
   }
   out.Dedent();
   out << "};\n";
@@ -1096,7 +1096,7 @@ void GenerateServerClassDecl(CodeWriter& out, const AidlTypenames& types,
   }
   if (options.GenLog()) {
     out << cpp::kTransactionLogStruct;
-    out << "static std::function<void(const TransactionLog&)> logFunc;\n";
+    out << "[[clang::no_destroy]] static std::function<void(const TransactionLog&)> logFunc;\n";
   }
   out.Dedent();
   out << "protected:\n";

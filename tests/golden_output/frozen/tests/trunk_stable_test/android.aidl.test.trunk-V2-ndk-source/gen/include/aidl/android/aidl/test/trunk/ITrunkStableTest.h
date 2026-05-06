@@ -308,7 +308,7 @@ public:
       int32_t transaction_error;
       int32_t service_specific_error_code;
     };
-    static std::function<void(const TransactionLog&)> logFunc;
+    [[clang::no_destroy]] static std::function<void(const TransactionLog&)> logFunc;
   };
   class BnMyCallback : public ::ndk::BnCInterface<IMyCallback> {
   public:
@@ -330,7 +330,7 @@ public:
       int32_t transaction_error;
       int32_t service_specific_error_code;
     };
-    static std::function<void(const TransactionLog&)> logFunc;
+    [[clang::no_destroy]] static std::function<void(const TransactionLog&)> logFunc;
   protected:
     ::ndk::SpAIBinder createBinder() override;
   private:

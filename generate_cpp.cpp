@@ -389,8 +389,8 @@ void GenerateClientSource(CodeWriter& out, const AidlInterface& interface,
   out << "\n";
 
   if (options.GenLog()) {
-    out << "std::function<void(const " + q_name + "::TransactionLog&)> " << q_name
-        << "::logFunc;\n";
+    out << "[[clang::no_destroy]] std::function<void(const " + q_name + "::TransactionLog&)> "
+        << q_name << "::logFunc;\n";
     out << "\n";
   }
 
@@ -725,8 +725,8 @@ void GenerateServerSource(CodeWriter& out, const AidlInterface& interface,
         << "}\n";
   }
   if (options.GenLog()) {
-    out << "std::function<void(const " + q_name + "::TransactionLog&)> " << q_name
-        << "::logFunc;\n";
+    out << "[[clang::no_destroy]] std::function<void(const " + q_name + "::TransactionLog&)> "
+        << q_name << "::logFunc;\n";
   }
 
   LeaveNamespace(out, interface);
@@ -784,7 +784,7 @@ void GenerateClientClassDecl(CodeWriter& out, const AidlInterface& interface,
 
   if (options.GenLog()) {
     out << kTransactionLogStruct;
-    out << "static std::function<void(const TransactionLog&)> logFunc;\n";
+    out << "[[clang::no_destroy]] static std::function<void(const TransactionLog&)> logFunc;\n";
   }
   out.Dedent();
 
@@ -884,7 +884,7 @@ void GenerateServerClassDecl(CodeWriter& out, const AidlInterface& interface,
   }
   if (options.GenLog()) {
     out << kTransactionLogStruct;
-    out << "static std::function<void(const TransactionLog&)> logFunc;\n";
+    out << "[[clang::no_destroy]] static std::function<void(const TransactionLog&)> logFunc;\n";
   }
   out.Dedent();
   out << "};  // class " << bn_name << "\n\n";

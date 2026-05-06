@@ -48,7 +48,7 @@ public:
     int32_t transaction_error;
     int32_t service_specific_error_code;
   };
-  static std::function<void(const TransactionLog&)> logFunc;
+  [[clang::no_destroy]] static std::function<void(const TransactionLog&)> logFunc;
 };
 }  // namespace trunk
 }  // namespace test

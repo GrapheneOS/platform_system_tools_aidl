@@ -221,7 +221,7 @@ static AIBinder_Class* get_g_aidl_android_aidl_loggable_ILoggableInterface_clazz
 
 BpLoggableInterface::BpLoggableInterface(const ::ndk::SpAIBinder& binder) : BpCInterface(binder) {}
 BpLoggableInterface::~BpLoggableInterface() {}
-std::function<void(const BpLoggableInterface::TransactionLog&)> BpLoggableInterface::logFunc;
+[[clang::no_destroy]] std::function<void(const BpLoggableInterface::TransactionLog&)> BpLoggableInterface::logFunc;
 
 ::ndk::ScopedAStatus BpLoggableInterface::LogThis(bool in_boolValue, std::vector<bool>* in_boolArray, int8_t in_byteValue, std::vector<uint8_t>* in_byteArray, char16_t in_charValue, std::vector<char16_t>* in_charArray, int32_t in_intValue, std::vector<int32_t>* in_intArray, int64_t in_longValue, std::vector<int64_t>* in_longArray, float in_floatValue, std::vector<float>* in_floatArray, double in_doubleValue, std::vector<double>* in_doubleArray, const std::string& in_stringValue, std::vector<std::string>* in_stringArray, std::vector<std::string>* in_listValue, const ::aidl::android::aidl::loggable::Data& in_dataValue, const ::ndk::SpAIBinder& in_binderValue, ::ndk::ScopedFileDescriptor* in_pfdValue, std::vector<::ndk::ScopedFileDescriptor>* in_pfdArray, std::vector<std::string>* _aidl_return) {
   binder_status_t _aidl_ret_status = STATUS_OK;
@@ -405,7 +405,7 @@ std::function<void(const BpLoggableInterface::TransactionLog&)> BpLoggableInterf
 // Source for BnLoggableInterface
 BnLoggableInterface::BnLoggableInterface() {}
 BnLoggableInterface::~BnLoggableInterface() {}
-std::function<void(const BnLoggableInterface::TransactionLog&)> BnLoggableInterface::logFunc;
+[[clang::no_destroy]] std::function<void(const BnLoggableInterface::TransactionLog&)> BnLoggableInterface::logFunc;
 ::ndk::SpAIBinder BnLoggableInterface::createBinder() {
   AIBinder* binder = AIBinder_new(get_g_aidl_android_aidl_loggable_ILoggableInterface_clazz(), static_cast<void*>(this));
   #ifdef BINDER_STABILITY_SUPPORT
@@ -518,7 +518,7 @@ static AIBinder_Class* get_g_aidl_android_aidl_loggable_ILoggableInterface_ISub_
 
 ILoggableInterface::BpSub::BpSub(const ::ndk::SpAIBinder& binder) : BpCInterface(binder) {}
 ILoggableInterface::BpSub::~BpSub() {}
-std::function<void(const ILoggableInterface::BpSub::TransactionLog&)> ILoggableInterface::BpSub::logFunc;
+[[clang::no_destroy]] std::function<void(const ILoggableInterface::BpSub::TransactionLog&)> ILoggableInterface::BpSub::logFunc;
 
 ::ndk::ScopedAStatus ILoggableInterface::BpSub::Log(int32_t in_value) {
   binder_status_t _aidl_ret_status = STATUS_OK;
@@ -574,7 +574,7 @@ std::function<void(const ILoggableInterface::BpSub::TransactionLog&)> ILoggableI
 // Source for BnSub
 ILoggableInterface::BnSub::BnSub() {}
 ILoggableInterface::BnSub::~BnSub() {}
-std::function<void(const ILoggableInterface::BnSub::TransactionLog&)> ILoggableInterface::BnSub::logFunc;
+[[clang::no_destroy]] std::function<void(const ILoggableInterface::BnSub::TransactionLog&)> ILoggableInterface::BnSub::logFunc;
 ::ndk::SpAIBinder ILoggableInterface::BnSub::createBinder() {
   AIBinder* binder = AIBinder_new(get_g_aidl_android_aidl_loggable_ILoggableInterface_ISub_clazz(), static_cast<void*>(this));
   #ifdef BINDER_STABILITY_SUPPORT

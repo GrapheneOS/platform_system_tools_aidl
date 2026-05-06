@@ -32,7 +32,7 @@ BpTrunkStableTest::BpTrunkStableTest(const ::android::sp<::android::IBinder>& _a
     : BpInterface<ITrunkStableTest>(_aidl_impl){
 }
 
-std::function<void(const BpTrunkStableTest::TransactionLog&)> BpTrunkStableTest::logFunc;
+[[clang::no_destroy]] std::function<void(const BpTrunkStableTest::TransactionLog&)> BpTrunkStableTest::logFunc;
 
 ::android::binder::Status BpTrunkStableTest::repeatParcelable(const ::android::aidl::test::trunk::ITrunkStableTest::MyParcelable& input, ::android::aidl::test::trunk::ITrunkStableTest::MyParcelable* _aidl_return) {
   ::android::Parcel _aidl_data;
@@ -638,7 +638,7 @@ int32_t BnTrunkStableTest::getInterfaceVersion() {
 std::string BnTrunkStableTest::getInterfaceHash() {
   return std::string(ITrunkStableTest::HASH);
 }
-std::function<void(const BnTrunkStableTest::TransactionLog&)> BnTrunkStableTest::logFunc;
+[[clang::no_destroy]] std::function<void(const BnTrunkStableTest::TransactionLog&)> BnTrunkStableTest::logFunc;
 }  // namespace trunk
 }  // namespace test
 }  // namespace aidl
@@ -797,7 +797,7 @@ ITrunkStableTest::BpMyCallback::BpMyCallback(const ::android::sp<::android::IBin
     : BpInterface<IMyCallback>(_aidl_impl){
 }
 
-std::function<void(const ITrunkStableTest::BpMyCallback::TransactionLog&)> ITrunkStableTest::BpMyCallback::logFunc;
+[[clang::no_destroy]] std::function<void(const ITrunkStableTest::BpMyCallback::TransactionLog&)> ITrunkStableTest::BpMyCallback::logFunc;
 
 ::android::binder::Status ITrunkStableTest::BpMyCallback::repeatParcelable(const ::android::aidl::test::trunk::ITrunkStableTest::MyParcelable& input, ::android::aidl::test::trunk::ITrunkStableTest::MyParcelable* _aidl_return) {
   ::android::Parcel _aidl_data;
@@ -1311,7 +1311,7 @@ int32_t ITrunkStableTest::BnMyCallback::getInterfaceVersion() {
 std::string ITrunkStableTest::BnMyCallback::getInterfaceHash() {
   return std::string(IMyCallback::HASH);
 }
-std::function<void(const ITrunkStableTest::BnMyCallback::TransactionLog&)> ITrunkStableTest::BnMyCallback::logFunc;
+[[clang::no_destroy]] std::function<void(const ITrunkStableTest::BnMyCallback::TransactionLog&)> ITrunkStableTest::BnMyCallback::logFunc;
 }  // namespace trunk
 }  // namespace test
 }  // namespace aidl
