@@ -17,7 +17,6 @@
 #include <optional>
 #include <sstream>
 #include <string>
-#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -250,7 +249,7 @@ public:
     virtual ~IMyCallback();
 
     static inline const int32_t version = 2;
-    static inline constexpr std::string_view hash = "notfrozen";
+    static inline const std::string hash = "notfrozen";
     static constexpr uint32_t TRANSACTION_repeatParcelable = FIRST_CALL_TRANSACTION + 0;
     static constexpr uint32_t TRANSACTION_repeatEnum = FIRST_CALL_TRANSACTION + 1;
     static constexpr uint32_t TRANSACTION_repeatUnion = FIRST_CALL_TRANSACTION + 2;
@@ -333,7 +332,7 @@ public:
   private:
   };
   static inline const int32_t version = 2;
-  static inline constexpr std::string_view hash = "notfrozen";
+  static inline const std::string hash = "notfrozen";
   static constexpr uint32_t TRANSACTION_repeatParcelable = FIRST_CALL_TRANSACTION + 0;
   static constexpr uint32_t TRANSACTION_repeatEnum = FIRST_CALL_TRANSACTION + 1;
   static constexpr uint32_t TRANSACTION_repeatUnion = FIRST_CALL_TRANSACTION + 2;

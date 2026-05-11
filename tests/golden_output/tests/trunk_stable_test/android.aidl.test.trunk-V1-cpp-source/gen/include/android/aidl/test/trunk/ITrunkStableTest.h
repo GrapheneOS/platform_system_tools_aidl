@@ -23,7 +23,6 @@
 #include <cstdint>
 #include <functional>
 #include <string>
-#include <string_view>
 #include <tuple>
 #include <type_traits>
 #include <utility>
@@ -46,7 +45,7 @@ public:
   typedef ITrunkStableTestDelegator DefaultDelegator;
   DECLARE_META_INTERFACE(TrunkStableTest)
   static inline const int32_t VERSION = 1;
-  static inline constexpr std::string_view HASH = "c294a8f61da748b69ce6a09db92094e68c67614a";
+  static inline const std::string HASH = "c294a8f61da748b69ce6a09db92094e68c67614a";
   class LIBBINDER_EXPORTED MyParcelable : public ::android::Parcelable {
   public:
     int32_t a = 0;
@@ -195,7 +194,7 @@ public:
     typedef IMyCallbackDelegator DefaultDelegator;
     DECLARE_META_INTERFACE(MyCallback)
     static inline const int32_t VERSION = 1;
-    static inline constexpr std::string_view HASH = "c294a8f61da748b69ce6a09db92094e68c67614a";
+    static inline const std::string HASH = "c294a8f61da748b69ce6a09db92094e68c67614a";
     virtual ::android::binder::Status repeatParcelable(const ::android::aidl::test::trunk::ITrunkStableTest::MyParcelable& input, ::android::aidl::test::trunk::ITrunkStableTest::MyParcelable* _aidl_return) = 0;
     virtual ::android::binder::Status repeatEnum(::android::aidl::test::trunk::ITrunkStableTest::MyEnum input, ::android::aidl::test::trunk::ITrunkStableTest::MyEnum* _aidl_return) = 0;
     virtual ::android::binder::Status repeatUnion(const ::android::aidl::test::trunk::ITrunkStableTest::MyUnion& input, ::android::aidl::test::trunk::ITrunkStableTest::MyUnion* _aidl_return) = 0;

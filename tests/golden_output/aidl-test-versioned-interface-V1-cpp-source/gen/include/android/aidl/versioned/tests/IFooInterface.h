@@ -16,7 +16,6 @@
 #include <binder/Trace.h>
 #include <cstdint>
 #include <string>
-#include <string_view>
 #include <utils/String16.h>
 #include <utils/StrongPointer.h>
 #include <vector>
@@ -35,7 +34,7 @@ public:
   typedef IFooInterfaceDelegator DefaultDelegator;
   DECLARE_META_INTERFACE(FooInterface)
   static inline const int32_t VERSION = 1;
-  static inline constexpr std::string_view HASH = "9e7be1859820c59d9d55dd133e71a3687b5d2e5b";
+  static inline const std::string HASH = "9e7be1859820c59d9d55dd133e71a3687b5d2e5b";
   virtual ::android::binder::Status originalApi() = 0;
   virtual ::android::binder::Status acceptUnionAndReturnString(const ::android::aidl::versioned::tests::BazUnion& u, ::std::string* _aidl_return) = 0;
   virtual ::android::binder::Status ignoreParcelablesAndRepeatInt(const ::android::aidl::versioned::tests::Foo& inFoo, ::android::aidl::versioned::tests::Foo* inoutFoo, ::android::aidl::versioned::tests::Foo* outFoo, int32_t value, int32_t* _aidl_return) = 0;

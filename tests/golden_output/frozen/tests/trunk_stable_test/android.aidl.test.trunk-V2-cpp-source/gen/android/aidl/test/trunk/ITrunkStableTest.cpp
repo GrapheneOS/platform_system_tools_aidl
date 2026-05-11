@@ -644,7 +644,7 @@ int32_t BnTrunkStableTest::getInterfaceVersion() {
   return ITrunkStableTest::VERSION;
 }
 std::string BnTrunkStableTest::getInterfaceHash() {
-  return std::string(ITrunkStableTest::HASH);
+  return ITrunkStableTest::HASH;
 }
 [[clang::no_destroy]] std::function<void(const BnTrunkStableTest::TransactionLog&)> BnTrunkStableTest::logFunc;
 }  // namespace trunk
@@ -1330,7 +1330,7 @@ int32_t ITrunkStableTest::BnMyCallback::getInterfaceVersion() {
   return IMyCallback::VERSION;
 }
 std::string ITrunkStableTest::BnMyCallback::getInterfaceHash() {
-  return std::string(IMyCallback::HASH);
+  return IMyCallback::HASH;
 }
 [[clang::no_destroy]] std::function<void(const ITrunkStableTest::BnMyCallback::TransactionLog&)> ITrunkStableTest::BnMyCallback::logFunc;
 }  // namespace trunk
