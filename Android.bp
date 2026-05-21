@@ -139,6 +139,7 @@ cc_library_static {
         gen_location_hh: true,
         gen_position_hh: true,
     },
+    has_no_aidl_srcs: true,
     visibility: [":__subpackages__"],
 }
 
@@ -165,6 +166,7 @@ cc_binary_host {
         "libbase",
         "liblog",
     ],
+    has_no_aidl_srcs: true,
 }
 
 // Unit tests
