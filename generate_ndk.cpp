@@ -305,6 +305,9 @@ void GenerateHeaderIncludes(CodeWriter& out, const AidlTypenames& types,
     void Visit(const AidlInterface& interface) override {
       AddCommonHeaders(interface);
       includes.insert("android/binder_interface_utils.h");
+      if (!options.Hash().empty()) {
+        includes.insert("string_view");
+      }
       if (options.GenLog()) {
         includes.insert("functional");
         includes.insert("chrono");
@@ -1156,10 +1159,12 @@ void GenerateInterfaceClassDecl(CodeWriter& out, const AidlTypenames& types,
   }
   if (!options.Hash().empty()) {
     if (options.IsLatestUnfrozenVersion()) {
-      out << "static inline const std::string " << kHash << " = true ? \"" << options.PreviousHash()
-          << "\" : \"" << options.Hash() << "\";\n";
+      out << "__attribute__((visibility(\"hidden\"))) static inline constexpr std::string_view "
+          << kHash << " = true ? \"" << options.PreviousHash() << "\" : \"" << options.Hash()
+          << "\";\n";
     } else {
-      out << "static inline const std::string " << kHash << " = \"" << options.Hash() << "\";\n";
+      out << "__attribute__((visibility(\"hidden\"))) static inline constexpr std::string_view "
+          << kHash << " = \"" << options.Hash() << "\";\n";
     }
   }
   for (const auto& method : defined_type.GetMethods()) {
