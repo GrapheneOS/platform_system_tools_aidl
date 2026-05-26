@@ -721,7 +721,7 @@ void GenerateServerSource(CodeWriter& out, const AidlInterface& interface,
   }
   if (!options.Hash().empty()) {
     out << "std::string " << q_name << "::" << kGetInterfaceHash << "() {\n"
-        << "  return " << i_name << "::HASH;\n"
+        << "  return std::string(" << i_name << "::HASH);\n"
         << "}\n";
   }
   if (options.GenLog()) {
@@ -1064,10 +1064,13 @@ void GenerateInterfaceClassDecl(CodeWriter& out, const AidlInterface& interface,
   }
   if (!options.Hash().empty()) {
     if (options.IsLatestUnfrozenVersion()) {
-      out << "static inline const std::string HASH = true ? \"" << options.PreviousHash()
-          << "\" : \"" << options.Hash() << "\";\n";
+      out << "__attribute__((visibility(\"hidden\"))) static inline constexpr std::string_view "
+             "HASH = true ? \""
+          << options.PreviousHash() << "\" : \"" << options.Hash() << "\";\n";
     } else {
-      out << "static inline const std::string HASH = \"" << options.Hash() << "\";\n";
+      out << "__attribute__((visibility(\"hidden\"))) static inline constexpr std::string_view "
+             "HASH = \""
+          << options.Hash() << "\";\n";
     }
   }
   GenerateNestedTypeDecls(out, interface, typenames, options);
@@ -1409,6 +1412,10 @@ void GenerateHeaderIncludes(CodeWriter& out, const AidlDefinedType& defined_type
       // turned off by default. Some interfaces inherited from the generated code use other tracing
       // functions and types which depend on this header.
       includes.insert(kTraceHeader);
+
+      if (!options.Hash().empty()) {
+        includes.insert("string_view");
+      }
 
       // For a nested interface, client/server classes are declared the same header as well.
       if (iface.GetParentType()) {
