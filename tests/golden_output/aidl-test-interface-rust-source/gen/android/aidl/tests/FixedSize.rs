@@ -554,71 +554,91 @@ pub mod r#FixedUnion {
       unsafe { (i64::from(self.tag().get())).write_to(target.cast()) };
       match self {
         Self::r#BooleanValue(payload) => {
+          let payload_ptr: *const bool = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
           // SAFETY: `payload` is the data inside the current variant of `self`.
-          let offset = unsafe { (&raw const payload).byte_offset_from(&raw const self) };
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
           // SAFETY: If `target` is correctly aligned and valid,
           // then `payload` should be as well.
           unsafe { binder::WriteTo::write_to(payload, target.byte_offset(offset).cast()) };
         }
         Self::r#ByteValue(payload) => {
+          let payload_ptr: *const i8 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
           // SAFETY: `payload` is the data inside the current variant of `self`.
-          let offset = unsafe { (&raw const payload).byte_offset_from(&raw const self) };
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
           // SAFETY: If `target` is correctly aligned and valid,
           // then `payload` should be as well.
           unsafe { binder::WriteTo::write_to(payload, target.byte_offset(offset).cast()) };
         }
         Self::r#CharValue(payload) => {
+          let payload_ptr: *const u16 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
           // SAFETY: `payload` is the data inside the current variant of `self`.
-          let offset = unsafe { (&raw const payload).byte_offset_from(&raw const self) };
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
           // SAFETY: If `target` is correctly aligned and valid,
           // then `payload` should be as well.
           unsafe { binder::WriteTo::write_to(payload, target.byte_offset(offset).cast()) };
         }
         Self::r#IntValue(payload) => {
+          let payload_ptr: *const i32 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
           // SAFETY: `payload` is the data inside the current variant of `self`.
-          let offset = unsafe { (&raw const payload).byte_offset_from(&raw const self) };
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
           // SAFETY: If `target` is correctly aligned and valid,
           // then `payload` should be as well.
           unsafe { binder::WriteTo::write_to(payload, target.byte_offset(offset).cast()) };
         }
         Self::r#LongValue(payload) => {
+          let payload_ptr: *const i64 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
           // SAFETY: `payload` is the data inside the current variant of `self`.
-          let offset = unsafe { (&raw const payload).byte_offset_from(&raw const self) };
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
           // SAFETY: If `target` is correctly aligned and valid,
           // then `payload` should be as well.
           unsafe { binder::WriteTo::write_to(payload, target.byte_offset(offset).cast()) };
         }
         Self::r#FloatValue(payload) => {
+          let payload_ptr: *const f32 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
           // SAFETY: `payload` is the data inside the current variant of `self`.
-          let offset = unsafe { (&raw const payload).byte_offset_from(&raw const self) };
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
           // SAFETY: If `target` is correctly aligned and valid,
           // then `payload` should be as well.
           unsafe { binder::WriteTo::write_to(payload, target.byte_offset(offset).cast()) };
         }
         Self::r#IntArray(payload) => {
+          let payload_ptr: *const [i32; 3] = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
           // SAFETY: `payload` is the data inside the current variant of `self`.
-          let offset = unsafe { (&raw const payload).byte_offset_from(&raw const self) };
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
           // SAFETY: If `target` is correctly aligned and valid,
           // then `payload` should be as well.
           unsafe { binder::WriteTo::write_to(payload, target.byte_offset(offset).cast()) };
         }
         Self::r#MultiDimensionLongArray(payload) => {
+          let payload_ptr: *const [[i64; 2]; 3] = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
           // SAFETY: `payload` is the data inside the current variant of `self`.
-          let offset = unsafe { (&raw const payload).byte_offset_from(&raw const self) };
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
           // SAFETY: If `target` is correctly aligned and valid,
           // then `payload` should be as well.
           unsafe { binder::WriteTo::write_to(payload, target.byte_offset(offset).cast()) };
         }
         Self::r#DoubleValue(payload) => {
+          let payload_ptr: *const f64 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
           // SAFETY: `payload` is the data inside the current variant of `self`.
-          let offset = unsafe { (&raw const payload).byte_offset_from(&raw const self) };
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
           // SAFETY: If `target` is correctly aligned and valid,
           // then `payload` should be as well.
           unsafe { binder::WriteTo::write_to(payload, target.byte_offset(offset).cast()) };
         }
         Self::r#EnumValue(payload) => {
+          let payload_ptr: *const crate::mangled::_7_android_4_aidl_5_tests_8_LongEnum = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
           // SAFETY: `payload` is the data inside the current variant of `self`.
-          let offset = unsafe { (&raw const payload).byte_offset_from(&raw const self) };
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
           // SAFETY: If `target` is correctly aligned and valid,
           // then `payload` should be as well.
           unsafe { binder::WriteTo::write_to(payload, target.byte_offset(offset).cast()) };
@@ -633,71 +653,91 @@ pub mod r#FixedUnion {
       unsafe { (i64::from(self.tag().get())).write_to_volatile(target.cast()) };
       match self {
         Self::r#BooleanValue(payload) => {
+          let payload_ptr: *const bool = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
           // SAFETY: `payload` is the data inside the current variant of `self`.
-          let offset = unsafe { (&raw const payload).byte_offset_from(&raw const self) };
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
           // SAFETY: If `target` is correctly aligned and valid,
           // then `payload` should be as well.
           unsafe { binder::WriteTo::write_to_volatile(payload, target.byte_offset(offset).cast()) };
         }
         Self::r#ByteValue(payload) => {
+          let payload_ptr: *const i8 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
           // SAFETY: `payload` is the data inside the current variant of `self`.
-          let offset = unsafe { (&raw const payload).byte_offset_from(&raw const self) };
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
           // SAFETY: If `target` is correctly aligned and valid,
           // then `payload` should be as well.
           unsafe { binder::WriteTo::write_to_volatile(payload, target.byte_offset(offset).cast()) };
         }
         Self::r#CharValue(payload) => {
+          let payload_ptr: *const u16 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
           // SAFETY: `payload` is the data inside the current variant of `self`.
-          let offset = unsafe { (&raw const payload).byte_offset_from(&raw const self) };
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
           // SAFETY: If `target` is correctly aligned and valid,
           // then `payload` should be as well.
           unsafe { binder::WriteTo::write_to_volatile(payload, target.byte_offset(offset).cast()) };
         }
         Self::r#IntValue(payload) => {
+          let payload_ptr: *const i32 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
           // SAFETY: `payload` is the data inside the current variant of `self`.
-          let offset = unsafe { (&raw const payload).byte_offset_from(&raw const self) };
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
           // SAFETY: If `target` is correctly aligned and valid,
           // then `payload` should be as well.
           unsafe { binder::WriteTo::write_to_volatile(payload, target.byte_offset(offset).cast()) };
         }
         Self::r#LongValue(payload) => {
+          let payload_ptr: *const i64 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
           // SAFETY: `payload` is the data inside the current variant of `self`.
-          let offset = unsafe { (&raw const payload).byte_offset_from(&raw const self) };
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
           // SAFETY: If `target` is correctly aligned and valid,
           // then `payload` should be as well.
           unsafe { binder::WriteTo::write_to_volatile(payload, target.byte_offset(offset).cast()) };
         }
         Self::r#FloatValue(payload) => {
+          let payload_ptr: *const f32 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
           // SAFETY: `payload` is the data inside the current variant of `self`.
-          let offset = unsafe { (&raw const payload).byte_offset_from(&raw const self) };
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
           // SAFETY: If `target` is correctly aligned and valid,
           // then `payload` should be as well.
           unsafe { binder::WriteTo::write_to_volatile(payload, target.byte_offset(offset).cast()) };
         }
         Self::r#IntArray(payload) => {
+          let payload_ptr: *const [i32; 3] = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
           // SAFETY: `payload` is the data inside the current variant of `self`.
-          let offset = unsafe { (&raw const payload).byte_offset_from(&raw const self) };
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
           // SAFETY: If `target` is correctly aligned and valid,
           // then `payload` should be as well.
           unsafe { binder::WriteTo::write_to_volatile(payload, target.byte_offset(offset).cast()) };
         }
         Self::r#MultiDimensionLongArray(payload) => {
+          let payload_ptr: *const [[i64; 2]; 3] = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
           // SAFETY: `payload` is the data inside the current variant of `self`.
-          let offset = unsafe { (&raw const payload).byte_offset_from(&raw const self) };
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
           // SAFETY: If `target` is correctly aligned and valid,
           // then `payload` should be as well.
           unsafe { binder::WriteTo::write_to_volatile(payload, target.byte_offset(offset).cast()) };
         }
         Self::r#DoubleValue(payload) => {
+          let payload_ptr: *const f64 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
           // SAFETY: `payload` is the data inside the current variant of `self`.
-          let offset = unsafe { (&raw const payload).byte_offset_from(&raw const self) };
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
           // SAFETY: If `target` is correctly aligned and valid,
           // then `payload` should be as well.
           unsafe { binder::WriteTo::write_to_volatile(payload, target.byte_offset(offset).cast()) };
         }
         Self::r#EnumValue(payload) => {
+          let payload_ptr: *const crate::mangled::_7_android_4_aidl_5_tests_8_LongEnum = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
           // SAFETY: `payload` is the data inside the current variant of `self`.
-          let offset = unsafe { (&raw const payload).byte_offset_from(&raw const self) };
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
           // SAFETY: If `target` is correctly aligned and valid,
           // then `payload` should be as well.
           unsafe { binder::WriteTo::write_to_volatile(payload, target.byte_offset(offset).cast()) };
@@ -786,8 +826,10 @@ pub mod r#FixedUnionNoPadding {
       unsafe { (i8::from(self.tag().get())).write_to(target.cast()) };
       match self {
         Self::r#ByteValue(payload) => {
+          let payload_ptr: *const i8 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
           // SAFETY: `payload` is the data inside the current variant of `self`.
-          let offset = unsafe { (&raw const payload).byte_offset_from(&raw const self) };
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
           // SAFETY: If `target` is correctly aligned and valid,
           // then `payload` should be as well.
           unsafe { binder::WriteTo::write_to(payload, target.byte_offset(offset).cast()) };
@@ -802,8 +844,10 @@ pub mod r#FixedUnionNoPadding {
       unsafe { (i8::from(self.tag().get())).write_to_volatile(target.cast()) };
       match self {
         Self::r#ByteValue(payload) => {
+          let payload_ptr: *const i8 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
           // SAFETY: `payload` is the data inside the current variant of `self`.
-          let offset = unsafe { (&raw const payload).byte_offset_from(&raw const self) };
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
           // SAFETY: If `target` is correctly aligned and valid,
           // then `payload` should be as well.
           unsafe { binder::WriteTo::write_to_volatile(payload, target.byte_offset(offset).cast()) };
@@ -883,8 +927,10 @@ pub mod r#FixedUnionSmallPadding {
       unsafe { (i16::from(self.tag().get())).write_to(target.cast()) };
       match self {
         Self::r#CharValue(payload) => {
+          let payload_ptr: *const u16 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
           // SAFETY: `payload` is the data inside the current variant of `self`.
-          let offset = unsafe { (&raw const payload).byte_offset_from(&raw const self) };
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
           // SAFETY: If `target` is correctly aligned and valid,
           // then `payload` should be as well.
           unsafe { binder::WriteTo::write_to(payload, target.byte_offset(offset).cast()) };
@@ -899,8 +945,10 @@ pub mod r#FixedUnionSmallPadding {
       unsafe { (i16::from(self.tag().get())).write_to_volatile(target.cast()) };
       match self {
         Self::r#CharValue(payload) => {
+          let payload_ptr: *const u16 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
           // SAFETY: `payload` is the data inside the current variant of `self`.
-          let offset = unsafe { (&raw const payload).byte_offset_from(&raw const self) };
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
           // SAFETY: If `target` is correctly aligned and valid,
           // then `payload` should be as well.
           unsafe { binder::WriteTo::write_to_volatile(payload, target.byte_offset(offset).cast()) };
@@ -980,8 +1028,10 @@ pub mod r#FixedUnionLongPadding {
       unsafe { (i64::from(self.tag().get())).write_to(target.cast()) };
       match self {
         Self::r#LongValue(payload) => {
+          let payload_ptr: *const i64 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
           // SAFETY: `payload` is the data inside the current variant of `self`.
-          let offset = unsafe { (&raw const payload).byte_offset_from(&raw const self) };
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
           // SAFETY: If `target` is correctly aligned and valid,
           // then `payload` should be as well.
           unsafe { binder::WriteTo::write_to(payload, target.byte_offset(offset).cast()) };
@@ -996,8 +1046,10 @@ pub mod r#FixedUnionLongPadding {
       unsafe { (i64::from(self.tag().get())).write_to_volatile(target.cast()) };
       match self {
         Self::r#LongValue(payload) => {
+          let payload_ptr: *const i64 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
           // SAFETY: `payload` is the data inside the current variant of `self`.
-          let offset = unsafe { (&raw const payload).byte_offset_from(&raw const self) };
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
           // SAFETY: If `target` is correctly aligned and valid,
           // then `payload` should be as well.
           unsafe { binder::WriteTo::write_to_volatile(payload, target.byte_offset(offset).cast()) };

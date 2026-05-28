@@ -1545,8 +1545,12 @@ void GenerateWriteToTrait(CodeWriter& out, const AidlUnionDecl* parcel,
     for (const auto& variable : parcel->GetFields()) {
       out << "Self::r#" << variable->GetCapitalizedName() << "(payload) => {\n";
       out.Indent();
+      auto field_type = RustNameOf(variable->GetType(), typenames, StorageMode::PARCELABLE_FIELD,
+                                   parcel->IsVintfStability());
+      out << "let payload_ptr: *const " << field_type << " = core::ptr::from_ref(payload);\n";
+      out << "let self_ptr: *const Self = core::ptr::from_ref(self);\n";
       out << "// SAFETY: `payload` is the data inside the current variant of `self`.\n";
-      out << "let offset = unsafe { (&raw const payload).byte_offset_from(&raw const self) };\n";
+      out << "let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };\n";
       out << "// SAFETY: If `target` is correctly aligned and valid,\n";
       out << "// then `payload` should be as well.\n";
       out << "unsafe { binder::WriteTo::" << method
