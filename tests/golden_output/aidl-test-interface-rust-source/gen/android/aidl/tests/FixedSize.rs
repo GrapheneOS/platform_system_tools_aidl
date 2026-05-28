@@ -551,7 +551,7 @@ pub mod r#FixedUnion {
       // SAFETY: Per the Rust reference, the tag is always at offset 0
       // and matches the primitive type.
       // We assume that `target` is a correctly aligned pointer.
-      unsafe { self.tag().write_to(target.cast()) };
+      unsafe { (i64::from(self.tag().get())).write_to(target.cast()) };
       match self {
         Self::r#BooleanValue(payload) => {
           // SAFETY: `payload` is the data inside the current variant of `self`.
@@ -630,7 +630,7 @@ pub mod r#FixedUnion {
       // SAFETY: Per the Rust reference, the tag is always at offset 0
       // and matches the primitive type.
       // We assume that `target` is a correctly aligned pointer.
-      unsafe { self.tag().write_to_volatile(target.cast()) };
+      unsafe { (i64::from(self.tag().get())).write_to_volatile(target.cast()) };
       match self {
         Self::r#BooleanValue(payload) => {
           // SAFETY: `payload` is the data inside the current variant of `self`.
@@ -783,7 +783,7 @@ pub mod r#FixedUnionNoPadding {
       // SAFETY: Per the Rust reference, the tag is always at offset 0
       // and matches the primitive type.
       // We assume that `target` is a correctly aligned pointer.
-      unsafe { self.tag().write_to(target.cast()) };
+      unsafe { (i8::from(self.tag().get())).write_to(target.cast()) };
       match self {
         Self::r#ByteValue(payload) => {
           // SAFETY: `payload` is the data inside the current variant of `self`.
@@ -799,7 +799,7 @@ pub mod r#FixedUnionNoPadding {
       // SAFETY: Per the Rust reference, the tag is always at offset 0
       // and matches the primitive type.
       // We assume that `target` is a correctly aligned pointer.
-      unsafe { self.tag().write_to_volatile(target.cast()) };
+      unsafe { (i8::from(self.tag().get())).write_to_volatile(target.cast()) };
       match self {
         Self::r#ByteValue(payload) => {
           // SAFETY: `payload` is the data inside the current variant of `self`.
@@ -880,7 +880,7 @@ pub mod r#FixedUnionSmallPadding {
       // SAFETY: Per the Rust reference, the tag is always at offset 0
       // and matches the primitive type.
       // We assume that `target` is a correctly aligned pointer.
-      unsafe { self.tag().write_to(target.cast()) };
+      unsafe { (i16::from(self.tag().get())).write_to(target.cast()) };
       match self {
         Self::r#CharValue(payload) => {
           // SAFETY: `payload` is the data inside the current variant of `self`.
@@ -896,7 +896,7 @@ pub mod r#FixedUnionSmallPadding {
       // SAFETY: Per the Rust reference, the tag is always at offset 0
       // and matches the primitive type.
       // We assume that `target` is a correctly aligned pointer.
-      unsafe { self.tag().write_to_volatile(target.cast()) };
+      unsafe { (i16::from(self.tag().get())).write_to_volatile(target.cast()) };
       match self {
         Self::r#CharValue(payload) => {
           // SAFETY: `payload` is the data inside the current variant of `self`.
@@ -977,7 +977,7 @@ pub mod r#FixedUnionLongPadding {
       // SAFETY: Per the Rust reference, the tag is always at offset 0
       // and matches the primitive type.
       // We assume that `target` is a correctly aligned pointer.
-      unsafe { self.tag().write_to(target.cast()) };
+      unsafe { (i64::from(self.tag().get())).write_to(target.cast()) };
       match self {
         Self::r#LongValue(payload) => {
           // SAFETY: `payload` is the data inside the current variant of `self`.
@@ -993,7 +993,7 @@ pub mod r#FixedUnionLongPadding {
       // SAFETY: Per the Rust reference, the tag is always at offset 0
       // and matches the primitive type.
       // We assume that `target` is a correctly aligned pointer.
-      unsafe { self.tag().write_to_volatile(target.cast()) };
+      unsafe { (i64::from(self.tag().get())).write_to_volatile(target.cast()) };
       match self {
         Self::r#LongValue(payload) => {
           // SAFETY: `payload` is the data inside the current variant of `self`.
