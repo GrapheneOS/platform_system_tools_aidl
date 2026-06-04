@@ -465,8 +465,7 @@ func (m *aidlInterface) checkEquality(ctx android.ModuleContext, oldDump apiDump
 	}
 	formattedMessageFile := android.PathForModuleOut(ctx, "message_check_equality.txt")
 	rb := android.NewRuleBuilder(pctx, ctx)
-	rb.SandboxDisabled()
-	rb.Command().Text("sed").Flag(" s/%s/" + m.ModuleBase.Name() + "/g ").Input(messageFile).Text(" > ").Output(formattedMessageFile)
+	rb.Command().BuiltTool("sed").Flag(" s/%s/" + m.ModuleBase.Name() + "/g ").Input(messageFile).Text(" > ").Output(formattedMessageFile)
 	rb.Build("format_message_"+m.ModuleBase.Name(), "")
 
 	return m.checkApi(ctx, oldDump, newDump, "equal", formattedMessageFile)
@@ -519,8 +518,7 @@ func (m *aidlInterface) getLatestImportVersions(ctx android.ModuleContext) map[s
 func (m *aidlInterface) checkForDevelopment(ctx android.ModuleContext, latestVersionDump *apiDump, totDump apiDump) android.Path {
 	hasDevPath := android.PathForModuleOut(ctx, "has_development")
 	rb := android.NewRuleBuilder(pctx, ctx)
-	rb.SandboxDisabled()
-	rb.Command().Text("rm -f " + hasDevPath.String())
+	rb.Command().BuiltTool("rm").Flag("-f ").Text(hasDevPath.String())
 	if latestVersionDump != nil {
 		current_imports := m.getImports(currentVersion)
 		versions := m.getVersions()
@@ -550,7 +548,7 @@ func (m *aidlInterface) checkForDevelopment(ctx android.ModuleContext, latestVer
 			different_imports = true
 		}
 		// checkapi(latest, tot) should use imports for nextVersion(=tot)
-		hasDevCommand := rb.Command()
+		hasDevCommand := rb.Command().ImplicitBuiltTool("echo")
 		if !different_imports {
 			hasDevCommand.BuiltTool("aidl").FlagWithArg("--checkapi=", "equal")
 			if m.properties.Stability != nil {
