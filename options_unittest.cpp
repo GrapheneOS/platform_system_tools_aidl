@@ -586,5 +586,16 @@ TEST(OptionsTests, RejectEmptyInputFileNewFormat) {
   EXPECT_THAT(GetCapturedStderr(), testing::HasSubstr("Input file is empty"));
 }
 
+TEST(OptionsTests, RejectEmptyInputFileCheckApi) {
+  // Verifies that an empty string passed as an input file is rejected for checkapi.
+  const char* args[] = {
+      "aidl", "--checkapi", "", "new_dir", nullptr,
+  };
+  CaptureStderr();
+  auto options = GetOptions(args);
+  EXPECT_FALSE(options->Ok());
+  EXPECT_THAT(GetCapturedStderr(), testing::HasSubstr("Input file is empty"));
+}
+
 }  // namespace aidl
 }  // namespace android
