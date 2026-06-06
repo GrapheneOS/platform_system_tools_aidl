@@ -138,7 +138,10 @@ const std::vector<AidlAnnotation::Schema>& AidlAnnotation::AllSchemas() {
        {{"heap", kBooleanType}}},
       {AidlAnnotation::Type::UTF8_IN_CPP, "utf8InCpp", CONTEXT_TYPE_SPECIFIER, {}},
       {AidlAnnotation::Type::SENSITIVE_DATA, "SensitiveData", CONTEXT_TYPE_INTERFACE, {}},
-      {AidlAnnotation::Type::VINTF_STABILITY, "VintfStability", CONTEXT_TYPE, {}},
+      {AidlAnnotation::Type::VINTF_STABILITY,
+       "VintfStability",
+       CONTEXT_TYPE | CONTEXT_TYPE_PARAM,
+       {}},
       {AidlAnnotation::Type::UNSUPPORTED_APP_USAGE,
        "UnsupportedAppUsage",
        CONTEXT_TYPE | CONTEXT_MEMBER,
@@ -172,7 +175,6 @@ const std::vector<AidlAnnotation::Schema>& AidlAnnotation::AllSchemas() {
        "JavaDerive",
        CONTEXT_TYPE_STRUCTURED_PARCELABLE | CONTEXT_TYPE_UNION | CONTEXT_TYPE_ENUM,
        {{"toString", kBooleanType}, {"equals", kBooleanType}}},
-      {AidlAnnotation::Type::JAVA_DEFAULT, "JavaDefault", CONTEXT_TYPE_INTERFACE, {}},
       {AidlAnnotation::Type::JAVA_DELEGATOR, "JavaDelegator", CONTEXT_TYPE_INTERFACE, {}},
       {AidlAnnotation::Type::JAVA_ONLY_IMMUTABLE,
        "JavaOnlyImmutable",
@@ -185,8 +187,8 @@ const std::vector<AidlAnnotation::Schema>& AidlAnnotation::AllSchemas() {
        {{"value", kStringArrayType, /* required= */ true}}},
       {AidlAnnotation::Type::FIXED_SIZE,
        "FixedSize",
-       CONTEXT_TYPE_STRUCTURED_PARCELABLE | CONTEXT_TYPE_UNION,
-       {}},
+       CONTEXT_TYPE_STRUCTURED_PARCELABLE | CONTEXT_TYPE_UNION | CONTEXT_TYPE_PARAM,
+       {{"size", kIntType}, {"align", kIntType}}},
       {AidlAnnotation::Type::DESCRIPTOR,
        "Descriptor",
        CONTEXT_TYPE_INTERFACE,
@@ -221,6 +223,10 @@ const std::vector<AidlAnnotation::Schema>& AidlAnnotation::AllSchemas() {
        "PropagateAllowBlocking",
        CONTEXT_METHOD,
        {}},
+      {AidlAnnotation::Type::VERSION_SUPPORT,
+       "VersionSupport",
+       CONTEXT_TYPE_INTERFACE,
+       {{"version", kIntType, /* required= */ true}}},
   };
   return kSchemas;
 }
@@ -281,6 +287,11 @@ struct ConstReferenceFinder : AidlVisitor {
 // - every parameter is known and has well-typed value.
 // - every required parameter is present.
 bool AidlAnnotation::CheckValid() const {
+  if (schema_.type == AidlAnnotation::Type::FIXED_SIZE && !parameters_.empty()) {
+    AIDL_ERROR(this) << "@FixedSize parameters are only allowed "
+                     << "in preprocessed files, not input files.";
+    return false;
+  }
   for (const auto& name_and_param : parameters_) {
     const std::string& param_name = name_and_param.first;
     const std::shared_ptr<AidlConstantValue>& param = name_and_param.second;
@@ -333,7 +344,7 @@ bool AidlAnnotation::CheckValid() const {
   // For @Enforce annotations, validates the expression.
   if (schema_.type == AidlAnnotation::Type::PERMISSION_ENFORCE) {
     auto expr = EnforceExpression();
-    if (!expr.ok()) {
+    if (!expr.has_value()) {
       AIDL_ERROR(this) << "Unable to parse @EnforcePermission annotation: " << expr.error();
       return false;
     }
@@ -374,6 +385,7 @@ bool AidlAnnotation::CheckContext(TargetContext context) const {
       {CONTEXT_FIELD, "field"},
       {CONTEXT_METHOD, "method"},
       {CONTEXT_TYPE_SPECIFIER, "type"},
+      {CONTEXT_TYPE_PARAM, "type parameter"},
   };
   vector<string> available;
   for (const auto& [context, name] : context_name_map) {
@@ -384,6 +396,23 @@ bool AidlAnnotation::CheckContext(TargetContext context) const {
   AIDL_ERROR(this) << "@" << GetName()
                    << " is not available. It can only annotate: " << Join(available, ", ") << ".";
   return false;
+}
+
+std::string AidlTypeParam::ToString() const {
+  string ret = GetName();
+  string annotations = AidlAnnotatable::ToString();
+  if (!annotations.empty()) {
+    ret = annotations + " " + ret;
+  }
+  return ret;
+}
+
+void AidlTypeParam::TraverseChildren(std::function<void(const AidlNode&)> traverse) const {
+  AidlAnnotatable::TraverseChildren(traverse);
+}
+
+void AidlTypeParam::DispatchVisit(AidlVisitor& v) const {
+  v.Visit(*this);
 }
 
 std::map<std::string, std::string> AidlAnnotation::AnnotationParams(
@@ -480,6 +509,27 @@ bool AidlAnnotatable::IsFixedSize() const {
   return GetAnnotation(annotations_, AidlAnnotation::Type::FIXED_SIZE);
 }
 
+std::optional<int32_t> AidlAnnotatable::FixedSizeSize() const {
+  if (const auto* annotation = GetAnnotation(annotations_, AidlAnnotation::Type::FIXED_SIZE)) {
+    return annotation->ParamValue<int32_t>("size");
+  }
+  return std::nullopt;
+}
+
+std::optional<int32_t> AidlAnnotatable::FixedSizeAlign() const {
+  if (const auto* annotation = GetAnnotation(annotations_, AidlAnnotation::Type::FIXED_SIZE)) {
+    return annotation->ParamValue<int32_t>("align");
+  }
+  return std::nullopt;
+}
+
+std::optional<int> AidlAnnotatable::GetVersionSupportVersion() const {
+  if (const auto* ann = GetAnnotation(annotations_, AidlAnnotation::Type::VERSION_SUPPORT)) {
+    return ann->ParamValue<int32_t>("version");
+  }
+  return std::nullopt;
+}
+
 const AidlAnnotation* AidlAnnotatable::UnsupportedAppUsage() const {
   return GetAnnotation(annotations_, AidlAnnotation::Type::UNSUPPORTED_APP_USAGE);
 }
@@ -515,7 +565,7 @@ std::unique_ptr<android::aidl::perm::Expression> AidlAnnotatable::EnforceExpress
   auto annot = GetAnnotation(annotations_, AidlAnnotation::Type::PERMISSION_ENFORCE);
   if (annot) {
     auto perm_expr = annot->EnforceExpression();
-    if (!perm_expr.ok()) {
+    if (!perm_expr.has_value()) {
       // This should have been caught during validation.
       AIDL_FATAL(this) << "Unable to parse @EnforcePermission annotation: " << perm_expr.error();
     }
@@ -556,10 +606,6 @@ bool AidlAnnotatable::JavaDerive(const std::string& method) const {
     return annotation->ParamValue<bool>(method).value_or(false);
   }
   return false;
-}
-
-bool AidlAnnotatable::IsJavaDefault() const {
-  return GetAnnotation(annotations_, AidlAnnotation::Type::JAVA_DEFAULT);
 }
 
 bool AidlAnnotatable::IsJavaDelegator() const {
@@ -724,6 +770,23 @@ bool AidlTypeSpecifier::CheckValid(const AidlTypenames& typenames) const {
   if (!AidlAnnotatable::CheckValid(typenames)) {
     return false;
   }
+
+  if (IsFixedSizeArray()) {
+    for (const auto& dim : std::get<FixedSizeArray>(GetArray()).dimensions) {
+      if (!dim->Evaluate()) {
+        return false;
+      }
+      if (dim->GetType() > AidlConstantValue::Type::INT32) {
+        AIDL_ERROR(this) << "Array size must be a positive number: " << dim->Literal();
+        return false;
+      }
+      auto value = dim->EvaluatedValue<int32_t>();
+      if (value < 0) {
+        AIDL_ERROR(this) << "Array size must be a positive number: " << value;
+        return false;
+      }
+    }
+  }
   if (IsGeneric()) {
     const auto& types = GetTypeParameters();
     for (const auto& arg : types) {
@@ -787,11 +850,42 @@ bool AidlTypeSpecifier::CheckValid(const AidlTypenames& typenames) const {
         }
       }
     } else if (is_user_defined_generic_type) {
-      const size_t allowed = parameterizable->GetTypeParameters().size();
-      if (num_params != allowed) {
-        AIDL_ERROR(this) << type_name << " must have " << allowed << " type parameters, but got "
-                         << num_params;
+      const auto& type_params = parameterizable->GetTypeParameters();
+      if (num_params != type_params.size()) {
+        AIDL_ERROR(this) << type_name << " must have " << type_params.size()
+                         << " type parameters, but got " << num_params;
         return false;
+      }
+      const auto& type_args = GetTypeParameters();
+
+      for (size_t i = 0; i < type_params.size(); ++i) {
+        const auto& type_param = type_params[i];
+        const auto& type_arg = type_args[i];
+
+        for (const auto& required_annotation : type_param->GetAnnotations()) {
+          bool satisfied = false;
+
+          switch (required_annotation->GetType()) {
+            case AidlAnnotation::Type::FIXED_SIZE:
+              satisfied = typenames.CanBeFixedSize(*type_arg);
+              break;
+            case AidlAnnotation::Type::VINTF_STABILITY:
+              satisfied = (type_arg->GetDefinedType() != nullptr &&
+                           type_arg->GetDefinedType()->IsVintfStability());
+              break;
+            default:
+              // An unknown requirement can't be satisfied.
+              satisfied = false;
+              break;
+          }
+
+          if (!satisfied) {
+            AIDL_ERROR(type_arg) << "Type '" << type_arg->GetName() << "' used as type parameter '"
+                                 << type_param->GetName() << "' must be annotated with @"
+                                 << required_annotation->GetName() << ".";
+            return false;
+          }
+        }
       }
     } else {
       AIDL_ERROR(this) << type_name << " is not a generic type.";
@@ -839,23 +933,6 @@ bool AidlTypeSpecifier::CheckValid(const AidlTypenames& typenames) const {
     if (IsHeapNullable()) {
       if (!defined_type || IsArray() || !defined_type->AsParcelable()) {
         AIDL_ERROR(this) << "@nullable(heap=true) is available to parcelables.";
-        return false;
-      }
-    }
-  }
-
-  if (IsFixedSizeArray()) {
-    for (const auto& dim : std::get<FixedSizeArray>(GetArray()).dimensions) {
-      if (!dim->Evaluate()) {
-        return false;
-      }
-      if (dim->GetType() > AidlConstantValue::Type::INT32) {
-        AIDL_ERROR(this) << "Array size must be a positive number: " << dim->Literal();
-        return false;
-      }
-      auto value = dim->EvaluatedValue<int32_t>();
-      if (value < 0) {
-        AIDL_ERROR(this) << "Array size must be a positive number: " << value;
         return false;
       }
     }
@@ -1447,10 +1524,10 @@ const AidlDocument& AidlDefinedType::GetDocument() const {
 AidlParcelable::AidlParcelable(const AidlLocation& location, const std::string& name,
                                const std::string& package, const Comments& comments,
                                const AidlUnstructuredHeaders& headers,
-                               std::vector<std::string>* type_params,
+                               std::vector<std::unique_ptr<AidlTypeParam>>* type_params,
                                std::vector<std::unique_ptr<AidlMember>>* members)
     : AidlDefinedType(location, name, comments, package, members),
-      AidlParameterizable<std::string>(type_params),
+      AidlParameterizable<std::unique_ptr<AidlTypeParam>>(type_params),
       headers_(headers) {
   // Strip off quotation marks if we actually have headers.
   if (headers_.cpp.length() >= 2) {
@@ -1482,11 +1559,27 @@ bool AidlParameterizable<std::string>::CheckValid() const {
   return true;
 }
 
+template <>
+bool AidlParameterizable<std::unique_ptr<AidlTypeParam>>::CheckValid() const {
+  if (!IsGeneric()) {
+    return true;
+  }
+  std::unordered_set<std::string> names;
+  for (const auto& param : GetTypeParameters()) {
+    if (names.count(param->GetName()) > 0) {
+      AIDL_ERROR(param) << "Type parameter '" << param->GetName() << "' is repeated.";
+      return false;
+    }
+    names.insert(param->GetName());
+  }
+  return true;
+}
+
 bool AidlParcelable::CheckValid(const AidlTypenames& typenames) const {
   if (!AidlDefinedType::CheckValid(typenames)) {
     return false;
   }
-  if (!AidlParameterizable<std::string>::CheckValid()) {
+  if (!AidlParameterizable<std::unique_ptr<AidlTypeParam>>::CheckValid()) {
     return false;
   }
 
@@ -1506,7 +1599,7 @@ bool AidlParcelable::CheckValid(const AidlTypenames& typenames) const {
 
 AidlStructuredParcelable::AidlStructuredParcelable(
     const AidlLocation& location, const std::string& name, const std::string& package,
-    const Comments& comments, std::vector<std::string>* type_params,
+    const Comments& comments, std::vector<std::unique_ptr<AidlTypeParam>>* type_params,
     std::vector<std::unique_ptr<AidlMember>>* members)
     : AidlParcelable(location, name, package, comments, {} /*headers*/, type_params, members) {}
 
@@ -1560,6 +1653,19 @@ bool AidlDefinedType::LanguageSpecificCheckValid(Options::Language lang) const {
     Options::Language lang;
     bool success = true;
   } v(lang);
+  VisitTopDown(v, *this);
+  return v.success;
+}
+
+bool AidlDefinedType::VersionSpecificCheckValid(int version) const {
+  struct Visitor : AidlVisitor {
+    Visitor(int version) : version(version) {}
+    void Visit(const AidlInterface& type) override {
+      success = success && type.VersionSpecificCheckValid(version);
+    }
+    int version;
+    bool success = true;
+  } v(version);
   VisitTopDown(v, *this);
   return v.success;
 }
@@ -1666,7 +1772,7 @@ bool AidlEnumDeclaration::CheckValid(const AidlTypenames& typenames) const {
 
 AidlUnionDecl::AidlUnionDecl(const AidlLocation& location, const std::string& name,
                              const std::string& package, const Comments& comments,
-                             std::vector<std::string>* type_params,
+                             std::vector<std::unique_ptr<AidlTypeParam>>* type_params,
                              std::vector<std::unique_ptr<AidlMember>>* members)
     : AidlParcelable(location, name, package, comments, {} /*headers*/, type_params, members) {}
 
@@ -1780,6 +1886,20 @@ bool AidlInterface::CheckValidPermissionAnnotations(const AidlMethod& m) const {
   return true;
 }
 
+bool AidlInterface::VersionSpecificCheckValid(int version) const {
+  if (version > 0) {
+    std::optional<int> ver = GetVersionSupportVersion();
+    if (ver.has_value() && version != ver.value()) {
+      AIDL_ERROR(this) << "The version declared in the @VersionSupport version variable ("
+                       << std::to_string(ver.value())
+                       << ") must match the actual version of the interface ("
+                       << std::to_string(version) << ").";
+      return false;
+    }
+  }
+  return true;
+}
+
 bool AidlInterface::UsesPermissions() const {
   if (EnforceExpression()) {
     return true;
@@ -1798,6 +1918,14 @@ std::string AidlInterface::GetDescriptor() const {
     return annotatedDescriptor;
   }
   return GetCanonicalName();
+}
+
+std::optional<int> AidlInterface::Version(const Options& options) const {
+  std::optional<int> ver = GetVersionSupportVersion();
+  if (!ver.has_value() && options.Version() > 0) {
+    ver = options.Version();
+  }
+  return ver;
 }
 
 AidlDocument::AidlDocument(const AidlLocation& location, const Comments& comments,

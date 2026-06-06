@@ -1,6 +1,6 @@
 /*
  * This file is auto-generated.  DO NOT MODIFY.
- * Using: out/host/linux-x86/bin/aidl --lang=cpp --structured --version 1 --hash 88311b9118fb6fe9eff4a2ca19121de0587f6d5f -t --min_sdk_version current --log --ninja -d out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V1-cpp-source/gen/staging/android/aidl/test/trunk/ITrunkStableTest.cpp.d -h out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V1-cpp-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V1-cpp-source/gen/staging -Nsystem/tools/aidl/tests/trunk_stable_test/aidl_api/android.aidl.test.trunk/1 system/tools/aidl/tests/trunk_stable_test/aidl_api/android.aidl.test.trunk/1/android/aidl/test/trunk/ITrunkStableTest.aidl
+ * Using: out/host/linux-x86/bin/aidl --lang=cpp --structured --version 1 --hash c294a8f61da748b69ce6a09db92094e68c67614a --min_sdk_version current --log --ninja -d out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V1-cpp-source/gen/staging/android/aidl/test/trunk/ITrunkStableTest.cpp.d -h out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V1-cpp-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V1-cpp-source/gen/staging -Nsystem/tools/aidl/tests/trunk_stable_test/aidl_api/android.aidl.test.trunk/1 system/tools/aidl/tests/trunk_stable_test/aidl_api/android.aidl.test.trunk/1/android/aidl/test/trunk/ITrunkStableTest.aidl
  *
  * DO NOT CHECK THIS FILE INTO A CODE TREE (e.g. git, etc..).
  * ALWAYS GENERATE THIS FILE FROM UPDATED AIDL COMPILER
@@ -32,7 +32,7 @@ BpTrunkStableTest::BpTrunkStableTest(const ::android::sp<::android::IBinder>& _a
     : BpInterface<ITrunkStableTest>(_aidl_impl){
 }
 
-std::function<void(const BpTrunkStableTest::TransactionLog&)> BpTrunkStableTest::logFunc;
+[[clang::no_destroy]] std::function<void(const BpTrunkStableTest::TransactionLog&)> BpTrunkStableTest::logFunc;
 
 ::android::binder::Status BpTrunkStableTest::repeatParcelable(const ::android::aidl::test::trunk::ITrunkStableTest::MyParcelable& input, ::android::aidl::test::trunk::ITrunkStableTest::MyParcelable* _aidl_return) {
   ::android::Parcel _aidl_data;
@@ -40,7 +40,6 @@ std::function<void(const BpTrunkStableTest::TransactionLog&)> BpTrunkStableTest:
   ::android::Parcel _aidl_reply;
   ::android::status_t _aidl_ret_status = ::android::OK;
   ::android::binder::Status _aidl_status;
-  ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::ITrunkStableTest::repeatParcelable::cppClient");
   BpTrunkStableTest::TransactionLog _transaction_log;
   if (BpTrunkStableTest::logFunc != nullptr) {
     _transaction_log.input_args.emplace_back("input", ::android::internal::ToString(input));
@@ -55,9 +54,6 @@ std::function<void(const BpTrunkStableTest::TransactionLog&)> BpTrunkStableTest:
     goto _aidl_error;
   }
   _aidl_ret_status = remote()->transact(BnTrunkStableTest::TRANSACTION_repeatParcelable, _aidl_data, &_aidl_reply, 0);
-  if (_aidl_ret_status == ::android::UNKNOWN_TRANSACTION && ITrunkStableTest::getDefaultImpl()) [[unlikely]] {
-     return ITrunkStableTest::getDefaultImpl()->repeatParcelable(input, _aidl_return);
-  }
   if (((_aidl_ret_status) != (::android::OK))) {
     goto _aidl_error;
   }
@@ -97,7 +93,6 @@ std::function<void(const BpTrunkStableTest::TransactionLog&)> BpTrunkStableTest:
   ::android::Parcel _aidl_reply;
   ::android::status_t _aidl_ret_status = ::android::OK;
   ::android::binder::Status _aidl_status;
-  ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::ITrunkStableTest::repeatEnum::cppClient");
   BpTrunkStableTest::TransactionLog _transaction_log;
   if (BpTrunkStableTest::logFunc != nullptr) {
     _transaction_log.input_args.emplace_back("input", ::android::internal::ToString(input));
@@ -112,9 +107,6 @@ std::function<void(const BpTrunkStableTest::TransactionLog&)> BpTrunkStableTest:
     goto _aidl_error;
   }
   _aidl_ret_status = remote()->transact(BnTrunkStableTest::TRANSACTION_repeatEnum, _aidl_data, &_aidl_reply, 0);
-  if (_aidl_ret_status == ::android::UNKNOWN_TRANSACTION && ITrunkStableTest::getDefaultImpl()) [[unlikely]] {
-     return ITrunkStableTest::getDefaultImpl()->repeatEnum(input, _aidl_return);
-  }
   if (((_aidl_ret_status) != (::android::OK))) {
     goto _aidl_error;
   }
@@ -154,7 +146,6 @@ std::function<void(const BpTrunkStableTest::TransactionLog&)> BpTrunkStableTest:
   ::android::Parcel _aidl_reply;
   ::android::status_t _aidl_ret_status = ::android::OK;
   ::android::binder::Status _aidl_status;
-  ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::ITrunkStableTest::repeatUnion::cppClient");
   BpTrunkStableTest::TransactionLog _transaction_log;
   if (BpTrunkStableTest::logFunc != nullptr) {
     _transaction_log.input_args.emplace_back("input", ::android::internal::ToString(input));
@@ -169,9 +160,6 @@ std::function<void(const BpTrunkStableTest::TransactionLog&)> BpTrunkStableTest:
     goto _aidl_error;
   }
   _aidl_ret_status = remote()->transact(BnTrunkStableTest::TRANSACTION_repeatUnion, _aidl_data, &_aidl_reply, 0);
-  if (_aidl_ret_status == ::android::UNKNOWN_TRANSACTION && ITrunkStableTest::getDefaultImpl()) [[unlikely]] {
-     return ITrunkStableTest::getDefaultImpl()->repeatUnion(input, _aidl_return);
-  }
   if (((_aidl_ret_status) != (::android::OK))) {
     goto _aidl_error;
   }
@@ -211,7 +199,6 @@ std::function<void(const BpTrunkStableTest::TransactionLog&)> BpTrunkStableTest:
   ::android::Parcel _aidl_reply;
   ::android::status_t _aidl_ret_status = ::android::OK;
   ::android::binder::Status _aidl_status;
-  ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::ITrunkStableTest::callMyCallback::cppClient");
   BpTrunkStableTest::TransactionLog _transaction_log;
   if (BpTrunkStableTest::logFunc != nullptr) {
     _transaction_log.input_args.emplace_back("cb", ::android::internal::ToString(cb));
@@ -226,9 +213,6 @@ std::function<void(const BpTrunkStableTest::TransactionLog&)> BpTrunkStableTest:
     goto _aidl_error;
   }
   _aidl_ret_status = remote()->transact(BnTrunkStableTest::TRANSACTION_callMyCallback, _aidl_data, &_aidl_reply, 0);
-  if (_aidl_ret_status == ::android::UNKNOWN_TRANSACTION && ITrunkStableTest::getDefaultImpl()) [[unlikely]] {
-     return ITrunkStableTest::getDefaultImpl()->callMyCallback(cb);
-  }
   if (((_aidl_ret_status) != (::android::OK))) {
     goto _aidl_error;
   }
@@ -276,21 +260,19 @@ int32_t BpTrunkStableTest::getInterfaceVersion() {
 
 
 std::string BpTrunkStableTest::getInterfaceHash() {
-  ::android::RpcMutexLockGuard lockGuard(cached_hash_mutex_);
-  if (cached_hash_ == "-1") {
-    ::android::Parcel data;
-    ::android::Parcel reply;
-    data.writeInterfaceToken(getInterfaceDescriptor());
-    ::android::status_t err = remote()->transact(BnTrunkStableTest::TRANSACTION_getInterfaceHash, data, &reply);
-    if (err == ::android::OK) {
-      ::android::binder::Status _aidl_status;
-      err = _aidl_status.readFromParcel(reply);
-      if (err == ::android::OK && _aidl_status.isOk()) {
-        reply.readUtf8FromUtf16(&cached_hash_);
-      }
+  ::std::string hash;
+  ::android::Parcel data;
+  ::android::Parcel reply;
+  data.writeInterfaceToken(getInterfaceDescriptor());
+  ::android::status_t err = remote()->transact(BnTrunkStableTest::TRANSACTION_getInterfaceHash, data, &reply);
+  if (err == ::android::OK) {
+    ::android::binder::Status _aidl_status;
+    err = _aidl_status.readFromParcel(reply);
+    if (err == ::android::OK && _aidl_status.isOk()) {
+      reply.readUtf8FromUtf16(&hash);
     }
   }
-  return cached_hash_;
+  return hash;
 }
 
 }  // namespace trunk
@@ -303,6 +285,20 @@ std::string BpTrunkStableTest::getInterfaceHash() {
 #include <chrono>
 #include <functional>
 
+static const char* ITrunkStableTest_names[] = {
+  "repeatParcelable",
+  "repeatEnum",
+  "repeatUnion",
+  "callMyCallback",
+};
+
+alignas(16) static const ::android::TransactionCodeData ITrunkStableTest_data = {
+  .totalSize = sizeof(::android::TransactionCodeData),
+  .backendType = "cpp",
+  .names = ITrunkStableTest_names,
+  .count = 4,
+};
+
 namespace android {
 namespace aidl {
 namespace test {
@@ -311,6 +307,7 @@ namespace trunk {
 BnTrunkStableTest::BnTrunkStableTest()
 {
   ::android::internal::Stability::markCompilationUnit(this);
+  ::android::BBinder::setTransactionCodeMap(&ITrunkStableTest_data);
 }
 
 ::android::status_t BnTrunkStableTest::onTransact(uint32_t _aidl_code, const ::android::Parcel& _aidl_data, ::android::Parcel* _aidl_reply, uint32_t _aidl_flags) {
@@ -324,7 +321,6 @@ BnTrunkStableTest::BnTrunkStableTest()
       _aidl_ret_status = ::android::BAD_TYPE;
       break;
     }
-    ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::ITrunkStableTest::repeatParcelable::cppServer");
     _aidl_ret_status = _aidl_data.readParcelable(&in_input);
     if (((_aidl_ret_status) != (::android::OK))) {
       break;
@@ -374,7 +370,6 @@ BnTrunkStableTest::BnTrunkStableTest()
       _aidl_ret_status = ::android::BAD_TYPE;
       break;
     }
-    ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::ITrunkStableTest::repeatEnum::cppServer");
     _aidl_ret_status = _aidl_data.readByte(reinterpret_cast<int8_t *>(&in_input));
     if (((_aidl_ret_status) != (::android::OK))) {
       break;
@@ -424,7 +419,6 @@ BnTrunkStableTest::BnTrunkStableTest()
       _aidl_ret_status = ::android::BAD_TYPE;
       break;
     }
-    ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::ITrunkStableTest::repeatUnion::cppServer");
     _aidl_ret_status = _aidl_data.readParcelable(&in_input);
     if (((_aidl_ret_status) != (::android::OK))) {
       break;
@@ -473,7 +467,6 @@ BnTrunkStableTest::BnTrunkStableTest()
       _aidl_ret_status = ::android::BAD_TYPE;
       break;
     }
-    ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::ITrunkStableTest::callMyCallback::cppServer");
     _aidl_ret_status = _aidl_data.readStrongBinder(&in_cb);
     if (((_aidl_ret_status) != (::android::OK))) {
       break;
@@ -540,9 +533,9 @@ int32_t BnTrunkStableTest::getInterfaceVersion() {
   return ITrunkStableTest::VERSION;
 }
 std::string BnTrunkStableTest::getInterfaceHash() {
-  return ITrunkStableTest::HASH;
+  return std::string(ITrunkStableTest::HASH);
 }
-std::function<void(const BnTrunkStableTest::TransactionLog&)> BnTrunkStableTest::logFunc;
+[[clang::no_destroy]] std::function<void(const BnTrunkStableTest::TransactionLog&)> BnTrunkStableTest::logFunc;
 }  // namespace trunk
 }  // namespace test
 }  // namespace aidl
@@ -678,7 +671,7 @@ ITrunkStableTest::BpMyCallback::BpMyCallback(const ::android::sp<::android::IBin
     : BpInterface<IMyCallback>(_aidl_impl){
 }
 
-std::function<void(const ITrunkStableTest::BpMyCallback::TransactionLog&)> ITrunkStableTest::BpMyCallback::logFunc;
+[[clang::no_destroy]] std::function<void(const ITrunkStableTest::BpMyCallback::TransactionLog&)> ITrunkStableTest::BpMyCallback::logFunc;
 
 ::android::binder::Status ITrunkStableTest::BpMyCallback::repeatParcelable(const ::android::aidl::test::trunk::ITrunkStableTest::MyParcelable& input, ::android::aidl::test::trunk::ITrunkStableTest::MyParcelable* _aidl_return) {
   ::android::Parcel _aidl_data;
@@ -686,7 +679,6 @@ std::function<void(const ITrunkStableTest::BpMyCallback::TransactionLog&)> ITrun
   ::android::Parcel _aidl_reply;
   ::android::status_t _aidl_ret_status = ::android::OK;
   ::android::binder::Status _aidl_status;
-  ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::IMyCallback::repeatParcelable::cppClient");
   ITrunkStableTest::BpMyCallback::TransactionLog _transaction_log;
   if (ITrunkStableTest::BpMyCallback::logFunc != nullptr) {
     _transaction_log.input_args.emplace_back("input", ::android::internal::ToString(input));
@@ -701,9 +693,6 @@ std::function<void(const ITrunkStableTest::BpMyCallback::TransactionLog&)> ITrun
     goto _aidl_error;
   }
   _aidl_ret_status = remote()->transact(ITrunkStableTest::BnMyCallback::TRANSACTION_repeatParcelable, _aidl_data, &_aidl_reply, 0);
-  if (_aidl_ret_status == ::android::UNKNOWN_TRANSACTION && IMyCallback::getDefaultImpl()) [[unlikely]] {
-     return IMyCallback::getDefaultImpl()->repeatParcelable(input, _aidl_return);
-  }
   if (((_aidl_ret_status) != (::android::OK))) {
     goto _aidl_error;
   }
@@ -743,7 +732,6 @@ std::function<void(const ITrunkStableTest::BpMyCallback::TransactionLog&)> ITrun
   ::android::Parcel _aidl_reply;
   ::android::status_t _aidl_ret_status = ::android::OK;
   ::android::binder::Status _aidl_status;
-  ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::IMyCallback::repeatEnum::cppClient");
   ITrunkStableTest::BpMyCallback::TransactionLog _transaction_log;
   if (ITrunkStableTest::BpMyCallback::logFunc != nullptr) {
     _transaction_log.input_args.emplace_back("input", ::android::internal::ToString(input));
@@ -758,9 +746,6 @@ std::function<void(const ITrunkStableTest::BpMyCallback::TransactionLog&)> ITrun
     goto _aidl_error;
   }
   _aidl_ret_status = remote()->transact(ITrunkStableTest::BnMyCallback::TRANSACTION_repeatEnum, _aidl_data, &_aidl_reply, 0);
-  if (_aidl_ret_status == ::android::UNKNOWN_TRANSACTION && IMyCallback::getDefaultImpl()) [[unlikely]] {
-     return IMyCallback::getDefaultImpl()->repeatEnum(input, _aidl_return);
-  }
   if (((_aidl_ret_status) != (::android::OK))) {
     goto _aidl_error;
   }
@@ -800,7 +785,6 @@ std::function<void(const ITrunkStableTest::BpMyCallback::TransactionLog&)> ITrun
   ::android::Parcel _aidl_reply;
   ::android::status_t _aidl_ret_status = ::android::OK;
   ::android::binder::Status _aidl_status;
-  ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::IMyCallback::repeatUnion::cppClient");
   ITrunkStableTest::BpMyCallback::TransactionLog _transaction_log;
   if (ITrunkStableTest::BpMyCallback::logFunc != nullptr) {
     _transaction_log.input_args.emplace_back("input", ::android::internal::ToString(input));
@@ -815,9 +799,6 @@ std::function<void(const ITrunkStableTest::BpMyCallback::TransactionLog&)> ITrun
     goto _aidl_error;
   }
   _aidl_ret_status = remote()->transact(ITrunkStableTest::BnMyCallback::TRANSACTION_repeatUnion, _aidl_data, &_aidl_reply, 0);
-  if (_aidl_ret_status == ::android::UNKNOWN_TRANSACTION && IMyCallback::getDefaultImpl()) [[unlikely]] {
-     return IMyCallback::getDefaultImpl()->repeatUnion(input, _aidl_return);
-  }
   if (((_aidl_ret_status) != (::android::OK))) {
     goto _aidl_error;
   }
@@ -870,21 +851,19 @@ int32_t ITrunkStableTest::BpMyCallback::getInterfaceVersion() {
 
 
 std::string ITrunkStableTest::BpMyCallback::getInterfaceHash() {
-  ::android::RpcMutexLockGuard lockGuard(cached_hash_mutex_);
-  if (cached_hash_ == "-1") {
-    ::android::Parcel data;
-    ::android::Parcel reply;
-    data.writeInterfaceToken(getInterfaceDescriptor());
-    ::android::status_t err = remote()->transact(ITrunkStableTest::BnMyCallback::TRANSACTION_getInterfaceHash, data, &reply);
-    if (err == ::android::OK) {
-      ::android::binder::Status _aidl_status;
-      err = _aidl_status.readFromParcel(reply);
-      if (err == ::android::OK && _aidl_status.isOk()) {
-        reply.readUtf8FromUtf16(&cached_hash_);
-      }
+  ::std::string hash;
+  ::android::Parcel data;
+  ::android::Parcel reply;
+  data.writeInterfaceToken(getInterfaceDescriptor());
+  ::android::status_t err = remote()->transact(ITrunkStableTest::BnMyCallback::TRANSACTION_getInterfaceHash, data, &reply);
+  if (err == ::android::OK) {
+    ::android::binder::Status _aidl_status;
+    err = _aidl_status.readFromParcel(reply);
+    if (err == ::android::OK && _aidl_status.isOk()) {
+      reply.readUtf8FromUtf16(&hash);
     }
   }
-  return cached_hash_;
+  return hash;
 }
 
 }  // namespace trunk
@@ -897,6 +876,19 @@ std::string ITrunkStableTest::BpMyCallback::getInterfaceHash() {
 #include <chrono>
 #include <functional>
 
+static const char* IMyCallback_names[] = {
+  "repeatParcelable",
+  "repeatEnum",
+  "repeatUnion",
+};
+
+alignas(16) static const ::android::TransactionCodeData IMyCallback_data = {
+  .totalSize = sizeof(::android::TransactionCodeData),
+  .backendType = "cpp",
+  .names = IMyCallback_names,
+  .count = 3,
+};
+
 namespace android {
 namespace aidl {
 namespace test {
@@ -905,6 +897,7 @@ namespace trunk {
 ITrunkStableTest::BnMyCallback::BnMyCallback()
 {
   ::android::internal::Stability::markCompilationUnit(this);
+  ::android::BBinder::setTransactionCodeMap(&IMyCallback_data);
 }
 
 ::android::status_t ITrunkStableTest::BnMyCallback::onTransact(uint32_t _aidl_code, const ::android::Parcel& _aidl_data, ::android::Parcel* _aidl_reply, uint32_t _aidl_flags) {
@@ -918,7 +911,6 @@ ITrunkStableTest::BnMyCallback::BnMyCallback()
       _aidl_ret_status = ::android::BAD_TYPE;
       break;
     }
-    ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::IMyCallback::repeatParcelable::cppServer");
     _aidl_ret_status = _aidl_data.readParcelable(&in_input);
     if (((_aidl_ret_status) != (::android::OK))) {
       break;
@@ -968,7 +960,6 @@ ITrunkStableTest::BnMyCallback::BnMyCallback()
       _aidl_ret_status = ::android::BAD_TYPE;
       break;
     }
-    ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::IMyCallback::repeatEnum::cppServer");
     _aidl_ret_status = _aidl_data.readByte(reinterpret_cast<int8_t *>(&in_input));
     if (((_aidl_ret_status) != (::android::OK))) {
       break;
@@ -1018,7 +1009,6 @@ ITrunkStableTest::BnMyCallback::BnMyCallback()
       _aidl_ret_status = ::android::BAD_TYPE;
       break;
     }
-    ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::IMyCallback::repeatUnion::cppServer");
     _aidl_ret_status = _aidl_data.readParcelable(&in_input);
     if (((_aidl_ret_status) != (::android::OK))) {
       break;
@@ -1090,9 +1080,9 @@ int32_t ITrunkStableTest::BnMyCallback::getInterfaceVersion() {
   return IMyCallback::VERSION;
 }
 std::string ITrunkStableTest::BnMyCallback::getInterfaceHash() {
-  return IMyCallback::HASH;
+  return std::string(IMyCallback::HASH);
 }
-std::function<void(const ITrunkStableTest::BnMyCallback::TransactionLog&)> ITrunkStableTest::BnMyCallback::logFunc;
+[[clang::no_destroy]] std::function<void(const ITrunkStableTest::BnMyCallback::TransactionLog&)> ITrunkStableTest::BnMyCallback::logFunc;
 }  // namespace trunk
 }  // namespace test
 }  // namespace aidl

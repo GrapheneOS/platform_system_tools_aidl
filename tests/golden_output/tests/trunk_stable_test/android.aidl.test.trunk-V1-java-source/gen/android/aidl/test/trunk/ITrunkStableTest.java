@@ -1,6 +1,6 @@
 /*
  * This file is auto-generated.  DO NOT MODIFY.
- * Using: out/host/linux-x86/bin/aidl --lang=java --structured --version 1 --hash 88311b9118fb6fe9eff4a2ca19121de0587f6d5f -t --min_sdk_version platform_apis --ninja -d out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V1-java-source/gen/android/aidl/test/trunk/ITrunkStableTest.java.d -o out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V1-java-source/gen -Nsystem/tools/aidl/tests/trunk_stable_test/aidl_api/android.aidl.test.trunk/1 system/tools/aidl/tests/trunk_stable_test/aidl_api/android.aidl.test.trunk/1/android/aidl/test/trunk/ITrunkStableTest.aidl
+ * Using: out/host/linux-x86/bin/aidl --lang=java --structured --version 1 --hash c294a8f61da748b69ce6a09db92094e68c67614a -t --min_sdk_version platform_apis --ninja -d out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V1-java-source/gen/android/aidl/test/trunk/ITrunkStableTest.java.d -o out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V1-java-source/gen -Nsystem/tools/aidl/tests/trunk_stable_test/aidl_api/android.aidl.test.trunk/1 system/tools/aidl/tests/trunk_stable_test/aidl_api/android.aidl.test.trunk/1/android/aidl/test/trunk/ITrunkStableTest.aidl
  *
  * DO NOT CHECK THIS FILE INTO A CODE TREE (e.g. git, etc..).
  * ALWAYS GENERATE THIS FILE FROM UPDATED AIDL COMPILER
@@ -16,7 +16,7 @@ public interface ITrunkStableTest extends android.os.IInterface
    * that the remote object is implementing.
    */
   public static final int VERSION = 1;
-  public static final String HASH = "88311b9118fb6fe9eff4a2ca19121de0587f6d5f";
+  public static final String HASH = "c294a8f61da748b69ce6a09db92094e68c67614a";
   /** Default implementation for ITrunkStableTest. */
   public static class Default implements android.aidl.test.trunk.ITrunkStableTest
   {
@@ -118,15 +118,10 @@ public interface ITrunkStableTest extends android.os.IInterface
     }
     @Override public boolean onTransact(int code, android.os.Parcel data, android.os.Parcel reply, int flags) throws android.os.RemoteException
     {
-      java.lang.String descriptor = DESCRIPTOR;
       if (code >= android.os.IBinder.FIRST_CALL_TRANSACTION && code <= android.os.IBinder.LAST_CALL_TRANSACTION) {
-        data.enforceInterface(descriptor);
+        data.enforceInterface(DESCRIPTOR);
       }
-      if (code == INTERFACE_TRANSACTION) {
-        reply.writeString(descriptor);
-        return true;
-      }
-      else if (code == TRANSACTION_getInterfaceVersion) {
+      if (code == TRANSACTION_getInterfaceVersion) {
         reply.writeNoException();
         reply.writeInt(getInterfaceVersion());
         return true;
@@ -184,7 +179,7 @@ public interface ITrunkStableTest extends android.os.IInterface
       }
       return true;
     }
-    private static class Proxy implements android.aidl.test.trunk.ITrunkStableTest
+    private static final class Proxy implements android.aidl.test.trunk.ITrunkStableTest
     {
       private android.os.IBinder mRemote;
       Proxy(android.os.IBinder remote)
@@ -197,7 +192,7 @@ public interface ITrunkStableTest extends android.os.IInterface
       {
         return mRemote;
       }
-      public java.lang.String getInterfaceDescriptor()
+      public final java.lang.String getInterfaceDescriptor()
       {
         return DESCRIPTOR;
       }
@@ -211,7 +206,7 @@ public interface ITrunkStableTest extends android.os.IInterface
           _data.writeTypedObject(input, 0);
           boolean _status = mRemote.transact(Stub.TRANSACTION_repeatParcelable, _data, _reply, 0);
           if (!_status) {
-            throw new android.os.RemoteException("Method repeatParcelable is unimplemented.");
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readTypedObject(android.aidl.test.trunk.ITrunkStableTest.MyParcelable.CREATOR);
@@ -232,7 +227,7 @@ public interface ITrunkStableTest extends android.os.IInterface
           _data.writeByte(input);
           boolean _status = mRemote.transact(Stub.TRANSACTION_repeatEnum, _data, _reply, 0);
           if (!_status) {
-            throw new android.os.RemoteException("Method repeatEnum is unimplemented.");
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readByte();
@@ -253,7 +248,7 @@ public interface ITrunkStableTest extends android.os.IInterface
           _data.writeTypedObject(input, 0);
           boolean _status = mRemote.transact(Stub.TRANSACTION_repeatUnion, _data, _reply, 0);
           if (!_status) {
-            throw new android.os.RemoteException("Method repeatUnion is unimplemented.");
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readTypedObject(android.aidl.test.trunk.ITrunkStableTest.MyUnion.CREATOR);
@@ -273,7 +268,7 @@ public interface ITrunkStableTest extends android.os.IInterface
           _data.writeStrongInterface(cb);
           boolean _status = mRemote.transact(Stub.TRANSACTION_callMyCallback, _data, _reply, 0);
           if (!_status) {
-            throw new android.os.RemoteException("Method callMyCallback is unimplemented.");
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
         }
@@ -323,11 +318,6 @@ public interface ITrunkStableTest extends android.os.IInterface
     static final int TRANSACTION_callMyCallback = (android.os.IBinder.FIRST_CALL_TRANSACTION + 3);
     static final int TRANSACTION_getInterfaceVersion = (android.os.IBinder.FIRST_CALL_TRANSACTION + 16777214);
     static final int TRANSACTION_getInterfaceHash = (android.os.IBinder.FIRST_CALL_TRANSACTION + 16777213);
-    /** @hide */
-    public int getMaxTransactionId()
-    {
-      return 16777214;
-    }
   }
   /** @hide */
   public static final java.lang.String DESCRIPTOR = "android$aidl$test$trunk$ITrunkStableTest".replace('$', '.');
@@ -531,7 +521,7 @@ public interface ITrunkStableTest extends android.os.IInterface
      * that the remote object is implementing.
      */
     public static final int VERSION = 1;
-    public static final String HASH = "88311b9118fb6fe9eff4a2ca19121de0587f6d5f";
+    public static final String HASH = "c294a8f61da748b69ce6a09db92094e68c67614a";
     /** Default implementation for IMyCallback. */
     public static class Default implements android.aidl.test.trunk.ITrunkStableTest.IMyCallback
     {
@@ -626,15 +616,10 @@ public interface ITrunkStableTest extends android.os.IInterface
       }
       @Override public boolean onTransact(int code, android.os.Parcel data, android.os.Parcel reply, int flags) throws android.os.RemoteException
       {
-        java.lang.String descriptor = DESCRIPTOR;
         if (code >= android.os.IBinder.FIRST_CALL_TRANSACTION && code <= android.os.IBinder.LAST_CALL_TRANSACTION) {
-          data.enforceInterface(descriptor);
+          data.enforceInterface(DESCRIPTOR);
         }
-        if (code == INTERFACE_TRANSACTION) {
-          reply.writeString(descriptor);
-          return true;
-        }
-        else if (code == TRANSACTION_getInterfaceVersion) {
+        if (code == TRANSACTION_getInterfaceVersion) {
           reply.writeNoException();
           reply.writeInt(getInterfaceVersion());
           return true;
@@ -683,7 +668,7 @@ public interface ITrunkStableTest extends android.os.IInterface
         }
         return true;
       }
-      private static class Proxy implements android.aidl.test.trunk.ITrunkStableTest.IMyCallback
+      private static final class Proxy implements android.aidl.test.trunk.ITrunkStableTest.IMyCallback
       {
         private android.os.IBinder mRemote;
         Proxy(android.os.IBinder remote)
@@ -696,7 +681,7 @@ public interface ITrunkStableTest extends android.os.IInterface
         {
           return mRemote;
         }
-        public java.lang.String getInterfaceDescriptor()
+        public final java.lang.String getInterfaceDescriptor()
         {
           return DESCRIPTOR;
         }
@@ -710,7 +695,7 @@ public interface ITrunkStableTest extends android.os.IInterface
             _data.writeTypedObject(input, 0);
             boolean _status = mRemote.transact(Stub.TRANSACTION_repeatParcelable, _data, _reply, 0);
             if (!_status) {
-              throw new android.os.RemoteException("Method repeatParcelable is unimplemented.");
+              throw new android.os.RemoteException("Unimplemented");
             }
             _reply.readException();
             _result = _reply.readTypedObject(android.aidl.test.trunk.ITrunkStableTest.MyParcelable.CREATOR);
@@ -731,7 +716,7 @@ public interface ITrunkStableTest extends android.os.IInterface
             _data.writeByte(input);
             boolean _status = mRemote.transact(Stub.TRANSACTION_repeatEnum, _data, _reply, 0);
             if (!_status) {
-              throw new android.os.RemoteException("Method repeatEnum is unimplemented.");
+              throw new android.os.RemoteException("Unimplemented");
             }
             _reply.readException();
             _result = _reply.readByte();
@@ -752,7 +737,7 @@ public interface ITrunkStableTest extends android.os.IInterface
             _data.writeTypedObject(input, 0);
             boolean _status = mRemote.transact(Stub.TRANSACTION_repeatUnion, _data, _reply, 0);
             if (!_status) {
-              throw new android.os.RemoteException("Method repeatUnion is unimplemented.");
+              throw new android.os.RemoteException("Unimplemented");
             }
             _reply.readException();
             _result = _reply.readTypedObject(android.aidl.test.trunk.ITrunkStableTest.MyUnion.CREATOR);
@@ -803,11 +788,6 @@ public interface ITrunkStableTest extends android.os.IInterface
       static final int TRANSACTION_repeatUnion = (android.os.IBinder.FIRST_CALL_TRANSACTION + 2);
       static final int TRANSACTION_getInterfaceVersion = (android.os.IBinder.FIRST_CALL_TRANSACTION + 16777214);
       static final int TRANSACTION_getInterfaceHash = (android.os.IBinder.FIRST_CALL_TRANSACTION + 16777213);
-      /** @hide */
-      public int getMaxTransactionId()
-      {
-        return 16777214;
-      }
     }
     /** @hide */
     public static final java.lang.String DESCRIPTOR = "android$aidl$test$trunk$ITrunkStableTest$IMyCallback".replace('$', '.');

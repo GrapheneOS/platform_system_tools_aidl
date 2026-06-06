@@ -1,6 +1,6 @@
 /*
  * This file is auto-generated.  DO NOT MODIFY.
- * Using: out/host/linux-x86/bin/aidl --lang=ndk -Weverything -Wno-missing-permission-annotation -Werror -t --min_sdk_version current --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging/android/aidl/tests/FixedSize.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/FixedSize.aidl
+ * Using: out/host/linux-x86/bin/aidl --lang=ndk -Weverything -Wno-missing-permission-annotation -Werror -t --min_sdk_version current -pout/soong/.intermediates/system/tools/aidl/aidl-fixedsize-transitive_interface/preprocessed.aidl --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging/android/aidl/tests/FixedSize.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/FixedSize.aidl
  *
  * DO NOT CHECK THIS FILE INTO A CODE TREE (e.g. git, etc..).
  * ALWAYS GENERATE THIS FILE FROM UPDATED AIDL COMPILER
@@ -25,6 +25,7 @@
 #include <android/binder_to_string.h>
 #include <aidl/android/aidl/tests/FixedSize.h>
 #include <aidl/android/aidl/tests/LongEnum.h>
+#include <aidl/android/aidl/tests/transitive/FixedSizeTransitive.h>
 #ifdef BINDER_STABILITY_SUPPORT
 #include <android/binder_stability.h>
 #endif  // BINDER_STABILITY_SUPPORT
@@ -33,6 +34,9 @@
 #define __assert2(a,b,c,d) ((void)0)
 #endif
 
+namespace aidl::android::aidl::tests::transitive {
+class FixedSizeTransitive;
+}  // namespace aidl::android::aidl::tests::transitive
 namespace aidl {
 namespace android {
 namespace aidl {
@@ -157,6 +161,7 @@ public:
     }
   private:
     Tag _tag = booleanValue;
+    uint8_t _zero_pad[7] __attribute__((unused)) = {};
     union _value_t {
       _value_t() {}
       ~_value_t() {}
@@ -240,15 +245,16 @@ public:
     ::aidl::android::aidl::tests::FixedSize::FixedUnion parcelableValue __attribute__((aligned (8)));
     std::array<::aidl::android::aidl::tests::FixedSize::EmptyParcelable, 3> parcelableArray __attribute__((aligned (1))) = {{}};
     std::array<::aidl::android::aidl::tests::FixedSize::FixedUnion, 4> unionArray __attribute__((aligned (8))) = {{}};
+    ::aidl::android::aidl::tests::transitive::FixedSizeTransitive t __attribute__((aligned (1)));
 
     binder_status_t readFromParcel(const AParcel* parcel);
     binder_status_t writeToParcel(AParcel* parcel) const;
 
     inline bool operator==(const FixedParcelable& _rhs) const {
-      return std::tie(booleanValue, byteValue, charValue, intValue, longValue, floatValue, intArray, multiDimensionLongArray, doubleValue, enumValue, parcelableValue, parcelableArray, unionArray) == std::tie(_rhs.booleanValue, _rhs.byteValue, _rhs.charValue, _rhs.intValue, _rhs.longValue, _rhs.floatValue, _rhs.intArray, _rhs.multiDimensionLongArray, _rhs.doubleValue, _rhs.enumValue, _rhs.parcelableValue, _rhs.parcelableArray, _rhs.unionArray);
+      return std::tie(booleanValue, byteValue, charValue, intValue, longValue, floatValue, intArray, multiDimensionLongArray, doubleValue, enumValue, parcelableValue, parcelableArray, unionArray, t) == std::tie(_rhs.booleanValue, _rhs.byteValue, _rhs.charValue, _rhs.intValue, _rhs.longValue, _rhs.floatValue, _rhs.intArray, _rhs.multiDimensionLongArray, _rhs.doubleValue, _rhs.enumValue, _rhs.parcelableValue, _rhs.parcelableArray, _rhs.unionArray, _rhs.t);
     }
     inline bool operator<(const FixedParcelable& _rhs) const {
-      return std::tie(booleanValue, byteValue, charValue, intValue, longValue, floatValue, intArray, multiDimensionLongArray, doubleValue, enumValue, parcelableValue, parcelableArray, unionArray) < std::tie(_rhs.booleanValue, _rhs.byteValue, _rhs.charValue, _rhs.intValue, _rhs.longValue, _rhs.floatValue, _rhs.intArray, _rhs.multiDimensionLongArray, _rhs.doubleValue, _rhs.enumValue, _rhs.parcelableValue, _rhs.parcelableArray, _rhs.unionArray);
+      return std::tie(booleanValue, byteValue, charValue, intValue, longValue, floatValue, intArray, multiDimensionLongArray, doubleValue, enumValue, parcelableValue, parcelableArray, unionArray, t) < std::tie(_rhs.booleanValue, _rhs.byteValue, _rhs.charValue, _rhs.intValue, _rhs.longValue, _rhs.floatValue, _rhs.intArray, _rhs.multiDimensionLongArray, _rhs.doubleValue, _rhs.enumValue, _rhs.parcelableValue, _rhs.parcelableArray, _rhs.unionArray, _rhs.t);
     }
     inline bool operator!=(const FixedParcelable& _rhs) const {
       return !(*this == _rhs);
@@ -280,6 +286,7 @@ public:
       _aidl_os << ", parcelableValue: " << ::android::internal::ToString(parcelableValue);
       _aidl_os << ", parcelableArray: " << ::android::internal::ToString(parcelableArray);
       _aidl_os << ", unionArray: " << ::android::internal::ToString(unionArray);
+      _aidl_os << ", t: " << ::android::internal::ToString(t);
       _aidl_os << "}";
       return _aidl_os.str();
     }
@@ -310,8 +317,10 @@ public:
   static_assert(sizeof(std::array<::aidl::android::aidl::tests::FixedSize::EmptyParcelable, 3>) == 3);
   static_assert(offsetof(FixedParcelable, unionArray) == 160);
   static_assert(sizeof(std::array<::aidl::android::aidl::tests::FixedSize::FixedUnion, 4>) == 224);
+  static_assert(offsetof(FixedParcelable, t) == 384);
+  static_assert(sizeof(::aidl::android::aidl::tests::transitive::FixedSizeTransitive) == 8);
   static_assert(alignof(FixedParcelable) == 8);
-  static_assert(sizeof(FixedParcelable) == 384);
+  static_assert(sizeof(FixedParcelable) == 392);
   class ExplicitPaddingParcelable {
   public:
     typedef std::true_type fixed_size;
@@ -559,6 +568,7 @@ public:
     }
   private:
     Tag _tag = charValue;
+    uint8_t _zero_pad[1] __attribute__((unused)) = {};
     union _value_t {
       _value_t() {}
       ~_value_t() {}
@@ -656,6 +666,7 @@ public:
     }
   private:
     Tag _tag = longValue;
+    uint8_t _zero_pad[7] __attribute__((unused)) = {};
     union _value_t {
       _value_t() {}
       ~_value_t() {}

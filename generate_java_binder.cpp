@@ -124,6 +124,9 @@ StubClass::StubClass(const AidlInterface* interfaceType, const Options& options)
   all_method_count = 0;  // Will be set when outlining may be enabled.
 
   this->comment = "/** Local-side IPC implementation stub class. */";
+  if (interfaceType->IsDeprecated()) {
+    this->annotations.push_back("@Deprecated");
+  }
   this->modifiers = PUBLIC | ABSTRACT | STATIC;
   this->what = Class::CLASS;
   this->type = interfaceType->GetCanonicalName() + ".Stub";
@@ -212,26 +215,24 @@ void StubClass::Finish() {
     ifStatement->statements = std::make_shared<StatementBlock>();
     ifStatement->statements->Add(std::make_shared<MethodCall>(
         this->transact_data, "enforceInterface",
-        std::vector<std::shared_ptr<Expression>>{this->GetTransactDescriptor(nullptr)}));
+        std::vector<std::shared_ptr<Expression>>{
+            std::make_shared<LiteralExpression>("DESCRIPTOR")}));
     transact_statements->Add(ifStatement);
   }
 
   // Build the if/else chain for the meta methods. There at most 3 different
   // statements so if/else is more efficient than a switch statement.
   // Meta transactions are looked up prior to user-defined transactions.
-  AIDL_FATAL_IF(this->transact_if_statements_meta.size() == 0, AIDL_LOCATION_HERE)
-      << "Expecting to have meta methods and found none.";
-  AIDL_FATAL_IF(this->transact_if_statements_meta.size() > 3, AIDL_LOCATION_HERE)
-      << "Expecting to have at most 3 meta methods and found "
-      << this->transact_if_statements_meta.size();
-  auto ifStatement = this->transact_if_statements_meta[0];
-  std::shared_ptr<IfStatement> currentIfStatement = ifStatement;
-  for (size_t i = 1; i < transact_if_statements_meta.size(); i++) {
-    currentIfStatement->elseif = this->transact_if_statements_meta[i];
-    currentIfStatement = currentIfStatement->elseif;
+  if (this->transact_if_statements_meta.size() > 0) {
+    auto ifStatement = this->transact_if_statements_meta[0];
+    std::shared_ptr<IfStatement> currentIfStatement = ifStatement;
+    for (size_t i = 1; i < transact_if_statements_meta.size(); i++) {
+      currentIfStatement->elseif = this->transact_if_statements_meta[i];
+      currentIfStatement = currentIfStatement->elseif;
+    }
+    transact_statements->Add(ifStatement);
   }
 
-  transact_statements->Add(ifStatement);
   transact_statements->Add(this->transact_switch_user);
 
   // getTransactionName
@@ -254,30 +255,8 @@ void StubClass::Finish() {
 // The the expression for the interface's descriptor to be used when
 // generating code for the given method. Null is acceptable for method
 // and stands for synthetic cases.
-std::shared_ptr<Expression> StubClass::GetTransactDescriptor(const AidlMethod* method) {
-  if (transact_outline) {
-    if (method != nullptr) {
-      // When outlining, each outlined method needs its own literal.
-      if (outline_methods.count(method) != 0) {
-        return std::make_shared<LiteralExpression>("DESCRIPTOR");
-      }
-    } else {
-      // Synthetic case. A small number is assumed. Use its own descriptor
-      // if there are only synthetic cases.
-      if (outline_methods.size() == all_method_count) {
-        return std::make_shared<LiteralExpression>("DESCRIPTOR");
-      }
-    }
-  }
-
-  // When not outlining, store the descriptor literal into a local variable, in
-  // an effort to save const-string instructions in each switch case.
-  if (transact_descriptor == nullptr) {
-    transact_descriptor = std::make_shared<Variable>("java.lang.String", "descriptor");
-    transact_statements->Add(std::make_shared<VariableDeclaration>(
-        transact_descriptor, std::make_shared<LiteralExpression>("DESCRIPTOR")));
-  }
-  return transact_descriptor;
+std::shared_ptr<Expression> StubClass::GetTransactDescriptor(const AidlMethod* /*method*/) {
+  return std::make_shared<LiteralExpression>("DESCRIPTOR");
 }
 
 void StubClass::MakeConstructors(const AidlInterface* interfaceType) {
@@ -313,8 +292,8 @@ void StubClass::MakeConstructors(const AidlInterface* interfaceType) {
 
   // Setup a default constructor for permissions interfaces.
   if (interfaceType->UsesPermissions()) {
-    code << "@Deprecated\n";
     code << "/** Default constructor. */\n";
+    code << "@Deprecated\n";
     code << "public Stub() {\n";
     code.Indent();
     code << "this(android.os.PermissionEnforcer.fromContext(\n";
@@ -387,7 +366,10 @@ class ProxyClass : public Class {
 };
 
 ProxyClass::ProxyClass(const AidlInterface* interfaceType, const Options& options) : Class() {
-  this->modifiers = PRIVATE | STATIC;
+  if (interfaceType->IsDeprecated()) {
+    this->annotations.push_back("@Deprecated");
+  }
+  this->modifiers = PRIVATE | STATIC | FINAL;
   this->what = Class::CLASS;
   this->type = interfaceType->GetCanonicalName() + ".Stub.Proxy";
   this->interfaces.push_back(interfaceType->GetCanonicalName());
@@ -405,7 +387,7 @@ ProxyClass::ProxyClass(const AidlInterface* interfaceType, const Options& option
   ctor->statements->Add(std::make_shared<Assignment>(mRemote, remote));
   this->elements.push_back(ctor);
 
-  if (options.Version() > 0) {
+  if (interfaceType->Version(options).has_value()) {
     std::ostringstream code;
     code << "private int mCachedVersion = -1;\n";
     this->elements.emplace_back(std::make_shared<LiteralClassElement>(code.str()));
@@ -585,9 +567,8 @@ static void GenerateStubCode(const AidlMethod& method, bool oneway,
       auto if_statement = std::make_shared<IfStatement>();
       if_statement->expression = std::make_shared<LiteralExpression>("true");
       if_statement->statements = std::make_shared<StatementBlock>();
-      if_statement->statements->Add(
-          std::make_shared<LiteralExpression>("throw new android.os.RemoteException(\"Method " +
-                                              method.GetName() + " is unimplemented.\")"));
+      if_statement->statements->Add(std::make_shared<LiteralExpression>(
+          "throw new android.os.RemoteException(\"Unimplemented\")"));
       statements->Add(if_statement);
     }
     for (const std::unique_ptr<AidlArgument>& arg : method.GetArguments()) {
@@ -752,14 +733,16 @@ static void GenerateProxyMethod(CodeWriter& out, const AidlInterface& iface,
   bool is_void = method.GetType().GetName() == "void";
 
   out << GenerateComments(method);
+  for (const auto& a : JavaAnnotationsFor(method, AnnotationPlacement::SUBCLASS)) {
+    out << a << "\n";
+  }
   out << "@Override public " << JavaSignatureOf(method.GetType()) << " " << method.GetName() << "("
       << ArgList(method, FormatArgForDecl) << ") throws android.os.RemoteException\n{\n";
   out.Indent();
 
   if (method.IsNew() && ShouldForceDowngradeFor(CommunicationSide::WRITE)) {
     out << "if (true) {\n";
-    out << "  throw new android.os.RemoteException(\"Method " + method.GetName() +
-               " is unimplemented.\");\n";
+    out << "  throw new android.os.RemoteException(\"Unimplemented\");\n";
     out << "}\n";
   }
 
@@ -822,36 +805,13 @@ static void GenerateProxyMethod(CodeWriter& out, const AidlInterface& iface,
     }
   }
 
-  // If the transaction returns false, which means UNKNOWN_TRANSACTION, fall back to the local
-  // method in the default impl, if set before. Otherwise, throw a RuntimeException if the interface
-  // is versioned. We can't throw the exception for unversioned interface because that would be an
-  // app breaking change.
-  if (iface.IsJavaDefault() || options.Version() > 0) {
+  if (iface.Version(options).has_value()) {
     out << "if (!_status) {\n";
     out.Indent();
-
-    if (iface.IsJavaDefault()) {
-      out << "if (getDefaultImpl() != null) {\n";
-      out.Indent();
-      if (is_void) {
-        out << "getDefaultImpl()." << method.GetName() << "("
-            << ArgList(method, &AidlArgument::GetName) << ");\n";
-        out << "return;\n";
-      } else {
-        out << "return getDefaultImpl()." << method.GetName() << "("
-            << ArgList(method, &AidlArgument::GetName) << ");\n";
-      }
-      out.Dedent();
-      out << "}\n";
-    }
-
     // TODO(b/274144762): we shouldn't have different behavior for versioned interfaces
     // also this set to false for all exceptions, not just unimplemented methods.
-    if (options.Version() > 0) {
-      out << "throw new android.os.RemoteException(\"Method " << method.GetName()
-          << " is unimplemented.\");\n";
-    }
-
+    // However, this is done now for backwards compatibility.
+    out << "throw new android.os.RemoteException(\"Unimplemented\");\n";
     out.Dedent();
     out << "}\n";
   }
@@ -938,7 +898,7 @@ static void GenerateMethods(const AidlInterface& iface, const AidlMethod& method
   if (method.IsUserDefined()) {
     decl = GenerateInterfaceMethod(iface, method);
   } else {
-    if (method.GetName() == kGetInterfaceVersion && options.Version() > 0) {
+    if (method.GetName() == kGetInterfaceVersion && (iface.Version(options).has_value())) {
       std::ostringstream code;
       code << "public int " << kGetInterfaceVersion << "() "
            << "throws android.os.RemoteException;\n";
@@ -966,7 +926,7 @@ static void GenerateMethods(const AidlInterface& iface, const AidlMethod& method
       GeneratePermissionMethod(iface, method, stubClass);
     }
   } else {
-    if (method.GetName() == kGetInterfaceVersion && options.Version() > 0) {
+    if (method.GetName() == kGetInterfaceVersion && (iface.Version(options).has_value())) {
       auto ifStatement = std::make_shared<IfStatement>();
       ifStatement->expression = std::make_shared<LiteralExpression>("code == " + transactCodeName);
       std::ostringstream code;
@@ -995,7 +955,7 @@ static void GenerateMethods(const AidlInterface& iface, const AidlMethod& method
   if (method.IsUserDefined()) {
     GenerateProxyMethod(code, iface, method, transactCodeName, oneway, typenames, options);
   } else {
-    if (method.GetName() == kGetInterfaceVersion && options.Version() > 0) {
+    if (method.GetName() == kGetInterfaceVersion && (iface.Version(options).has_value())) {
       code << "@Override\n"
            << "public int " << kGetInterfaceVersion << "()"
            << " throws "
@@ -1011,13 +971,6 @@ static void GenerateMethods(const AidlInterface& iface, const AidlMethod& method
            << "      data.writeInterfaceToken(DESCRIPTOR);\n"
            << "      boolean _status = mRemote.transact(Stub." << transactCodeName << ", "
            << "data, reply, 0);\n";
-      if (iface.IsJavaDefault()) {
-        code << "      if (!_status) {\n"
-             << "        if (getDefaultImpl() != null) {\n"
-             << "          return getDefaultImpl().getInterfaceVersion();\n"
-             << "        }\n"
-             << "      }\n";
-      }
       code << "      reply.readException();\n"
            << "      mCachedVersion = reply.readInt();\n"
            << "    } finally {\n"
@@ -1044,13 +997,6 @@ static void GenerateMethods(const AidlInterface& iface, const AidlMethod& method
            << "      data.writeInterfaceToken(DESCRIPTOR);\n"
            << "      boolean _status = mRemote.transact(Stub." << transactCodeName << ", "
            << "data, reply, 0);\n";
-      if (iface.IsJavaDefault()) {
-        code << "      if (!_status) {\n"
-             << "        if (getDefaultImpl() != null) {\n"
-             << "          return getDefaultImpl().getInterfaceHash();\n"
-             << "        }\n"
-             << "      }\n";
-      }
       code << "      reply.readException();\n"
            << "      mCachedHash = reply.readString();\n"
            << "    } finally {\n"
@@ -1071,18 +1017,9 @@ static void GenerateMethods(const AidlInterface& iface, const AidlMethod& method
 static void GenerateInterfaceDescriptors(const Options& options, const AidlInterface* iface,
                                          Class* interface, std::shared_ptr<StubClass> stub,
                                          std::shared_ptr<ProxyClass> proxy) {
-  // the interface descriptor transaction handler
-  auto ifStatement = std::make_shared<IfStatement>();
-  ifStatement->expression = std::make_shared<LiteralExpression>("code == INTERFACE_TRANSACTION");
-  ifStatement->statements->Add(std::make_shared<MethodCall>(
-      stub->transact_reply, "writeString",
-      std::vector<std::shared_ptr<Expression>>{stub->GetTransactDescriptor(nullptr)}));
-  ifStatement->statements->Add(std::make_shared<ReturnStatement>(TRUE_VALUE));
-  stub->transact_if_statements_meta.push_back(ifStatement);
-
   // and the proxy-side method returning the descriptor directly
   auto getDesc = std::make_shared<Method>();
-  getDesc->modifiers = PUBLIC;
+  getDesc->modifiers = PUBLIC | FINAL;
   getDesc->returnType = "java.lang.String";
   getDesc->name = "getInterfaceDescriptor";
   getDesc->statements = std::make_shared<StatementBlock>();
@@ -1161,6 +1098,7 @@ static shared_ptr<ClassElement> GenerateDefaultImplMethod(const AidlMethod& meth
   default_method->modifiers = PUBLIC | OVERRIDE;
   default_method->returnType = JavaSignatureOf(method.GetType());
   default_method->name = method.GetName();
+  default_method->annotations = JavaAnnotationsFor(method, AnnotationPlacement::SUBCLASS);
   default_method->statements = std::make_shared<StatementBlock>();
   for (const auto& arg : method.GetArguments()) {
     default_method->parameters.push_back(
@@ -1180,6 +1118,9 @@ static shared_ptr<Class> GenerateDefaultImplClass(const AidlInterface& iface,
                                                   const Options& options) {
   auto default_class = std::make_shared<Class>();
   default_class->comment = "/** Default implementation for " + iface.GetName() + ". */";
+  if (iface.IsDeprecated()) {
+    default_class->annotations.push_back("@Deprecated");
+  }
   default_class->modifiers = PUBLIC | STATIC;
   default_class->what = Class::CLASS;
   default_class->type = iface.GetCanonicalName() + ".Default";
@@ -1195,7 +1136,7 @@ static shared_ptr<Class> GenerateDefaultImplClass(const AidlInterface& iface,
       // them on the remote side causes a compilation error. But if the remote
       // side somehow managed to not implement it, that's an error and we
       // report the case by returning an invalid value here.
-      if (m->GetName() == kGetInterfaceVersion && options.Version() > 0) {
+      if (m->GetName() == kGetInterfaceVersion && (iface.Version(options).has_value())) {
         std::ostringstream code;
         code << "@Override\n"
              << "public int " << kGetInterfaceVersion << "() {\n"
@@ -1229,6 +1170,7 @@ static shared_ptr<ClassElement> GenerateDelegatorMethod(const AidlMethod& method
   delegator_method->modifiers = PUBLIC | OVERRIDE;
   delegator_method->returnType = JavaSignatureOf(method.GetType());
   delegator_method->name = method.GetName();
+  delegator_method->annotations = JavaAnnotationsFor(method, AnnotationPlacement::SUBCLASS);
   delegator_method->statements = std::make_shared<StatementBlock>();
   std::vector<std::string> argNames;
   for (const auto& arg : method.GetArguments()) {
@@ -1252,6 +1194,9 @@ static shared_ptr<Class> GenerateDelegatorClass(const AidlInterface& iface,
                                                 const Options& options) {
   auto delegator_class = std::make_shared<Class>();
   delegator_class->comment = "/** Delegator implementation for " + iface.GetName() + ". */";
+  if (iface.IsDeprecated()) {
+    delegator_class->annotations.push_back("@Deprecated");
+  }
   delegator_class->modifiers = PUBLIC | STATIC;
   delegator_class->what = Class::CLASS;
   delegator_class->type = iface.GetCanonicalName() + ".Delegator";
@@ -1275,7 +1220,7 @@ static shared_ptr<Class> GenerateDelegatorClass(const AidlInterface& iface,
                                               "();\n"
                                               "}\n"));
   }
-  if (options.Version() > 0) {
+  if (iface.Version(options).has_value()) {
     delegator_class->elements.emplace_back(
         std::make_shared<LiteralClassElement>("@Override\n"
                                               "public int " +
@@ -1301,18 +1246,6 @@ static shared_ptr<Class> GenerateDelegatorClass(const AidlInterface& iface,
   return delegator_class;
 }
 
-static shared_ptr<ClassElement> GenerateMaxTransactionId(int max_transaction_id) {
-  auto getMaxTransactionId = std::make_shared<Method>();
-  getMaxTransactionId->comment = "/** @hide */";
-  getMaxTransactionId->modifiers = PUBLIC;
-  getMaxTransactionId->returnType = "int";
-  getMaxTransactionId->name = "getMaxTransactionId";
-  getMaxTransactionId->statements = std::make_shared<StatementBlock>();
-  getMaxTransactionId->statements->Add(std::make_shared<ReturnStatement>(
-      std::make_shared<LiteralExpression>(std::to_string(max_transaction_id))));
-  return getMaxTransactionId;
-}
-
 std::unique_ptr<Class> GenerateInterfaceClass(const AidlInterface* iface,
                                               const AidlTypenames& typenames,
                                               const Options& options) {
@@ -1325,7 +1258,7 @@ std::unique_ptr<Class> GenerateInterfaceClass(const AidlInterface* iface,
   interface->interfaces.push_back("android.os.IInterface");
   interface->annotations = JavaAnnotationsFor(*iface);
 
-  if (options.Version()) {
+  if (auto ver = iface->Version(options); ver.has_value()) {
     std::ostringstream code;
     code << "/**\n"
          << " * The version of this interface that the caller is built against.\n"
@@ -1334,10 +1267,11 @@ std::unique_ptr<Class> GenerateInterfaceClass(const AidlInterface* iface,
          << " * that the remote object is implementing.\n"
          << " */\n"
          << "public static final int VERSION = ";
+    std::string version = std::to_string(ver.value());
     if (options.IsLatestUnfrozenVersion()) {
-      code << "true ? " << options.PreviousVersion() << " : " << options.Version() << ";\n";
+      code << "true ? " << options.PreviousVersion() << " : " << version << ";\n";
     } else {
-      code << options.Version() << ";\n";
+      code << version << ";\n";
     }
 
     interface->elements.emplace_back(std::make_shared<LiteralClassElement>(code.str()));
@@ -1390,11 +1324,6 @@ std::unique_ptr<Class> GenerateInterfaceClass(const AidlInterface* iface,
     max_transaction_id = std::max(max_transaction_id, item->GetId());
   }
 
-  // getMaxTransactionId
-  if (options.GenTransactionNames() || options.GenTraces()) {
-    stub->elements.push_back(GenerateMaxTransactionId(max_transaction_id));
-  }
-
   // all the nested types
   string code;
   auto writer = CodeWriter::ForString(&code);
@@ -1404,41 +1333,6 @@ std::unique_ptr<Class> GenerateInterfaceClass(const AidlInterface* iface,
   GenerateParcelHelpers(*writer, *iface, typenames, options);
   writer->Close();
   interface->elements.push_back(std::make_shared<LiteralClassElement>(code));
-
-  if (iface->IsJavaDefault()) {
-    // additional static methods for the default impl set/get to the
-    // stub class. Can't add them to the interface as the generated java files
-    // may be compiled with Java < 1.7 where static interface method isn't
-    // supported.
-    // TODO(b/111417145) make this conditional depending on the Java language
-    // version requested
-    const string i_name = iface->GetCanonicalName();
-    stub->elements.emplace_back(std::make_shared<LiteralClassElement>(
-        StringPrintf("public static boolean setDefaultImpl(%s impl) {\n"
-                     "  // Only one user of this interface can use this function\n"
-                     "  // at a time. This is a heuristic to detect if two different\n"
-                     "  // users in the same process use this function.\n"
-                     "  if (Stub.Proxy.sDefaultImpl != null) {\n"
-                     "    throw new IllegalStateException(\"setDefaultImpl() called twice\");\n"
-                     "  }\n"
-                     "  if (impl != null) {\n"
-                     "    Stub.Proxy.sDefaultImpl = impl;\n"
-                     "    return true;\n"
-                     "  }\n"
-                     "  return false;\n"
-                     "}\n",
-                     i_name.c_str())));
-    stub->elements.emplace_back(
-        std::make_shared<LiteralClassElement>(StringPrintf("public static %s getDefaultImpl() {\n"
-                                                           "  return Stub.Proxy.sDefaultImpl;\n"
-                                                           "}\n",
-                                                           i_name.c_str())));
-
-    // the static field is defined in the proxy class, not in the interface class
-    // because all fields in an interface class are by default final.
-    proxy->elements.emplace_back(std::make_shared<LiteralClassElement>(
-        StringPrintf("public static %s sDefaultImpl;\n", i_name.c_str())));
-  }
 
   stub->Finish();
 

@@ -17,6 +17,7 @@
 #include <optional>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -249,7 +250,7 @@ public:
     virtual ~IMyCallback();
 
     static inline const int32_t version = 2;
-    static inline const std::string hash = "notfrozen";
+    __attribute__((visibility("hidden"))) static inline constexpr std::string_view hash = "notfrozen";
     static constexpr uint32_t TRANSACTION_repeatParcelable = FIRST_CALL_TRANSACTION + 0;
     static constexpr uint32_t TRANSACTION_repeatEnum = FIRST_CALL_TRANSACTION + 1;
     static constexpr uint32_t TRANSACTION_repeatUnion = FIRST_CALL_TRANSACTION + 2;
@@ -258,16 +259,12 @@ public:
     static std::shared_ptr<IMyCallback> fromBinder(const ::ndk::SpAIBinder& binder);
     static binder_status_t writeToParcel(AParcel* parcel, const std::shared_ptr<IMyCallback>& instance);
     static binder_status_t readFromParcel(const AParcel* parcel, std::shared_ptr<IMyCallback>* instance);
-    static bool setDefaultImpl(const std::shared_ptr<IMyCallback>& impl);
-    static const std::shared_ptr<IMyCallback>& getDefaultImpl();
     virtual ::ndk::ScopedAStatus repeatParcelable(const ::aidl::android::aidl::test::trunk::ITrunkStableTest::MyParcelable& in_input, ::aidl::android::aidl::test::trunk::ITrunkStableTest::MyParcelable* _aidl_return) = 0;
     virtual ::ndk::ScopedAStatus repeatEnum(::aidl::android::aidl::test::trunk::ITrunkStableTest::MyEnum in_input, ::aidl::android::aidl::test::trunk::ITrunkStableTest::MyEnum* _aidl_return) = 0;
     virtual ::ndk::ScopedAStatus repeatUnion(const ::aidl::android::aidl::test::trunk::ITrunkStableTest::MyUnion& in_input, ::aidl::android::aidl::test::trunk::ITrunkStableTest::MyUnion* _aidl_return) = 0;
     virtual ::ndk::ScopedAStatus repeatOtherParcelable(const ::aidl::android::aidl::test::trunk::ITrunkStableTest::MyOtherParcelable& in_input, ::aidl::android::aidl::test::trunk::ITrunkStableTest::MyOtherParcelable* _aidl_return) = 0;
     virtual ::ndk::ScopedAStatus getInterfaceVersion(int32_t* _aidl_return) = 0;
     virtual ::ndk::ScopedAStatus getInterfaceHash(std::string* _aidl_return) = 0;
-  private:
-    static std::shared_ptr<IMyCallback> default_impl;
   };
   class IMyCallbackDefault : public IMyCallback {
   public:
@@ -308,7 +305,7 @@ public:
       int32_t transaction_error;
       int32_t service_specific_error_code;
     };
-    static std::function<void(const TransactionLog&)> logFunc;
+    [[clang::no_destroy]] static std::function<void(const TransactionLog&)> logFunc;
   };
   class BnMyCallback : public ::ndk::BnCInterface<IMyCallback> {
   public:
@@ -330,13 +327,13 @@ public:
       int32_t transaction_error;
       int32_t service_specific_error_code;
     };
-    static std::function<void(const TransactionLog&)> logFunc;
+    [[clang::no_destroy]] static std::function<void(const TransactionLog&)> logFunc;
   protected:
     ::ndk::SpAIBinder createBinder() override;
   private:
   };
   static inline const int32_t version = 2;
-  static inline const std::string hash = "notfrozen";
+  __attribute__((visibility("hidden"))) static inline constexpr std::string_view hash = "notfrozen";
   static constexpr uint32_t TRANSACTION_repeatParcelable = FIRST_CALL_TRANSACTION + 0;
   static constexpr uint32_t TRANSACTION_repeatEnum = FIRST_CALL_TRANSACTION + 1;
   static constexpr uint32_t TRANSACTION_repeatUnion = FIRST_CALL_TRANSACTION + 2;
@@ -346,8 +343,6 @@ public:
   static std::shared_ptr<ITrunkStableTest> fromBinder(const ::ndk::SpAIBinder& binder);
   static binder_status_t writeToParcel(AParcel* parcel, const std::shared_ptr<ITrunkStableTest>& instance);
   static binder_status_t readFromParcel(const AParcel* parcel, std::shared_ptr<ITrunkStableTest>* instance);
-  static bool setDefaultImpl(const std::shared_ptr<ITrunkStableTest>& impl);
-  static const std::shared_ptr<ITrunkStableTest>& getDefaultImpl();
   virtual ::ndk::ScopedAStatus repeatParcelable(const ::aidl::android::aidl::test::trunk::ITrunkStableTest::MyParcelable& in_input, ::aidl::android::aidl::test::trunk::ITrunkStableTest::MyParcelable* _aidl_return) = 0;
   virtual ::ndk::ScopedAStatus repeatEnum(::aidl::android::aidl::test::trunk::ITrunkStableTest::MyEnum in_input, ::aidl::android::aidl::test::trunk::ITrunkStableTest::MyEnum* _aidl_return) = 0;
   virtual ::ndk::ScopedAStatus repeatUnion(const ::aidl::android::aidl::test::trunk::ITrunkStableTest::MyUnion& in_input, ::aidl::android::aidl::test::trunk::ITrunkStableTest::MyUnion* _aidl_return) = 0;
@@ -355,8 +350,6 @@ public:
   virtual ::ndk::ScopedAStatus repeatOtherParcelable(const ::aidl::android::aidl::test::trunk::ITrunkStableTest::MyOtherParcelable& in_input, ::aidl::android::aidl::test::trunk::ITrunkStableTest::MyOtherParcelable* _aidl_return) = 0;
   virtual ::ndk::ScopedAStatus getInterfaceVersion(int32_t* _aidl_return) = 0;
   virtual ::ndk::ScopedAStatus getInterfaceHash(std::string* _aidl_return) = 0;
-private:
-  static std::shared_ptr<ITrunkStableTest> default_impl;
 };
 class ITrunkStableTestDefault : public ITrunkStableTest {
 public:

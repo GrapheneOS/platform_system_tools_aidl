@@ -32,6 +32,8 @@ import (
 	"android/soong/rust"
 )
 
+//go:generate go run ../../../../build/blueprint/gobtools/codegen
+
 const (
 	aidlInterfaceSuffix       = "_interface"
 	aidlMetadataSingletonName = "aidl_metadata_json"
@@ -50,12 +52,14 @@ const (
 
 var pctx = android.NewPackageContext("android/aidl")
 
+var (
+	aidlCmd = pctx.HostTool("aidl")
+)
+
 func init() {
 	pctx.Import("android/soong/android")
 	pctx.HostBinToolVariable("aidlCmd", "aidl")
-	pctx.HostBinToolVariable("aidlHashGen", "aidl_hash_gen")
 	pctx.SourcePathVariable("aidlToJniCmd", "system/tools/aidl/build/aidl_to_jni.py")
-	pctx.SourcePathVariable("aidlRustGlueCmd", "system/tools/aidl/build/aidl_rust_glue.py")
 	android.RegisterModuleType("aidl_interface", AidlInterfaceFactory)
 	android.PreArchMutators(registerPreArchMutators)
 	android.PostDepsMutators(registerPostDepsMutators)
@@ -72,13 +76,32 @@ func registerPostDepsMutators(ctx android.RegisterMutatorsContext) {
 }
 
 // A marker struct for AIDL-generated library modules
-type AidlGeneratedModuleProperties struct{}
+type AidlGeneratedModuleProperties struct {
+	Stability *string
+}
 
-func wrapLibraryFactory(factory func() android.Module) func() android.Module {
+func (p *AidlGeneratedModuleProperties) PopulateIdeInfo(ctx android.BaseModuleContext, ideInfo *android.IdeInfo) {
+	ideInfo.ModuleType = "aidl_interface"
+	if ideInfo.Aidl == nil {
+		ideInfo.Aidl = &android.AidlIdeInfo{}
+	}
+	ctx.VisitDirectDepsProxy(func(dep android.ModuleProxy) {
+		if info, ok := android.OtherModuleProvider(ctx, dep, AidlGenruleInfoProvider); ok {
+			ideInfo.Aidl.Srcs = append(ideInfo.Aidl.Srcs, info.Srcs.Strings()...)
+		}
+	})
+	if p.Stability != nil {
+		ideInfo.Aidl.Stability = *p.Stability
+	}
+}
+
+func wrapLibraryFactory(factory func() android.Module, stability *string) func() android.Module {
 	return func() android.Module {
 		m := factory()
 		// put a marker struct for AIDL-generated modules
-		m.AddProperties(&AidlGeneratedModuleProperties{})
+		m.AddProperties(&AidlGeneratedModuleProperties{
+			Stability: stability,
+		})
 		return m
 	}
 }
@@ -95,6 +118,7 @@ func isAidlGeneratedModule(module android.Module) bool {
 
 // AidlVersionInfo keeps the *-source module for each (aidl_interface & lang) and the list of
 // not-frozen versions (which shouldn't be used by other modules)
+// @auto-generate: gob
 type AidlVersionInfo struct {
 	notFrozen            []string
 	requireFrozenReasons []string
@@ -145,7 +169,7 @@ func reportUsingNotFrozenError(ctx android.BaseModuleContext, notFrozen []string
 func reportMultipleVersionError(ctx android.BaseModuleContext, violators []string) {
 	sort.Strings(violators)
 	ctx.ModuleErrorf("depends on multiple versions of the same aidl_interface: %s", strings.Join(violators, ", "))
-	ctx.WalkDeps(func(child android.Module, parent android.Module) bool {
+	ctx.WalkDepsProxy(func(child android.ModuleProxy, parent android.ModuleProxy) bool {
 		if android.InList(child.Name(), violators) {
 			ctx.ModuleErrorf("Dependency path: %s", ctx.GetPathString(true))
 			return false
@@ -237,17 +261,20 @@ func isRelativePath(path string) bool {
 		!strings.HasPrefix(path, "../") && !strings.HasPrefix(path, "/")
 }
 
+// @auto-generate: gob
 type AidlInterfaceInfo struct {
 	AidlInterfaceImportsInfo
-	Stability     string
-	ComputedTypes []string
-	UseUnfrozen   bool
-	Preprocessed  map[string]android.WritablePath
-	IncludeDirs   []string
+	Stability      string
+	ComputedTypes  []string
+	UseUnfrozen    bool
+	Preprocessed   map[string]android.WritablePath
+	IncludeDirs    []string
+	IncludeDirDeps android.Paths
 }
 
 var AidlInterfaceInfoProvider = blueprint.NewProvider[AidlInterfaceInfo]()
 
+// @auto-generate: gob
 type AidlInterfaceImportsInfo struct {
 	Name                      string
 	Imports                   map[string][]string
@@ -342,6 +369,9 @@ type CommonNativeBackendProperties struct {
 	// Must be NDK libraries, for stable types.
 	Additional_shared_libraries []string
 
+	// List of header libraries to forward to native compilation.
+	Additional_header_libraries []string
+
 	// cflags to forward to native compilation. This is expected to be
 	// used more for AIDL compiler developers than being actually
 	// practical.
@@ -356,6 +386,10 @@ type CommonNativeBackendProperties struct {
 	// about the transactions.
 	// Default: false
 	Gen_log *bool
+
+	// Name of a cc_library_bundle module that bundles this. Clients will use the bundle library
+	// instead of this.
+	Target_bundle *string
 }
 
 type DumpApiProperties struct {
@@ -514,6 +548,9 @@ type aidlInterfaceProperties struct {
 
 			// Generate mockall mocks of AIDL interfaces.
 			Gen_mockall *bool
+
+			// Whether to allow for the generation of a no_std variant.
+			Enable_no_std *bool
 		}
 	}
 
@@ -631,8 +668,10 @@ func (i *aidlInterface) genTrace(lang string) bool {
 	case langCpp:
 		ver = i.properties.Backend.Cpp.Gen_trace
 		if ver == nil {
-			// Enable tracing for all cpp backends by default
-			ver = proptools.BoolPtr(true)
+			// b/394661050:Disable tracing inside AIDL generated code for all cpp backends by
+			// default. code to function names is still generated and it is used for
+			// tracing inside libbinder.
+			ver = proptools.BoolPtr(false)
 		}
 	case langJava:
 		ver = i.properties.Backend.Java.Gen_trace
@@ -1208,13 +1247,24 @@ func (i *aidlInterface) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 
 	importsInfo, _ := android.ModuleProvider(ctx, AidlInterfaceImportsInfoProvider)
 
+	includeDirs := i.properties.Include_dirs
+	includeDirDeps := make(android.Paths, 0, len(includeDirs))
+	for _, i := range includeDirs {
+		includeDirDeps = append(includeDirDeps, createAidlIncludeDirPhony(ctx, i))
+	}
+	// Also add the current directory as an include directory because the aidl compiler will
+	// implicitly pick up referenced source files.
+	myDir := filepath.Join(ctx.ModuleDir(), i.properties.Local_include_dir)
+	includeDirDeps = append(includeDirDeps, createAidlIncludeDirPhony(ctx, myDir))
+
 	android.SetProvider(ctx, AidlInterfaceInfoProvider, AidlInterfaceInfo{
 		AidlInterfaceImportsInfo: importsInfo,
 		Stability:                proptools.StringDefault(i.properties.Stability, ""),
 		ComputedTypes:            i.computedTypes,
 		UseUnfrozen:              useUnfrozen(ctx, &i.properties.Always_use_unfrozen),
 		Preprocessed:             i.preprocessed,
-		IncludeDirs:              i.properties.Include_dirs,
+		IncludeDirs:              includeDirs,
+		IncludeDirDeps:           includeDirDeps,
 	})
 }
 
@@ -1302,6 +1352,14 @@ func (i *aidlInterface) buildPreprocessed(ctx android.ModuleContext, version str
 	}
 	preprocessCommand.FlagForEachInput("-p", deps.preprocessed)
 	preprocessCommand.FlagForEachArg("-I", imports)
+	preprocessCommand.Implicits(deps.implicits)
+	for _, i := range i.properties.Include_dirs {
+		preprocessCommand.Implicit(createAidlIncludeDirPhony(ctx, i))
+	}
+	// Also add the current directory as an include directory because the aidl compiler will
+	// implicitly pick up referenced source files.
+	myDir := filepath.Join(ctx.ModuleDir(), i.properties.Local_include_dir)
+	preprocessCommand.Implicit(createAidlIncludeDirPhony(ctx, myDir))
 	preprocessCommand.Inputs(paths)
 	name := i.BaseModuleName()
 	if version != "" {
@@ -1313,6 +1371,7 @@ func (i *aidlInterface) buildPreprocessed(ctx android.ModuleContext, version str
 
 func (i *aidlInterface) DepsMutator(ctx android.BottomUpMutatorContext) {
 	ctx.AddReverseDependency(ctx.Module(), nil, aidlMetadataSingletonName)
+	ctx.AddHostToolDependencies("aidl")
 }
 
 func AidlInterfaceFactory() android.Module {
@@ -1322,4 +1381,10 @@ func AidlInterfaceFactory() android.Module {
 	android.InitDefaultableModule(i)
 	i.SetDefaultableHook(func(ctx android.DefaultableHookContext) { aidlInterfaceHook(ctx, i) })
 	return i
+}
+
+func createAidlIncludeDirPhony(ctx android.ModuleContext, dir string) android.Path {
+	return ctx.CreateNinjaPhonyOnce(fmt.Sprintf("aidl_include_dir_%s", strings.ReplaceAll(dir, "/", "_")), []string{
+		filepath.Join(dir, "**/*.aidl"),
+	})
 }

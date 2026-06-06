@@ -322,6 +322,19 @@ bool ValidateAnnotationContext(const AidlDocument& doc) {
         }
       }
     }
+    void CheckTypeParameters(
+        const AidlParameterizable<std::unique_ptr<AidlTypeParam>>& type_params) {
+      if (!type_params.IsGeneric()) {
+        return;
+      }
+      for (const auto& param : type_params.GetTypeParameters()) {
+        for (const auto& annotation : param->GetAnnotations()) {
+          if (!annotation->CheckContext(AidlAnnotation::CONTEXT_TYPE_PARAM)) {
+            success = false;
+          }
+        }
+      }
+    }
     void Visit(const AidlInterface& m) override {
       Check(m, AidlAnnotation::CONTEXT_TYPE_INTERFACE);
     }
@@ -330,11 +343,15 @@ bool ValidateAnnotationContext(const AidlDocument& doc) {
     }
     void Visit(const AidlStructuredParcelable& m) override {
       Check(m, AidlAnnotation::CONTEXT_TYPE_STRUCTURED_PARCELABLE);
+      CheckTypeParameters(m);
     }
     void Visit(const AidlEnumDeclaration& m) override {
       Check(m, AidlAnnotation::CONTEXT_TYPE_ENUM);
     }
-    void Visit(const AidlUnionDecl& m) override { Check(m, AidlAnnotation::CONTEXT_TYPE_UNION); }
+    void Visit(const AidlUnionDecl& m) override {
+      Check(m, AidlAnnotation::CONTEXT_TYPE_UNION);
+      CheckTypeParameters(m);
+    }
     void Visit(const AidlMethod& m) override {
       Check(m.GetType(), AidlAnnotation::CONTEXT_TYPE_SPECIFIER | AidlAnnotation::CONTEXT_METHOD);
       for (const auto& arg : m.GetArguments()) {
@@ -546,6 +563,10 @@ AidlError load_and_validate_aidl(const std::string& input_file_name, const Optio
         valid_type = false;
       }
 
+      if (!defined_type->VersionSpecificCheckValid(options.Version())) {
+        valid_type = false;
+      }
+
       if (!valid_type) {
         return AidlError::BAD_TYPE;
       }
@@ -595,7 +616,7 @@ AidlError load_and_validate_aidl(const std::string& input_file_name, const Optio
     virtual void Visit(const AidlInterface& const_interface) {
       // TODO: we do not have mutable visitor infrastructure.
       AidlInterface* interface = const_cast<AidlInterface*>(&const_interface);
-      if (mOptions->Version() > 0) {
+      if (auto ver = interface->Version(*mOptions); ver.has_value()) {
         auto ret = mTypenames->MakeResolvedType(AIDL_LOCATION_HERE, "int", false);
         vector<unique_ptr<AidlArgument>>* args = new vector<unique_ptr<AidlArgument>>();
         auto method = std::make_unique<AidlMethod>(AIDL_LOCATION_HERE, false, ret.release(),
@@ -777,7 +798,7 @@ bool compile_aidl(const Options& options, const IoDelegate& io_delegate) {
     previous_typenames_result =
         LoadApiDump(options.WithNoWarnings().WithoutVersion().AsPreviousVersion(), io_delegate,
                     options.PreviousApiDir().substr(0, options.PreviousApiDir().size() - 1));
-    if (!previous_typenames_result.ok()) {
+    if (!previous_typenames_result.has_value()) {
       AIDL_ERROR(options.PreviousApiDir())
           << "Failed to load api dump for '" << options.PreviousApiDir()
           << "'. Error: " << previous_typenames_result.error().message();

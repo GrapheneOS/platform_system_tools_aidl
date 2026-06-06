@@ -25,9 +25,10 @@ import (
 )
 
 var (
+	aidlRustGlueCmd = pctx.HostTool("aidl_rust_glue")
+
 	aidlRustGlueRule = pctx.StaticRule("aidlRustGlueRule", blueprint.RuleParams{
-		Command:     `${aidlRustGlueCmd} ${out} ${root} ${in} ${imports}`,
-		CommandDeps: []string{"${aidlRustGlueCmd}"},
+		Command2: blueprint.NewCommand(aidlRustGlueCmd, ` ${out} ${root} ${in} ${imports}`),
 	}, "root", "imports")
 )
 
@@ -99,6 +100,7 @@ func (sp *aidlRustSourceProvider) SourceProviderDeps(ctx rust.DepsContext, deps 
 	deps.Rustlibs = append(deps.Rustlibs, "libbinder_rs")
 	deps.Rustlibs = append(deps.Rustlibs, wrap("", getImportsWithVersion(ctx, sp.properties.AidlInterfaceName, sp.properties.Version), "-"+langRust)...)
 	deps.Rustlibs = append(deps.Rustlibs, "libstatic_assertions")
+	deps.Rustlibs = append(deps.Rustlibs, "libzerocopy")
 	deps.ProcMacros = append(deps.ProcMacros, "libasync_trait")
 	// Add a depencency to the source module (*-rust-source) directly via `ctx` because
 	// the source module is specific to aidlRustSourceProvider and we don't want the rust module
@@ -108,12 +110,9 @@ func (sp *aidlRustSourceProvider) SourceProviderDeps(ctx rust.DepsContext, deps 
 	return deps
 }
 
-func (sp *aidlRustSourceProvider) AndroidMk(ctx rust.AndroidMkContext, ret *android.AndroidMkEntries) {
+func (sp *aidlRustSourceProvider) AndroidMk(ctx rust.AndroidMkContext, ret *android.AndroidMkInfo) {
 	ctx.SubAndroidMk(ret, sp.BaseSourceProvider)
-	ret.ExtraEntries = append(ret.ExtraEntries,
-		func(ctx android.AndroidMkExtraEntriesContext, entries *android.AndroidMkEntries) {
-			entries.SetBool("LOCAL_UNINSTALLABLE_MODULE", true)
-		})
+	ret.SetBool("LOCAL_UNINSTALLABLE_MODULE", true)
 }
 
 func aidlRustLibraryFactory() android.Module {

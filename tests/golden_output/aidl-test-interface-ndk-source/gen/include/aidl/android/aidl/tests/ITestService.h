@@ -1,6 +1,6 @@
 /*
  * This file is auto-generated.  DO NOT MODIFY.
- * Using: out/host/linux-x86/bin/aidl --lang=ndk -Weverything -Wno-missing-permission-annotation -Werror -t --min_sdk_version current --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging/android/aidl/tests/ITestService.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/ITestService.aidl
+ * Using: out/host/linux-x86/bin/aidl --lang=ndk -Weverything -Wno-missing-permission-annotation -Werror -t --min_sdk_version current -pout/soong/.intermediates/system/tools/aidl/aidl-fixedsize-transitive_interface/preprocessed.aidl --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging/android/aidl/tests/ITestService.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/ITestService.aidl
  *
  * DO NOT CHECK THIS FILE INTO A CODE TREE (e.g. git, etc..).
  * ALWAYS GENERATE THIS FILE FROM UPDATED AIDL COMPILER
@@ -127,10 +127,6 @@ public:
       static std::shared_ptr<IFoo> fromBinder(const ::ndk::SpAIBinder& binder);
       static binder_status_t writeToParcel(AParcel* parcel, const std::shared_ptr<IFoo>& instance);
       static binder_status_t readFromParcel(const AParcel* parcel, std::shared_ptr<IFoo>* instance);
-      static bool setDefaultImpl(const std::shared_ptr<IFoo>& impl);
-      static const std::shared_ptr<IFoo>& getDefaultImpl();
-    private:
-      static std::shared_ptr<IFoo> default_impl;
     };
     class IFooDefault : public IFoo {
     public:
@@ -349,11 +345,7 @@ public:
         static std::shared_ptr<INestedNoPrefixInterface> fromBinder(const ::ndk::SpAIBinder& binder);
         static binder_status_t writeToParcel(AParcel* parcel, const std::shared_ptr<INestedNoPrefixInterface>& instance);
         static binder_status_t readFromParcel(const AParcel* parcel, std::shared_ptr<INestedNoPrefixInterface>* instance);
-        static bool setDefaultImpl(const std::shared_ptr<INestedNoPrefixInterface>& impl);
-        static const std::shared_ptr<INestedNoPrefixInterface>& getDefaultImpl();
         virtual ::ndk::ScopedAStatus foo() = 0;
-      private:
-        static std::shared_ptr<INestedNoPrefixInterface> default_impl;
       };
       class INestedNoPrefixInterfaceDefault : public INestedNoPrefixInterface {
       public:
@@ -381,11 +373,7 @@ public:
       static std::shared_ptr<INoPrefixInterface> fromBinder(const ::ndk::SpAIBinder& binder);
       static binder_status_t writeToParcel(AParcel* parcel, const std::shared_ptr<INoPrefixInterface>& instance);
       static binder_status_t readFromParcel(const AParcel* parcel, std::shared_ptr<INoPrefixInterface>* instance);
-      static bool setDefaultImpl(const std::shared_ptr<INoPrefixInterface>& impl);
-      static const std::shared_ptr<INoPrefixInterface>& getDefaultImpl();
       virtual ::ndk::ScopedAStatus foo() = 0;
-    private:
-      static std::shared_ptr<INoPrefixInterface> default_impl;
     };
     class INoPrefixInterfaceDefault : public INoPrefixInterface {
     public:
@@ -565,6 +553,7 @@ public:
   enum : int32_t { A55 = 1 };
   enum : int32_t { A56 = 1 };
   enum : int32_t { A57 = 1 };
+  static inline const int32_t version = 12;
   static constexpr uint32_t TRANSACTION_UnimplementedMethod = FIRST_CALL_TRANSACTION + 0;
   static constexpr uint32_t TRANSACTION_Deprecated = FIRST_CALL_TRANSACTION + 1;
   static constexpr uint32_t TRANSACTION_TestOneway = FIRST_CALL_TRANSACTION + 2;
@@ -640,8 +629,6 @@ public:
   static std::shared_ptr<ITestService> fromBinder(const ::ndk::SpAIBinder& binder);
   static binder_status_t writeToParcel(AParcel* parcel, const std::shared_ptr<ITestService>& instance);
   static binder_status_t readFromParcel(const AParcel* parcel, std::shared_ptr<ITestService>* instance);
-  static bool setDefaultImpl(const std::shared_ptr<ITestService>& impl);
-  static const std::shared_ptr<ITestService>& getDefaultImpl();
   virtual ::ndk::ScopedAStatus UnimplementedMethod(int32_t in_arg, int32_t* _aidl_return) = 0;
   virtual ::ndk::ScopedAStatus Deprecated() __attribute__((deprecated("to make sure we have something in system/tools/aidl which does a compile check of deprecated and make sure this is reflected in goldens"))) = 0;
   virtual ::ndk::ScopedAStatus TestOneway() = 0;
@@ -713,8 +700,7 @@ public:
   virtual ::ndk::ScopedAStatus GetCppJavaTests(::ndk::SpAIBinder* _aidl_return) = 0;
   virtual ::ndk::ScopedAStatus getBackendType(::aidl::android::aidl::tests::BackendType* _aidl_return) = 0;
   virtual ::ndk::ScopedAStatus GetCircular(::aidl::android::aidl::tests::CircularParcelable* out_cp, std::shared_ptr<::aidl::android::aidl::tests::ICircular>* _aidl_return) = 0;
-private:
-  static std::shared_ptr<ITestService> default_impl;
+  virtual ::ndk::ScopedAStatus getInterfaceVersion(int32_t* _aidl_return) = 0;
 };
 class ITestServiceDefault : public ITestService {
 public:
@@ -789,6 +775,7 @@ public:
   ::ndk::ScopedAStatus GetCppJavaTests(::ndk::SpAIBinder* _aidl_return) override;
   ::ndk::ScopedAStatus getBackendType(::aidl::android::aidl::tests::BackendType* _aidl_return) override;
   ::ndk::ScopedAStatus GetCircular(::aidl::android::aidl::tests::CircularParcelable* out_cp, std::shared_ptr<::aidl::android::aidl::tests::ICircular>* _aidl_return) override;
+  ::ndk::ScopedAStatus getInterfaceVersion(int32_t* _aidl_return) override;
   ::ndk::SpAIBinder asBinder() override;
   bool isRemote() override;
 };

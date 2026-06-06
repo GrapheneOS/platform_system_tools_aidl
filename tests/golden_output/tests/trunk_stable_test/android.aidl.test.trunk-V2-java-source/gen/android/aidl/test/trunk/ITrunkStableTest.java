@@ -126,15 +126,10 @@ public interface ITrunkStableTest extends android.os.IInterface
     }
     @Override public boolean onTransact(int code, android.os.Parcel data, android.os.Parcel reply, int flags) throws android.os.RemoteException
     {
-      java.lang.String descriptor = DESCRIPTOR;
       if (code >= android.os.IBinder.FIRST_CALL_TRANSACTION && code <= android.os.IBinder.LAST_CALL_TRANSACTION) {
-        data.enforceInterface(descriptor);
+        data.enforceInterface(DESCRIPTOR);
       }
-      if (code == INTERFACE_TRANSACTION) {
-        reply.writeString(descriptor);
-        return true;
-      }
-      else if (code == TRANSACTION_getInterfaceVersion) {
+      if (code == TRANSACTION_getInterfaceVersion) {
         reply.writeNoException();
         reply.writeInt(getInterfaceVersion());
         return true;
@@ -202,7 +197,7 @@ public interface ITrunkStableTest extends android.os.IInterface
       }
       return true;
     }
-    private static class Proxy implements android.aidl.test.trunk.ITrunkStableTest
+    private static final class Proxy implements android.aidl.test.trunk.ITrunkStableTest
     {
       private android.os.IBinder mRemote;
       Proxy(android.os.IBinder remote)
@@ -215,7 +210,7 @@ public interface ITrunkStableTest extends android.os.IInterface
       {
         return mRemote;
       }
-      public java.lang.String getInterfaceDescriptor()
+      public final java.lang.String getInterfaceDescriptor()
       {
         return DESCRIPTOR;
       }
@@ -229,7 +224,7 @@ public interface ITrunkStableTest extends android.os.IInterface
           _data.writeTypedObject(input, 0);
           boolean _status = mRemote.transact(Stub.TRANSACTION_repeatParcelable, _data, _reply, 0);
           if (!_status) {
-            throw new android.os.RemoteException("Method repeatParcelable is unimplemented.");
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readTypedObject(android.aidl.test.trunk.ITrunkStableTest.MyParcelable.CREATOR);
@@ -250,7 +245,7 @@ public interface ITrunkStableTest extends android.os.IInterface
           _data.writeByte(input);
           boolean _status = mRemote.transact(Stub.TRANSACTION_repeatEnum, _data, _reply, 0);
           if (!_status) {
-            throw new android.os.RemoteException("Method repeatEnum is unimplemented.");
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readByte();
@@ -271,7 +266,7 @@ public interface ITrunkStableTest extends android.os.IInterface
           _data.writeTypedObject(input, 0);
           boolean _status = mRemote.transact(Stub.TRANSACTION_repeatUnion, _data, _reply, 0);
           if (!_status) {
-            throw new android.os.RemoteException("Method repeatUnion is unimplemented.");
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readTypedObject(android.aidl.test.trunk.ITrunkStableTest.MyUnion.CREATOR);
@@ -291,7 +286,7 @@ public interface ITrunkStableTest extends android.os.IInterface
           _data.writeStrongInterface(cb);
           boolean _status = mRemote.transact(Stub.TRANSACTION_callMyCallback, _data, _reply, 0);
           if (!_status) {
-            throw new android.os.RemoteException("Method callMyCallback is unimplemented.");
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
         }
@@ -310,7 +305,7 @@ public interface ITrunkStableTest extends android.os.IInterface
           _data.writeTypedObject(input, 0);
           boolean _status = mRemote.transact(Stub.TRANSACTION_repeatOtherParcelable, _data, _reply, 0);
           if (!_status) {
-            throw new android.os.RemoteException("Method repeatOtherParcelable is unimplemented.");
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readTypedObject(android.aidl.test.trunk.ITrunkStableTest.MyOtherParcelable.CREATOR);
@@ -363,11 +358,6 @@ public interface ITrunkStableTest extends android.os.IInterface
     static final int TRANSACTION_repeatOtherParcelable = (android.os.IBinder.FIRST_CALL_TRANSACTION + 4);
     static final int TRANSACTION_getInterfaceVersion = (android.os.IBinder.FIRST_CALL_TRANSACTION + 16777214);
     static final int TRANSACTION_getInterfaceHash = (android.os.IBinder.FIRST_CALL_TRANSACTION + 16777213);
-    /** @hide */
-    public int getMaxTransactionId()
-    {
-      return 16777214;
-    }
   }
   /** @hide */
   public static final java.lang.String DESCRIPTOR = "android$aidl$test$trunk$ITrunkStableTest".replace('$', '.');
@@ -710,15 +700,10 @@ public interface ITrunkStableTest extends android.os.IInterface
       }
       @Override public boolean onTransact(int code, android.os.Parcel data, android.os.Parcel reply, int flags) throws android.os.RemoteException
       {
-        java.lang.String descriptor = DESCRIPTOR;
         if (code >= android.os.IBinder.FIRST_CALL_TRANSACTION && code <= android.os.IBinder.LAST_CALL_TRANSACTION) {
-          data.enforceInterface(descriptor);
+          data.enforceInterface(DESCRIPTOR);
         }
-        if (code == INTERFACE_TRANSACTION) {
-          reply.writeString(descriptor);
-          return true;
-        }
-        else if (code == TRANSACTION_getInterfaceVersion) {
+        if (code == TRANSACTION_getInterfaceVersion) {
           reply.writeNoException();
           reply.writeInt(getInterfaceVersion());
           return true;
@@ -777,7 +762,7 @@ public interface ITrunkStableTest extends android.os.IInterface
         }
         return true;
       }
-      private static class Proxy implements android.aidl.test.trunk.ITrunkStableTest.IMyCallback
+      private static final class Proxy implements android.aidl.test.trunk.ITrunkStableTest.IMyCallback
       {
         private android.os.IBinder mRemote;
         Proxy(android.os.IBinder remote)
@@ -790,7 +775,7 @@ public interface ITrunkStableTest extends android.os.IInterface
         {
           return mRemote;
         }
-        public java.lang.String getInterfaceDescriptor()
+        public final java.lang.String getInterfaceDescriptor()
         {
           return DESCRIPTOR;
         }
@@ -804,7 +789,7 @@ public interface ITrunkStableTest extends android.os.IInterface
             _data.writeTypedObject(input, 0);
             boolean _status = mRemote.transact(Stub.TRANSACTION_repeatParcelable, _data, _reply, 0);
             if (!_status) {
-              throw new android.os.RemoteException("Method repeatParcelable is unimplemented.");
+              throw new android.os.RemoteException("Unimplemented");
             }
             _reply.readException();
             _result = _reply.readTypedObject(android.aidl.test.trunk.ITrunkStableTest.MyParcelable.CREATOR);
@@ -825,7 +810,7 @@ public interface ITrunkStableTest extends android.os.IInterface
             _data.writeByte(input);
             boolean _status = mRemote.transact(Stub.TRANSACTION_repeatEnum, _data, _reply, 0);
             if (!_status) {
-              throw new android.os.RemoteException("Method repeatEnum is unimplemented.");
+              throw new android.os.RemoteException("Unimplemented");
             }
             _reply.readException();
             _result = _reply.readByte();
@@ -846,7 +831,7 @@ public interface ITrunkStableTest extends android.os.IInterface
             _data.writeTypedObject(input, 0);
             boolean _status = mRemote.transact(Stub.TRANSACTION_repeatUnion, _data, _reply, 0);
             if (!_status) {
-              throw new android.os.RemoteException("Method repeatUnion is unimplemented.");
+              throw new android.os.RemoteException("Unimplemented");
             }
             _reply.readException();
             _result = _reply.readTypedObject(android.aidl.test.trunk.ITrunkStableTest.MyUnion.CREATOR);
@@ -867,7 +852,7 @@ public interface ITrunkStableTest extends android.os.IInterface
             _data.writeTypedObject(input, 0);
             boolean _status = mRemote.transact(Stub.TRANSACTION_repeatOtherParcelable, _data, _reply, 0);
             if (!_status) {
-              throw new android.os.RemoteException("Method repeatOtherParcelable is unimplemented.");
+              throw new android.os.RemoteException("Unimplemented");
             }
             _reply.readException();
             _result = _reply.readTypedObject(android.aidl.test.trunk.ITrunkStableTest.MyOtherParcelable.CREATOR);
@@ -919,11 +904,6 @@ public interface ITrunkStableTest extends android.os.IInterface
       static final int TRANSACTION_repeatOtherParcelable = (android.os.IBinder.FIRST_CALL_TRANSACTION + 3);
       static final int TRANSACTION_getInterfaceVersion = (android.os.IBinder.FIRST_CALL_TRANSACTION + 16777214);
       static final int TRANSACTION_getInterfaceHash = (android.os.IBinder.FIRST_CALL_TRANSACTION + 16777213);
-      /** @hide */
-      public int getMaxTransactionId()
-      {
-        return 16777214;
-      }
     }
     /** @hide */
     public static final java.lang.String DESCRIPTOR = "android$aidl$test$trunk$ITrunkStableTest$IMyCallback".replace('$', '.');

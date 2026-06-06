@@ -1,6 +1,6 @@
 /*
  * This file is auto-generated.  DO NOT MODIFY.
- * Using: out/host/linux-x86/bin/aidl --lang=cpp --structured --version 1 --hash 88311b9118fb6fe9eff4a2ca19121de0587f6d5f -t --min_sdk_version current --log --ninja -d out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V1-cpp-source/gen/staging/android/aidl/test/trunk/ITrunkStableTest.cpp.d -h out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V1-cpp-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V1-cpp-source/gen/staging -Nsystem/tools/aidl/tests/trunk_stable_test/aidl_api/android.aidl.test.trunk/1 system/tools/aidl/tests/trunk_stable_test/aidl_api/android.aidl.test.trunk/1/android/aidl/test/trunk/ITrunkStableTest.aidl
+ * Using: out/host/linux-x86/bin/aidl --lang=cpp --structured --version 1 --hash c294a8f61da748b69ce6a09db92094e68c67614a --min_sdk_version current --log --ninja -d out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V1-cpp-source/gen/staging/android/aidl/test/trunk/ITrunkStableTest.cpp.d -h out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V1-cpp-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V1-cpp-source/gen/staging -Nsystem/tools/aidl/tests/trunk_stable_test/aidl_api/android.aidl.test.trunk/1 system/tools/aidl/tests/trunk_stable_test/aidl_api/android.aidl.test.trunk/1/android/aidl/test/trunk/ITrunkStableTest.aidl
  *
  * DO NOT CHECK THIS FILE INTO A CODE TREE (e.g. git, etc..).
  * ALWAYS GENERATE THIS FILE FROM UPDATED AIDL COMPILER
@@ -23,6 +23,7 @@
 #include <cstdint>
 #include <functional>
 #include <string>
+#include <string_view>
 #include <tuple>
 #include <type_traits>
 #include <utility>
@@ -45,7 +46,7 @@ public:
   typedef ITrunkStableTestDelegator DefaultDelegator;
   DECLARE_META_INTERFACE(TrunkStableTest)
   static inline const int32_t VERSION = 1;
-  static inline const std::string HASH = "88311b9118fb6fe9eff4a2ca19121de0587f6d5f";
+  __attribute__((visibility("hidden"))) static inline constexpr std::string_view HASH = "c294a8f61da748b69ce6a09db92094e68c67614a";
   class LIBBINDER_EXPORTED MyParcelable : public ::android::Parcelable {
   public:
     int32_t a = 0;
@@ -72,7 +73,8 @@ public:
     ::android::status_t readFromParcel(const ::android::Parcel* _aidl_parcel) final;
     ::android::status_t writeToParcel(::android::Parcel* _aidl_parcel) const final;
     static const ::android::String16& getParcelableDescriptor() {
-      [[clang::no_destroy]] static const ::android::StaticString16 DESCRIPTOR (u"android.aidl.test.trunk.ITrunkStableTest.MyParcelable");
+      [[clang::no_destroy]] static constexpr ::android::String16StaticStorage static_DESCRIPTOR (u"android.aidl.test.trunk.ITrunkStableTest.MyParcelable");
+      [[clang::no_destroy]] static const ::android::String16 DESCRIPTOR(static_DESCRIPTOR);
       return DESCRIPTOR;
     }
     inline std::string toString() const {
@@ -169,7 +171,8 @@ public:
     ::android::status_t readFromParcel(const ::android::Parcel* _aidl_parcel) final;
     ::android::status_t writeToParcel(::android::Parcel* _aidl_parcel) const final;
     static const ::android::String16& getParcelableDescriptor() {
-      [[clang::no_destroy]] static const ::android::StaticString16 DESCRIPTOR (u"android.aidl.test.trunk.ITrunkStableTest.MyUnion");
+      [[clang::no_destroy]] static constexpr ::android::String16StaticStorage static_DESCRIPTOR (u"android.aidl.test.trunk.ITrunkStableTest.MyUnion");
+      [[clang::no_destroy]] static const ::android::String16 DESCRIPTOR(static_DESCRIPTOR);
       return DESCRIPTOR;
     }
     inline std::string toString() const {
@@ -192,7 +195,7 @@ public:
     typedef IMyCallbackDelegator DefaultDelegator;
     DECLARE_META_INTERFACE(MyCallback)
     static inline const int32_t VERSION = 1;
-    static inline const std::string HASH = "88311b9118fb6fe9eff4a2ca19121de0587f6d5f";
+    __attribute__((visibility("hidden"))) static inline constexpr std::string_view HASH = "c294a8f61da748b69ce6a09db92094e68c67614a";
     virtual ::android::binder::Status repeatParcelable(const ::android::aidl::test::trunk::ITrunkStableTest::MyParcelable& input, ::android::aidl::test::trunk::ITrunkStableTest::MyParcelable* _aidl_return) = 0;
     virtual ::android::binder::Status repeatEnum(::android::aidl::test::trunk::ITrunkStableTest::MyEnum input, ::android::aidl::test::trunk::ITrunkStableTest::MyEnum* _aidl_return) = 0;
     virtual ::android::binder::Status repeatUnion(const ::android::aidl::test::trunk::ITrunkStableTest::MyUnion& input, ::android::aidl::test::trunk::ITrunkStableTest::MyUnion* _aidl_return) = 0;
@@ -244,11 +247,9 @@ public:
       int32_t transaction_error;
       int32_t service_specific_error_code;
     };
-    static std::function<void(const TransactionLog&)> logFunc;
+    [[clang::no_destroy]] static std::function<void(const TransactionLog&)> logFunc;
   private:
     int32_t cached_version_ = -1;
-    std::string cached_hash_ = "-1";
-    ::android::RpcMutex cached_hash_mutex_;
   };  // class BpMyCallback
   class LIBBINDER_EXPORTED BnMyCallback : public ::android::BnInterface<IMyCallback> {
   public:
@@ -259,8 +260,8 @@ public:
     static constexpr uint32_t TRANSACTION_getInterfaceHash = ::android::IBinder::FIRST_CALL_TRANSACTION + 16777213;
     explicit BnMyCallback();
     ::android::status_t onTransact(uint32_t _aidl_code, const ::android::Parcel& _aidl_data, ::android::Parcel* _aidl_reply, uint32_t _aidl_flags) override;
-    int32_t getInterfaceVersion();
-    std::string getInterfaceHash();
+    int32_t getInterfaceVersion() override;
+    std::string getInterfaceHash() override;
     struct TransactionLog {
       double duration_ms;
       std::string interface_name;
@@ -275,7 +276,7 @@ public:
       int32_t transaction_error;
       int32_t service_specific_error_code;
     };
-    static std::function<void(const TransactionLog&)> logFunc;
+    [[clang::no_destroy]] static std::function<void(const TransactionLog&)> logFunc;
   };  // class BnMyCallback
 
   class LIBBINDER_EXPORTED IMyCallbackDelegator : public BnMyCallback {

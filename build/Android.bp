@@ -26,6 +26,9 @@ bootstrap_go_package {
     pkgPath: "android/soong/aidl",
     deps: [
         "blueprint",
+        "blueprint-gobtools",
+        "blueprint-pathtools",
+        "blueprint-proptools",
         "soong",
         "soong-android",
         "soong-aidl-library",
@@ -39,6 +42,7 @@ bootstrap_go_package {
         "aidl_interface.go",
         "properties.go",
         "aidl_api.go",
+        "aidl_enc.go",
         "aidl_gen_rule.go",
         "aidl_interface_backends.go",
 
@@ -73,6 +77,7 @@ cc_defaults {
 
 java_defaults {
     name: "aidl-java-module-defaults",
+    java_version: "21",
 }
 
 rust_defaults {

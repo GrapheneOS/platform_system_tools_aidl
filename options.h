@@ -44,6 +44,7 @@ constexpr uint32_t SDK_VERSION_current = 10000;
 constexpr uint32_t SDK_VERSION_Tiramisu = 33;
 constexpr uint32_t SDK_VERSION_UpsideDownCake = 34;
 constexpr uint32_t SDK_VERSION_VanillaIceCream = 35;
+constexpr uint32_t SDK_VERSION_Baklava = 36;
 
 constexpr uint32_t JAVA_PROPAGATE_VERSION = SDK_VERSION_Tiramisu;
 
@@ -238,6 +239,8 @@ class Options final {
 
  private:
   Options() = default;
+
+  bool AddInputFile(const char* file);
 
   const string myname_;
   std::string raw_args_;

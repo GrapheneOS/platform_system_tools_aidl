@@ -482,6 +482,17 @@ TEST(OptionsTests, AcceptVCodeNameAsMinSdkVersion) {
   EXPECT_EQ(35u, options->GetMinSdkVersion());
 }
 
+TEST(OptionsTests, AcceptBCodeNameAsMinSdkVersion) {
+  const char* args[] = {
+      "aidl",      "--lang=java", "--min_sdk_version=Baklava",
+      "--out=out", "input.aidl",  nullptr,
+  };
+  auto options = GetOptions(args);
+  EXPECT_TRUE(options->Ok());
+  // Baklava corresponds to SDK version 36.
+  EXPECT_EQ(36u, options->GetMinSdkVersion());
+}
+
 TEST(OptionsTest, DefaultMinSdkVersion) {
   const char* args[] = {
       "aidl", "--lang=java", "--out=out", "input.aidl", nullptr,
@@ -540,6 +551,50 @@ TEST(OptionsTests, PreviousApiDir) {
   };
   EXPECT_EQ(false, GetOptions(arg_with_no_out_dir)->Ok());
   EXPECT_THAT(GetCapturedStderr(), testing::HasSubstr(expected_error));
+}
+
+TEST(OptionsTests, RejectEmptyInputFileLegacyJava) {
+  // Verifies that an empty string passed as an input file is rejected in legacy Java format.
+  const char* args[] = {
+      "aidl", "", nullptr,
+  };
+  CaptureStderr();
+  auto options = GetOptions(args);
+  EXPECT_FALSE(options->Ok());
+  EXPECT_THAT(GetCapturedStderr(), testing::HasSubstr("Input file is empty"));
+}
+
+TEST(OptionsTests, RejectEmptyInputFileLegacyCpp) {
+  // Verifies that an empty string passed as an input file is rejected in legacy C++ format.
+  const char* args[] = {
+      "aidl-cpp", "", "header_dir", "output_file", nullptr,
+  };
+  CaptureStderr();
+  auto options = GetOptions(args, Options::Language::CPP);
+  EXPECT_FALSE(options->Ok());
+  EXPECT_THAT(GetCapturedStderr(), testing::HasSubstr("Input file is empty"));
+}
+
+TEST(OptionsTests, RejectEmptyInputFileNewFormat) {
+  // Verifies that an empty string passed as an input file is rejected in the new format.
+  const char* args[] = {
+      "aidl", "--lang=java", "--out=out", "", nullptr,
+  };
+  CaptureStderr();
+  auto options = GetOptions(args);
+  EXPECT_FALSE(options->Ok());
+  EXPECT_THAT(GetCapturedStderr(), testing::HasSubstr("Input file is empty"));
+}
+
+TEST(OptionsTests, RejectEmptyInputFileCheckApi) {
+  // Verifies that an empty string passed as an input file is rejected for checkapi.
+  const char* args[] = {
+      "aidl", "--checkapi", "", "new_dir", nullptr,
+  };
+  CaptureStderr();
+  auto options = GetOptions(args);
+  EXPECT_FALSE(options->Ok());
+  EXPECT_THAT(GetCapturedStderr(), testing::HasSubstr("Input file is empty"));
 }
 
 }  // namespace aidl

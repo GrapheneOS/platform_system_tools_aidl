@@ -30,6 +30,7 @@
 
 #include "aidl_dumpapi.h"
 #include "aidl_language.h"
+#include "aidl_to_cpp_common.h"
 #include "aidl_typenames.h"
 #include "code_writer.h"
 #include "io_delegate.h"
@@ -47,6 +48,8 @@ using std::map;
 using std::set;
 using std::string;
 using std::vector;
+
+using ParameterizableType = AidlParameterizable<std::unique_ptr<AidlTypeParam>>;
 
 static std::string Dump(const AidlDefinedType& type) {
   string code;
@@ -103,6 +106,7 @@ static vector<string> get_strict_annotations(const AidlAnnotatable& node) {
       // @RustDerive doesn't affect read/write
       AidlAnnotation::Type::RUST_DERIVE,
       AidlAnnotation::Type::SUPPRESS_WARNINGS,
+      AidlAnnotation::Type::VERSION_SUPPORT,
   };
   vector<string> annotations;
   for (const auto& annotation : node.GetAnnotations()) {
@@ -123,14 +127,73 @@ static bool have_compatible_annotations(const AidlAnnotatable& older,
                                         const AidlAnnotatable& newer) {
   vector<string> olderAnnotations = get_strict_annotations(older);
   vector<string> newerAnnotations = get_strict_annotations(newer);
+
+  const std::string kFixedSizeStr = "@FixedSize";
+  auto isFixed = [&kFixedSizeStr](const std::string& s) { return s == kFixedSizeStr; };
+  const bool isOlderFixedSize = std::erase_if(olderAnnotations, isFixed) > 0;
+  const bool isNewerFixedSize = std::erase_if(newerAnnotations, isFixed) > 0;
+
+  bool isCompatible = true;
+  if (isOlderFixedSize && !isNewerFixedSize) {
+    AIDL_ERROR(newer) << "Removing @FixedSize is not allowed.";
+    isCompatible = false;
+  }
+
   sort(olderAnnotations.begin(), olderAnnotations.end());
   sort(newerAnnotations.begin(), newerAnnotations.end());
   if (olderAnnotations != newerAnnotations) {
     const string from = older.ToString().empty() ? "(empty)" : older.ToString();
     const string to = newer.ToString().empty() ? "(empty)" : newer.ToString();
     AIDL_ERROR(newer) << "Changed annotations: " << from << " to " << to;
+    isCompatible = false;
+  }
+  return isCompatible;
+}
+
+static bool have_compatible_type_parameters(const ParameterizableType& older_p,
+                                            const ParameterizableType& newer_p) {
+  const auto& newer_type = static_cast<const AidlDefinedType&>(newer_p.AsAidlNode());
+
+  if (older_p.IsGeneric()) {
+    if (!newer_p.IsGeneric()) {
+      AIDL_ERROR(newer_type) << "Type " << newer_type.GetCanonicalName()
+                             << " is no longer generic.";
+      return false;
+    }
+
+    const auto& older_params = older_p.GetTypeParameters();
+    const auto& newer_params = newer_p.GetTypeParameters();
+
+    if (older_params.size() != newer_params.size()) {
+      AIDL_ERROR(newer_type) << "Number of type parameters for " << newer_type.GetCanonicalName()
+                             << " changed from " << older_params.size() << " to "
+                             << newer_params.size() << ".";
+      return false;
+    }
+
+    bool compatible = true;
+    for (size_t i = 0; i < older_params.size(); ++i) {
+      const auto& old_param = older_params[i];
+      const auto& new_param = newer_params[i];
+
+      if (old_param->GetName() != new_param->GetName()) {
+        AIDL_ERROR(newer_type) << "Type parameter name changed from '" << old_param->GetName()
+                               << "' to '" << new_param->GetName()
+                               << "'. This is an incompatible change.";
+        compatible = false;
+      }
+
+      if (!have_compatible_annotations(*old_param, *new_param)) {
+        compatible = false;
+      }
+    }
+    return compatible;
+
+  } else if (newer_p.IsGeneric()) {
+    AIDL_ERROR(newer_type) << "Type " << newer_type.GetCanonicalName() << " has become generic.";
     return false;
   }
+
   return true;
 }
 
@@ -187,6 +250,15 @@ static bool are_compatible_interfaces(const AidlInterface& older, const AidlInte
   for (const auto& old_m : older.AsInterface()->GetMethods()) {
     const auto found = new_methods.find(old_m->Signature());
     if (found == new_methods.end()) {
+      // ignore the getInterfaceVersion method here.
+      // The only way it shows up for --checkapi is with the
+      // @VersionSupport annotation. It's not a problem to remove/add
+      // the annotation with Stable AIDL because the getInterfaceVersion
+      // still be generated - although not for use with checkapi because
+      // it doesn't get the versions passed to it.
+      if (old_m->GetLocation().IsInternal() && old_m->GetId() == kGetInterfaceVersionId) {
+        continue;
+      }
       AIDL_ERROR(old_m) << "Removed or changed method: " << older.GetCanonicalName() << "."
                         << old_m->Signature();
       compatible = false;
@@ -242,8 +314,8 @@ static bool EvaluatesToZero(const AidlEnumDeclaration& enum_decl, const AidlCons
   return value->ValueString(enum_decl.GetBackingType(), AidlConstantValueDecorator) == "0";
 }
 
-static bool are_compatible_parcelables(const AidlDefinedType& older, const AidlTypenames&,
-                                       const AidlDefinedType& newer,
+static bool are_compatible_parcelables(const AidlParcelable& older, const AidlTypenames& old_types,
+                                       const AidlParcelable& newer,
                                        const AidlTypenames& new_types) {
   const auto& old_fields = older.GetFields();
   const auto& new_fields = newer.GetFields();
@@ -253,11 +325,24 @@ static bool are_compatible_parcelables(const AidlDefinedType& older, const AidlT
                       << old_fields.size() << " to " << new_fields.size() << ".";
     return false;
   }
-  if (newer.IsFixedSize() && old_fields.size() != new_fields.size()) {
-    AIDL_ERROR(newer) << "Number of fields in " << older.GetCanonicalName() << " is changed from "
-                      << old_fields.size() << " to " << new_fields.size()
-                      << ". This is an incompatible change for FixedSize types.";
-    return false;
+  if (newer.IsFixedSize() && older.IsFixedSize()) {
+    // SizeOfDefinedType of FixedSize types is not supported for the cpp
+    // backend, so just assume this is the ndk backend for checkapi
+    auto old_size = android::aidl::cpp::SizeOfDefinedType(older, old_types, Options::Language::NDK);
+    auto new_size = android::aidl::cpp::SizeOfDefinedType(newer, new_types, Options::Language::NDK);
+
+    if (old_size == std::nullopt || new_size == std::nullopt) {
+      AIDL_ERROR(newer) << "Could not determine size for @FixedSize parcelable "
+                        << older.GetCanonicalName();
+      return false;
+    }
+
+    if (*old_size != *new_size) {
+      AIDL_ERROR(newer) << "Size of FixedSize parcelable " << older.GetCanonicalName()
+                        << " is changed from " << *old_size << " to " << *new_size
+                        << ". This is an incompatible change.";
+      return false;
+    }
   }
 
   // android.net.UidRangeParcel should be frozen to prevent breakage in legacy (b/186720556)
@@ -364,6 +449,8 @@ static bool are_compatible_parcelables(const AidlDefinedType& older, const AidlT
 
   compatible = are_compatible_constants(older, newer) && compatible;
 
+  compatible &= have_compatible_type_parameters(older, newer);
+
   return compatible;
 }
 
@@ -401,7 +488,7 @@ static bool are_compatible_enums(const AidlEnumDeclaration& older,
 Result<AidlTypenames> LoadApiDump(const Options& options, const IoDelegate& io_delegate,
                                   const std::string& dir) {
   Result<std::vector<std::string>> dir_files = io_delegate.ListFiles(dir);
-  if (!dir_files.ok()) {
+  if (!dir_files.has_value()) {
     AIDL_ERROR(dir) << dir_files.error();
     return Error();
   }
@@ -426,12 +513,16 @@ bool check_api(const Options& options, const IoDelegate& io_delegate) {
   AIDL_FATAL_IF(options.InputFiles().size() != 2, AIDL_LOCATION_HERE)
       << "--checkapi requires two inputs "
       << "but got " << options.InputFiles().size();
+  if (options.InputFiles().at(0) == options.InputFiles().at(1)) {
+    AIDL_ERROR(options.InputFiles().at(0)) << "No use in checkapi with the same files.";
+    return false;
+  }
   auto old_tns = LoadApiDump(options, io_delegate, options.InputFiles().at(0));
-  if (!old_tns.ok()) {
+  if (!old_tns.has_value()) {
     return false;
   }
   auto new_tns = LoadApiDump(options, io_delegate, options.InputFiles().at(1));
-  if (!new_tns.ok()) {
+  if (!new_tns.has_value()) {
     return false;
   }
 

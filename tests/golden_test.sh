@@ -59,12 +59,14 @@ function _golden_test() {
     "aidl_test_loggable_interface-cpp-source"
     "aidl_test_loggable_interface-java-source"
     "aidl_test_loggable_interface-ndk-source"
+    "aidl_test_loggable_interface-cpp-analyzer-source"
+    "aidl_test_loggable_interface-cpp-analyzer-source"
     "aidl-test-interface-permission-java-source"
     "aidl-test-fixedsizearray-cpp-source"
     "aidl-test-fixedsizearray-java-source"
     "aidl-test-fixedsizearray-ndk-source"
     "aidl-test-fixedsizearray-rust-source"
-    "aidl-test-interface-cpp-analyzer-source"
+    "aidl-fixedsize-transitive-cpp-source"
     "tests/trunk_stable_test/android.aidl.test.trunk-V1-cpp-source"
     "tests/trunk_stable_test/android.aidl.test.trunk-V2-cpp-source"
     "tests/trunk_stable_test/android.aidl.test.trunk-V1-ndk-source"
@@ -112,7 +114,7 @@ function _golden_test() {
         mkdir -p "$golden"
         cp -r "$built/gen" "$golden"
       else
-        diff -rN "$built/gen" "$golden/gen" || e=1
+        diff -rN "$golden/gen" "$built/gen" || e=1
       fi
     done
   else
@@ -133,7 +135,7 @@ function _golden_test() {
         echo update does not support multiple files as arguments.
         exit 1
       else
-        diff -N --unified=0 "$file" "$golden_file" || e=1
+        diff -N --unified=0 "$golden_file" "$file" || e=1
       fi
     done
   fi

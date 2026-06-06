@@ -137,13 +137,16 @@ static binder_status_t _aidl_android_aidl_versioned_tests_IFooInterface_onTransa
   return _aidl_ret_status;
 }
 
-static const char* _g_aidl_android_aidl_versioned_tests_IFooInterface_clazz_names[] = {
-  "originalApi",
-  "acceptUnionAndReturnString",
-  "ignoreParcelablesAndRepeatInt",
-  "returnsLengthOfFooArray",
-};
-static AIBinder_Class* _g_aidl_android_aidl_versioned_tests_IFooInterface_clazz = ::ndk::ICInterface::defineClass(IFooInterface::descriptor, _aidl_android_aidl_versioned_tests_IFooInterface_onTransact, _g_aidl_android_aidl_versioned_tests_IFooInterface_clazz_names, 4);
+static AIBinder_Class* get_g_aidl_android_aidl_versioned_tests_IFooInterface_clazz() {
+  static const char* get_g_aidl_android_aidl_versioned_tests_IFooInterface_clazz_names[] = {
+    "originalApi",
+    "acceptUnionAndReturnString",
+    "ignoreParcelablesAndRepeatInt",
+    "returnsLengthOfFooArray",
+  };
+  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(IFooInterface::descriptor, _aidl_android_aidl_versioned_tests_IFooInterface_onTransact, get_g_aidl_android_aidl_versioned_tests_IFooInterface_clazz_names, 4);
+  return clazz;
+}
 
 BpFooInterface::BpFooInterface(const ::ndk::SpAIBinder& binder) : BpCInterface(binder) {}
 BpFooInterface::~BpFooInterface() {}
@@ -167,10 +170,6 @@ BpFooInterface::~BpFooInterface() {}
     | static_cast<int>(FLAG_PRIVATE_LOCAL)
     #endif  // BINDER_STABILITY_SUPPORT
     );
-  if (_aidl_ret_status == STATUS_UNKNOWN_TRANSACTION && IFooInterface::getDefaultImpl()) {
-    _aidl_status = IFooInterface::getDefaultImpl()->originalApi();
-    goto _aidl_status_return;
-  }
   if (_aidl_ret_status != STATUS_OK) goto _aidl_error;
 
   _aidl_ret_status = AParcel_readStatusHeader(_aidl_out.get(), _aidl_status.getR());
@@ -204,10 +203,6 @@ BpFooInterface::~BpFooInterface() {}
     | static_cast<int>(FLAG_PRIVATE_LOCAL)
     #endif  // BINDER_STABILITY_SUPPORT
     );
-  if (_aidl_ret_status == STATUS_UNKNOWN_TRANSACTION && IFooInterface::getDefaultImpl()) {
-    _aidl_status = IFooInterface::getDefaultImpl()->acceptUnionAndReturnString(in_u, _aidl_return);
-    goto _aidl_status_return;
-  }
   if (_aidl_ret_status != STATUS_OK) goto _aidl_error;
 
   _aidl_ret_status = AParcel_readStatusHeader(_aidl_out.get(), _aidl_status.getR());
@@ -250,10 +245,6 @@ BpFooInterface::~BpFooInterface() {}
     | static_cast<int>(FLAG_PRIVATE_LOCAL)
     #endif  // BINDER_STABILITY_SUPPORT
     );
-  if (_aidl_ret_status == STATUS_UNKNOWN_TRANSACTION && IFooInterface::getDefaultImpl()) {
-    _aidl_status = IFooInterface::getDefaultImpl()->ignoreParcelablesAndRepeatInt(in_inFoo, in_inoutFoo, out_outFoo, in_value, _aidl_return);
-    goto _aidl_status_return;
-  }
   if (_aidl_ret_status != STATUS_OK) goto _aidl_error;
 
   _aidl_ret_status = AParcel_readStatusHeader(_aidl_out.get(), _aidl_status.getR());
@@ -296,10 +287,6 @@ BpFooInterface::~BpFooInterface() {}
     | static_cast<int>(FLAG_PRIVATE_LOCAL)
     #endif  // BINDER_STABILITY_SUPPORT
     );
-  if (_aidl_ret_status == STATUS_UNKNOWN_TRANSACTION && IFooInterface::getDefaultImpl()) {
-    _aidl_status = IFooInterface::getDefaultImpl()->returnsLengthOfFooArray(in_foos, _aidl_return);
-    goto _aidl_status_return;
-  }
   if (_aidl_ret_status != STATUS_OK) goto _aidl_error;
 
   _aidl_ret_status = AParcel_readStatusHeader(_aidl_out.get(), _aidl_status.getR());
@@ -338,10 +325,6 @@ BpFooInterface::~BpFooInterface() {}
     | static_cast<int>(FLAG_PRIVATE_LOCAL)
     #endif  // BINDER_STABILITY_SUPPORT
     );
-  if (_aidl_ret_status == STATUS_UNKNOWN_TRANSACTION && IFooInterface::getDefaultImpl()) {
-    _aidl_status = IFooInterface::getDefaultImpl()->getInterfaceVersion(_aidl_return);
-    goto _aidl_status_return;
-  }
   if (_aidl_ret_status != STATUS_OK) goto _aidl_error;
 
   _aidl_ret_status = AParcel_readStatusHeader(_aidl_out.get(), _aidl_status.getR());
@@ -382,10 +365,6 @@ BpFooInterface::~BpFooInterface() {}
     | static_cast<int>(FLAG_PRIVATE_LOCAL)
     #endif  // BINDER_STABILITY_SUPPORT
     );
-  if (_aidl_ret_status == STATUS_UNKNOWN_TRANSACTION && IFooInterface::getDefaultImpl()) {
-    _aidl_status = IFooInterface::getDefaultImpl()->getInterfaceHash(_aidl_return);
-    goto _aidl_status_return;
-  }
   if (_aidl_ret_status != STATUS_OK) goto _aidl_error;
 
   _aidl_ret_status = AParcel_readStatusHeader(_aidl_out.get(), _aidl_status.getR());
@@ -405,7 +384,7 @@ BpFooInterface::~BpFooInterface() {}
 BnFooInterface::BnFooInterface() {}
 BnFooInterface::~BnFooInterface() {}
 ::ndk::SpAIBinder BnFooInterface::createBinder() {
-  AIBinder* binder = AIBinder_new(_g_aidl_android_aidl_versioned_tests_IFooInterface_clazz, static_cast<void*>(this));
+  AIBinder* binder = AIBinder_new(get_g_aidl_android_aidl_versioned_tests_IFooInterface_clazz(), static_cast<void*>(this));
   #ifdef BINDER_STABILITY_SUPPORT
   AIBinder_markCompilationUnitStability(binder);
   #endif  // BINDER_STABILITY_SUPPORT
@@ -426,7 +405,7 @@ IFooInterface::~IFooInterface() {}
 
 
 std::shared_ptr<IFooInterface> IFooInterface::fromBinder(const ::ndk::SpAIBinder& binder) {
-  if (!AIBinder_associateClass(binder.get(), _g_aidl_android_aidl_versioned_tests_IFooInterface_clazz)) {
+  if (!AIBinder_associateClass(binder.get(), get_g_aidl_android_aidl_versioned_tests_IFooInterface_clazz())) {
     #if __ANDROID_API__ >= 31
     const AIBinder_Class* originalClass = AIBinder_getClass(binder.get());
     if (originalClass == nullptr) return nullptr;
@@ -453,21 +432,6 @@ binder_status_t IFooInterface::readFromParcel(const AParcel* parcel, std::shared
   *instance = IFooInterface::fromBinder(binder);
   return STATUS_OK;
 }
-bool IFooInterface::setDefaultImpl(const std::shared_ptr<IFooInterface>& impl) {
-  // Only one user of this interface can use this function
-  // at a time. This is a heuristic to detect if two different
-  // users in the same process use this function.
-  assert(!IFooInterface::default_impl);
-  if (impl) {
-    IFooInterface::default_impl = impl;
-    return true;
-  }
-  return false;
-}
-const std::shared_ptr<IFooInterface>& IFooInterface::getDefaultImpl() {
-  return IFooInterface::default_impl;
-}
-std::shared_ptr<IFooInterface> IFooInterface::default_impl = nullptr;
 ::ndk::ScopedAStatus IFooInterfaceDefault::originalApi() {
   ::ndk::ScopedAStatus _aidl_status;
   _aidl_status.set(AStatus_fromStatus(STATUS_UNKNOWN_TRANSACTION));

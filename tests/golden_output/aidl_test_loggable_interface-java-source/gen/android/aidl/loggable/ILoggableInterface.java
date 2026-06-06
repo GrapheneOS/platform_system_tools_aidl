@@ -71,13 +71,8 @@ public interface ILoggableInterface extends android.os.IInterface
     }
     @Override public boolean onTransact(int code, android.os.Parcel data, android.os.Parcel reply, int flags) throws android.os.RemoteException
     {
-      java.lang.String descriptor = DESCRIPTOR;
       if (code >= android.os.IBinder.FIRST_CALL_TRANSACTION && code <= android.os.IBinder.LAST_CALL_TRANSACTION) {
-        data.enforceInterface(descriptor);
-      }
-      if (code == INTERFACE_TRANSACTION) {
-        reply.writeString(descriptor);
-        return true;
+        data.enforceInterface(DESCRIPTOR);
       }
       switch (code)
       {
@@ -149,7 +144,7 @@ public interface ILoggableInterface extends android.os.IInterface
       }
       return true;
     }
-    private static class Proxy implements android.aidl.loggable.ILoggableInterface
+    private static final class Proxy implements android.aidl.loggable.ILoggableInterface
     {
       private android.os.IBinder mRemote;
       Proxy(android.os.IBinder remote)
@@ -160,7 +155,7 @@ public interface ILoggableInterface extends android.os.IInterface
       {
         return mRemote;
       }
-      public java.lang.String getInterfaceDescriptor()
+      public final java.lang.String getInterfaceDescriptor()
       {
         return DESCRIPTOR;
       }
@@ -217,11 +212,6 @@ public interface ILoggableInterface extends android.os.IInterface
       }
     }
     static final int TRANSACTION_LogThis = (android.os.IBinder.FIRST_CALL_TRANSACTION + 0);
-    /** @hide */
-    public int getMaxTransactionId()
-    {
-      return 0;
-    }
   }
   /** @hide */
   public static final java.lang.String DESCRIPTOR = "android.aidl.loggable.ILoggableInterface";
@@ -289,13 +279,8 @@ public interface ILoggableInterface extends android.os.IInterface
       }
       @Override public boolean onTransact(int code, android.os.Parcel data, android.os.Parcel reply, int flags) throws android.os.RemoteException
       {
-        java.lang.String descriptor = DESCRIPTOR;
         if (code >= android.os.IBinder.FIRST_CALL_TRANSACTION && code <= android.os.IBinder.LAST_CALL_TRANSACTION) {
-          data.enforceInterface(descriptor);
-        }
-        if (code == INTERFACE_TRANSACTION) {
-          reply.writeString(descriptor);
-          return true;
+          data.enforceInterface(DESCRIPTOR);
         }
         switch (code)
         {
@@ -315,7 +300,7 @@ public interface ILoggableInterface extends android.os.IInterface
         }
         return true;
       }
-      private static class Proxy implements android.aidl.loggable.ILoggableInterface.ISub
+      private static final class Proxy implements android.aidl.loggable.ILoggableInterface.ISub
       {
         private android.os.IBinder mRemote;
         Proxy(android.os.IBinder remote)
@@ -326,7 +311,7 @@ public interface ILoggableInterface extends android.os.IInterface
         {
           return mRemote;
         }
-        public java.lang.String getInterfaceDescriptor()
+        public final java.lang.String getInterfaceDescriptor()
         {
           return DESCRIPTOR;
         }
@@ -347,11 +332,6 @@ public interface ILoggableInterface extends android.os.IInterface
         }
       }
       static final int TRANSACTION_Log = (android.os.IBinder.FIRST_CALL_TRANSACTION + 0);
-      /** @hide */
-      public int getMaxTransactionId()
-      {
-        return 0;
-      }
     }
     /** @hide */
     public static final java.lang.String DESCRIPTOR = "android.aidl.loggable.ILoggableInterface.ISub";

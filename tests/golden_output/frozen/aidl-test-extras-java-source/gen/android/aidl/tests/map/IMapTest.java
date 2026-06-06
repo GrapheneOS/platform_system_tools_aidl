@@ -127,13 +127,8 @@ public interface IMapTest extends android.os.IInterface
     }
     @Override public boolean onTransact(int code, android.os.Parcel data, android.os.Parcel reply, int flags) throws android.os.RemoteException
     {
-      java.lang.String descriptor = DESCRIPTOR;
       if (code >= android.os.IBinder.FIRST_CALL_TRANSACTION && code <= android.os.IBinder.LAST_CALL_TRANSACTION) {
-        data.enforceInterface(descriptor);
-      }
-      if (code == INTERFACE_TRANSACTION) {
-        reply.writeString(descriptor);
-        return true;
+        data.enforceInterface(DESCRIPTOR);
       }
       switch (code)
       {
@@ -448,7 +443,7 @@ public interface IMapTest extends android.os.IInterface
       }
       return true;
     }
-    private static class Proxy implements android.aidl.tests.map.IMapTest
+    private static final class Proxy implements android.aidl.tests.map.IMapTest
     {
       private android.os.IBinder mRemote;
       Proxy(android.os.IBinder remote)
@@ -459,7 +454,7 @@ public interface IMapTest extends android.os.IInterface
       {
         return mRemote;
       }
-      public java.lang.String getInterfaceDescriptor()
+      public final java.lang.String getInterfaceDescriptor()
       {
         return DESCRIPTOR;
       }
@@ -808,11 +803,6 @@ public interface IMapTest extends android.os.IInterface
     static final int TRANSACTION_repeatStringArrayMap = (android.os.IBinder.FIRST_CALL_TRANSACTION + 5);
     static final int TRANSACTION_repeatInterfaceMap = (android.os.IBinder.FIRST_CALL_TRANSACTION + 6);
     static final int TRANSACTION_repeatIbinderMap = (android.os.IBinder.FIRST_CALL_TRANSACTION + 7);
-    /** @hide */
-    public int getMaxTransactionId()
-    {
-      return 7;
-    }
   }
   /** @hide */
   public static final java.lang.String DESCRIPTOR = "android.aidl.tests.map.IMapTest";

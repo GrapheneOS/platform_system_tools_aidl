@@ -216,7 +216,7 @@ static const std::map<std::string, uint32_t> codeNameToVersion = {
     {"Tiramisu", SDK_VERSION_Tiramisu},
     {"UpsideDownCake", SDK_VERSION_UpsideDownCake},
     {"VanillaIceCream", SDK_VERSION_VanillaIceCream},
-    {"Baklava", SDK_VERSION_current},
+    {"Baklava", SDK_VERSION_Baklava},
     // this is an alias for the latest in-development platform version
     {"current", SDK_VERSION_current},
     // this is an alias for use of all APIs, including those not in any API surface
@@ -298,6 +298,15 @@ Options Options::PlusImportDir(const std::string& import_dir) const {
   Options copy(*this);
   copy.import_dirs_.insert(ToCanonicalDirectory(import_dir));
   return copy;
+}
+
+bool Options::AddInputFile(const char* file) {
+  if (file && !*file) {
+    error_message_ << "Input file is empty" << endl;
+    return false;
+  }
+  input_files_.emplace_back(file);
+  return true;
 }
 
 Options::Options(int argc, const char* const raw_argv[], Options::Language default_lang)
@@ -448,7 +457,7 @@ Options::Options(int argc, const char* const raw_argv[], Options::Language defau
         break;
       }
       case 'm':
-        if (auto ret = MinSdkVersionFromString(Trim(optarg)); ret.ok()) {
+        if (auto ret = MinSdkVersionFromString(Trim(optarg)); ret.has_value()) {
           min_sdk_version_ = *ret;
         } else {
           error_message_ << ret.error();
@@ -518,7 +527,7 @@ Options::Options(int argc, const char* const raw_argv[], Options::Language defau
       return;
     }
     if (language_ == Options::Language::JAVA || language_ == Options::Language::RUST) {
-      input_files_.emplace_back(argv[optind++]);
+      if (!AddInputFile(argv[optind++])) return;
       if (argc - optind >= 1) {
         output_file_ = argv[optind++];
       } else if (output_dir_.empty()) {
@@ -534,7 +543,7 @@ Options::Options(int argc, const char* const raw_argv[], Options::Language defau
         output_file_ += (language_ == Options::Language::JAVA) ? ".java" : ".rs";
       }
     } else if (IsCppOutput()) {
-      input_files_.emplace_back(argv[optind++]);
+      if (!AddInputFile(argv[optind++])) return;
       if (argc - optind < 2) {
         error_message_ << "No HEADER_DIR or OUTPUT." << endl;
         return;
@@ -568,7 +577,7 @@ Options::Options(int argc, const char* const raw_argv[], Options::Language defau
       }
     }
     while (optind < argc) {
-      input_files_.emplace_back(argv[optind++]);
+      if (!AddInputFile(argv[optind++])) return;
     }
   }
 

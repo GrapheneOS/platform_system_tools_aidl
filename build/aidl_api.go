@@ -18,6 +18,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -28,25 +29,39 @@ import (
 	"android/soong/android"
 )
 
+//go:generate go run ../../../../build/blueprint/gobtools/codegen
+
 var (
+	aidlHashTool = pctx.HostTool("aidl_hash_tool")
+
 	aidlDumpApiRule = pctx.StaticRule("aidlDumpApiRule", blueprint.RuleParams{
-		Command: `rm -rf "${outDir}" && mkdir -p "${outDir}" && ` +
-			`${aidlCmd} --dumpapi ${imports} ${optionalFlags} --out ${outDir} ${in} && ` +
-			`${aidlHashGen} ${outDir} ${latestVersion} ${hashFile}`,
-		CommandDeps: []string{"${aidlCmd}", "${aidlHashGen}"},
-	}, "optionalFlags", "imports", "outDir", "hashFile", "latestVersion")
+		Command2: blueprint.NewCommand(
+			android.Rm, ` -rf "${outDir}" && `,
+			android.Mkdir, ` -p "${outDir}" && `,
+			aidlCmd, ` --dumpapi ${imports} ${optionalFlags} --out ${outDir} ${in} && `,
+			aidlHashTool, ` gen_hash ${outDir}.rsp ${outDir} ${latestVersion} ${hashFile}`,
+		),
+		Rspfile:        "${outDir}.rsp",
+		RspfileContent: "${apiFiles}",
+	}, "optionalFlags", "imports", "outDir", "hashFile", "latestVersion", "apiFiles")
 
 	aidlCheckApiRule = pctx.StaticRule("aidlCheckApiRule", blueprint.RuleParams{
-		Command: `(${aidlCmd} ${optionalFlags} --checkapi=${checkApiLevel} ${imports} ${old} ${new} && touch ${out}) || ` +
-			`(cat ${messageFile} && exit 1)`,
-		CommandDeps: []string{"${aidlCmd}"},
+		Command2: blueprint.NewCommand(
+			`(`, aidlCmd, ` ${optionalFlags} --checkapi=${checkApiLevel} ${imports} ${old} ${new} && `,
+			android.Touch, ` ${out}) || `,
+			`(`, android.Cat, ` ${messageFile} && exit 1)`,
+		),
 		Description: "AIDL CHECK API: ${new} against ${old}",
 	}, "optionalFlags", "imports", "old", "new", "messageFile", "checkApiLevel")
 
 	aidlVerifyHashRule = pctx.StaticRule("aidlVerifyHashRule", blueprint.RuleParams{
-		Command: `if [ $$(cd '${apiDir}' && { find ./ -name "*.aidl" -print0 | LC_ALL=C sort -z | xargs -0 sha1sum && echo ${version}; } | sha1sum | cut -d " " -f 1) = $$(tail -1 '${hashFile}') ]; then ` +
-			`touch ${out}; else cat '${messageFile}' && exit 1; fi`,
-		Description: "Verify ${apiDir} files have not been modified",
+		Command2: blueprint.NewCommand(
+			aidlHashTool, ` verify_hash '${out}.rsp' '${apiDir}' '${version}' '${hashFile}' '${out}' '${messageFile}'`,
+		),
+		CommandDeps:    []string{"${hashFile}", "${messageFile}"},
+		Description:    "Verify ${apiDir} files have not been modified",
+		Rspfile:        "${out}.rsp",
+		RspfileContent: "${in}",
 	}, "apiDir", "version", "messageFile", "hashFile")
 )
 
@@ -61,7 +76,11 @@ func expectOtherModuleProvider[K any](ctx android.BaseModuleContext, module andr
 	return result
 }
 
+// @auto-generate: gob
 type aidlApiInfo struct {
+	// Name of the module used in the name-update-api phony
+	Name string
+
 	// If unstable is true, there will be no exported api for this aidl interface.
 	// All other fields of this provider will be nil, and none of the api build rules will be
 	// generated.
@@ -73,8 +92,13 @@ type aidlApiInfo struct {
 	// for triggering check that files have not been modified
 	CheckHashTimestamps android.Paths
 
-	// for triggering freezing API as the new version
-	FreezeApiTimestamp android.Path
+	// Shell script that will update the API when run. Run by soong_ui to keep the source tree
+	// read-only during the build.
+	UpdateApiScript android.Path
+
+	// Shell script that will freeze the API as the new version. Run by soong_ui to keep the source
+	// tree read-only during the build.
+	FreezeApiScript android.Path
 
 	// for checking for active development on unfrozen version
 	HasDevelopment android.Path
@@ -133,13 +157,14 @@ func (m *aidlInterface) createApiDumpFromSource(ctx android.ModuleContext) apiDu
 		Rule:      aidlDumpApiRule,
 		Outputs:   append(apiFiles, hashFile),
 		Inputs:    srcs,
-		Implicits: deps.preprocessed,
+		Implicits: slices.Concat(deps.preprocessed, deps.implicits),
 		Args: map[string]string{
 			"optionalFlags": strings.Join(optionalFlags, " "),
 			"imports":       strings.Join(wrap("-I", imports, ""), " "),
 			"outDir":        apiDir.String(),
 			"hashFile":      hashFile.String(),
 			"latestVersion": versionForHashGen(version),
+			"apiFiles":      strings.Join(apiFiles.Strings(), " "),
 		},
 	})
 	return apiDump{version, apiDir, apiFiles.Paths(), android.OptionalPathForPath(hashFile)}
@@ -210,13 +235,20 @@ func (m *aidlInterface) migrateAndAppendVersion(
 					Text("-parameter versions_with_info -add-literal '").
 					Text(fmt.Sprintf(`{version: "%s", imports: [`, v))
 
+				transitiveFreezeFile := android.PathForOutput(ctx, "aidl_transitive_freeze_apis.txt")
+
 				for _, im := range m.getImportsForVersion(v) {
 					moduleName, version := parseModuleWithVersion(im)
 
 					// Invoke an imported interface's freeze-api only if it depends on ToT version explicitly or implicitly.
 					if version == importIfaces[moduleName].NextVersion || !hasVersionSuffix(im) {
 						rb.Command().Text(fmt.Sprintf(`echo "Call %s-freeze-api because %s depends on %s."`, moduleName, m.ModuleBase.Name(), moduleName))
-						rbc.Implicit(importApis[moduleName].FreezeApiTimestamp)
+						// Write the desired freeze script to aidl_transitive_freeze_apis.txt so
+						// that soong_ui will run it as well. We can't run it directly here because
+						// the same module may be a transitive dep of multiple other modules, and
+						// the freeze scripts don't work correctly if run multiple times.
+						rb.Command().Text(fmt.Sprintf(`echo "%s" >> %s`, importApis[moduleName].FreezeApiScript, transitiveFreezeFile))
+						rb.Command().Implicit(importApis[moduleName].FreezeApiScript)
 					}
 					if hasVersionSuffix(im) {
 						rbc.Text(fmt.Sprintf(`"%s",`, im))
@@ -277,10 +309,9 @@ func (m *aidlInterface) makeApiDumpAsVersion(
 	moduleDir := android.PathForModuleSrc(ctx).String()
 	targetDir := filepath.Join(moduleDir, m.apiDir(), version)
 	rb := android.NewRuleBuilder(pctx, ctx)
+	rb.SandboxDisabled()
 	transitive := ctx.Config().IsEnvTrue("AIDL_TRANSITIVE_FREEZE")
-	var actionWord string
 	if creatingNewVersion {
-		actionWord = "Making"
 		// We are asked to create a new version. But before doing that, check if the given
 		// dump is the same as the latest version. If so, don't create a new version,
 		// otherwise we will be unnecessarily creating many versions.
@@ -297,7 +328,6 @@ func (m *aidlInterface) makeApiDumpAsVersion(
 		})
 		m.migrateAndAppendVersion(ctx, hasDevelopment, rb, &version, transitive)
 	} else {
-		actionWord = "Updating"
 		if !m.isExplicitlyUnFrozen() {
 			rb.Command().BuiltTool("bpmodify").
 				Text("-w -m " + m.ModuleBase.Name()).
@@ -311,13 +341,23 @@ func (m *aidlInterface) makeApiDumpAsVersion(
 		m.migrateAndAppendVersion(ctx, hasDevelopment, rb, nil, false)
 	}
 
-	timestampFile := android.PathForModuleOut(ctx, "update_or_freeze_api_"+version+".timestamp")
-	rb.SetPhonyOutput()
-	// explicitly don't touch timestamp, so that the command can be run repeatedly
-	rb.Command().Text("true").ImplicitOutput(timestampFile)
+	// This rulebuilder would modify the source tree. Because we want the source tree to be
+	// read-only during the build, instead write it out to a file. soong_ui will run this script
+	// after the build completes.
+	var script strings.Builder
+	script.WriteString("#!/usr/bin/env bash\nset -euo pipefail\n\n")
+	for _, c := range rb.Commands() {
+		script.WriteString(c)
+		script.WriteString("\n")
+	}
 
-	rb.Build("dump_aidl_api_"+m.ModuleBase.Name()+"_"+version, actionWord+" AIDL API dump version "+version+" for "+m.ModuleBase.Name()+" (see "+targetDir+")")
-	return timestampFile
+	// Make sure to build the deps so they're available when soong_ui runs the script
+	scriptDeps := slices.Concat(rb.Tools(), rb.Inputs())
+
+	scriptFile := android.PathForModuleOut(ctx, "update_or_freeze_api_"+version+".sh")
+	android.WriteExecutableFileRuleVerbatim(ctx, scriptFile, script.String(), scriptDeps...)
+
+	return scriptFile
 }
 
 type deps struct {
@@ -333,6 +373,9 @@ func getDeps(ctx android.ModuleContext, versionedImports map[string]string) deps
 	var deps deps
 	if m, ok := ctx.Module().(*aidlInterface); ok {
 		deps.imports = append(deps.imports, m.properties.Include_dirs...)
+		for _, i := range m.properties.Include_dirs {
+			deps.implicits = append(deps.implicits, createAidlIncludeDirPhony(ctx, i))
+		}
 	}
 	ctx.VisitDirectDepsProxy(func(dep android.ModuleProxy) {
 		switch ctx.OtherModuleDependencyTag(dep).(type) {
@@ -347,12 +390,15 @@ func getDeps(ctx android.ModuleContext, versionedImports map[string]string) deps
 		case interfaceDepTag:
 			iface := expectOtherModuleProvider(ctx, dep, AidlInterfaceInfoProvider)
 			deps.imports = append(deps.imports, iface.IncludeDirs...)
+			deps.implicits = append(deps.implicits, iface.IncludeDirDeps...)
 		case apiDepTag:
 			apiInfo := expectOtherModuleProvider(ctx, dep, aidlApiProvider)
 			// add imported module's checkapiTimestamps as implicits to make sure that imported apiDump is up-to-date
 			deps.implicits = append(deps.implicits, apiInfo.CheckApiTimestamps...)
 			deps.implicits = append(deps.implicits, apiInfo.CheckHashTimestamps...)
-			deps.implicits = append(deps.implicits, apiInfo.HasDevelopment)
+			if apiInfo.HasDevelopment != nil {
+				deps.implicits = append(deps.implicits, apiInfo.HasDevelopment)
+			}
 		case interfaceHeadersDepTag:
 			aidlLibraryInfo, ok := android.OtherModuleProvider(ctx, dep, aidl_library.AidlLibraryProvider)
 			if !ok {
@@ -419,7 +465,7 @@ func (m *aidlInterface) checkEquality(ctx android.ModuleContext, oldDump apiDump
 	}
 	formattedMessageFile := android.PathForModuleOut(ctx, "message_check_equality.txt")
 	rb := android.NewRuleBuilder(pctx, ctx)
-	rb.Command().Text("sed").Flag(" s/%s/" + m.ModuleBase.Name() + "/g ").Input(messageFile).Text(" > ").Output(formattedMessageFile)
+	rb.Command().BuiltTool("sed").Flag(" s/%s/" + m.ModuleBase.Name() + "/g ").Input(messageFile).Text(" > ").Output(formattedMessageFile)
 	rb.Build("format_message_"+m.ModuleBase.Name(), "")
 
 	return m.checkApi(ctx, oldDump, newDump, "equal", formattedMessageFile)
@@ -430,14 +476,10 @@ func (m *aidlInterface) checkIntegrity(ctx android.ModuleContext, dump apiDump) 
 	timestampFile := android.PathForModuleOut(ctx, "checkhash_"+version+".timestamp")
 	messageFile := android.PathForSource(ctx, "system/tools/aidl/build/message_check_integrity.txt")
 
-	var implicits android.Paths
-	implicits = append(implicits, dump.files...)
-	implicits = append(implicits, dump.hashFile.Path())
-	implicits = append(implicits, messageFile)
 	ctx.Build(pctx, android.BuildParams{
-		Rule:      aidlVerifyHashRule,
-		Implicits: implicits,
-		Output:    timestampFile,
+		Rule:   aidlVerifyHashRule,
+		Inputs: dump.files,
+		Output: timestampFile,
 		Args: map[string]string{
 			"apiDir":      dump.dir.String(),
 			"version":     versionForHashGen(version),
@@ -476,7 +518,7 @@ func (m *aidlInterface) getLatestImportVersions(ctx android.ModuleContext) map[s
 func (m *aidlInterface) checkForDevelopment(ctx android.ModuleContext, latestVersionDump *apiDump, totDump apiDump) android.Path {
 	hasDevPath := android.PathForModuleOut(ctx, "has_development")
 	rb := android.NewRuleBuilder(pctx, ctx)
-	rb.Command().Text("rm -f " + hasDevPath.String())
+	rb.Command().BuiltTool("rm").Flag("-f ").Text(hasDevPath.String())
 	if latestVersionDump != nil {
 		current_imports := m.getImports(currentVersion)
 		versions := m.getVersions()
@@ -506,7 +548,7 @@ func (m *aidlInterface) checkForDevelopment(ctx android.ModuleContext, latestVer
 			different_imports = true
 		}
 		// checkapi(latest, tot) should use imports for nextVersion(=tot)
-		hasDevCommand := rb.Command()
+		hasDevCommand := rb.Command().ImplicitBuiltTool("echo")
 		if !different_imports {
 			hasDevCommand.BuiltTool("aidl").FlagWithArg("--checkapi=", "equal")
 			if m.properties.Stability != nil {
@@ -578,6 +620,7 @@ func (m *aidlInterface) generateApiBuildActions(ctx android.ModuleContext) {
 		// The "current" directory might not exist, in case when the interface is first created.
 		// Instruct user to create one by executing `m <name>-update-api`.
 		rb := android.NewRuleBuilder(pctx, ctx)
+		rb.SandboxDisabled()
 		rb.Command().Text(fmt.Sprintf(`echo "API dump for the current version of AIDL interface %s does not exist."`, m.ModuleBase.Name()))
 		rb.Command().Text(fmt.Sprintf(`echo "Run the command \"m %s-update-api\" or add \"unstable: true\" to the build rule for the interface if it does not need to be versioned"`, m.ModuleBase.Name()))
 		// This file will never be created. Otherwise, the build will pass simply by running 'm; m'.
@@ -639,13 +682,11 @@ func (m *aidlInterface) generateApiBuildActions(ctx android.ModuleContext) {
 	hasDevelopment := m.checkForDevelopment(ctx, latestVersionDump, totApiDump)
 
 	// API dump from source is updated to the 'current' version. Triggered by `m <name>-update-api`
-	updateApiTimestamp := m.makeApiDumpAsVersion(ctx, hasDevelopment, totApiDump, currentVersion)
-	ctx.Phony(m.ModuleBase.Name()+"-update-api", updateApiTimestamp)
+	updateApiScript := m.makeApiDumpAsVersion(ctx, hasDevelopment, totApiDump, currentVersion)
 
 	// API dump from source is frozen as the next stable version. Triggered by `m <name>-freeze-api`
 	nextVersion := m.nextVersion()
-	freezeApiTimestamp := m.makeApiDumpAsVersion(ctx, hasDevelopment, totApiDump, nextVersion)
-	ctx.Phony(m.ModuleBase.Name()+"-freeze-api", freezeApiTimestamp)
+	freezeApiScript := m.makeApiDumpAsVersion(ctx, hasDevelopment, totApiDump, nextVersion)
 
 	nextApiDir := filepath.Join(ctx.ModuleDir(), m.apiDir(), nextVersion)
 	if android.ExistentPathForSource(ctx, nextApiDir).Valid() {
@@ -653,16 +694,18 @@ func (m *aidlInterface) generateApiBuildActions(ctx android.ModuleContext) {
 	}
 
 	android.SetProvider(ctx, aidlApiProvider, aidlApiInfo{
+		Name:                m.ModuleBase.Name(),
 		Unstable:            false,
 		CheckApiTimestamps:  checkApiTimestamps,
 		CheckHashTimestamps: checkHashTimestamps,
-		FreezeApiTimestamp:  freezeApiTimestamp,
+		UpdateApiScript:     updateApiScript,
+		FreezeApiScript:     freezeApiScript,
 		HasDevelopment:      hasDevelopment,
 	})
 }
 
 func versionForHashGen(ver string) string {
-	// aidlHashGen uses the version before current version. If it has never been frozen, return 'latest-version'.
+	// The hash generation uses the version before current version. If it has never been frozen, return 'latest-version'.
 	verInt, _ := strconv.Atoi(ver)
 	if verInt > 1 {
 		return strconv.Itoa(verInt - 1)
@@ -681,6 +724,11 @@ func freezeApiSingletonFactory() android.Singleton {
 type freezeApiSingleton struct{}
 
 func (f *freezeApiSingleton) GenerateBuildActions(ctx android.SingletonContext) {
+	var updateApiFileBuilder strings.Builder
+	// The aidl_update_api.txt file is read by soong_ui to know which update/freeze scripts to run.
+	// soong_ui runs those scripts because they modify the source tree, and the source tree should
+	// be read-only during the build.
+	updateApiFile := android.PathForOutput(ctx, "aidl_update_api.txt")
 	ownersToFreeze := strings.Fields(ctx.Config().Getenv("AIDL_FREEZE_OWNERS"))
 	var files android.Paths
 	ctx.VisitAllModuleProxies(func(module android.ModuleProxy) {
@@ -699,9 +747,28 @@ func (f *freezeApiSingleton) GenerateBuildActions(ctx android.SingletonContext) 
 				shouldBeFrozen = commonInfo.Owner == ""
 			}
 			if shouldBeFrozen {
-				files = append(files, apiInfo.FreezeApiTimestamp)
+				files = append(files, apiInfo.FreezeApiScript)
 			}
+
+			updateApiFileBuilder.WriteString(apiInfo.Name)
+			updateApiFileBuilder.WriteString("\n")
+			if shouldBeFrozen {
+				updateApiFileBuilder.WriteString("true\n")
+			} else {
+				updateApiFileBuilder.WriteString("false\n")
+			}
+			updateApiFileBuilder.WriteString(apiInfo.UpdateApiScript.String())
+			updateApiFileBuilder.WriteString("\n")
+			updateApiFileBuilder.WriteString(apiInfo.FreezeApiScript.String())
+			updateApiFileBuilder.WriteString("\n")
+
+			ctx.Phony(apiInfo.Name+"-update-api", apiInfo.UpdateApiScript, updateApiFile)
+			ctx.Phony(apiInfo.Name+"-freeze-api", apiInfo.FreezeApiScript, updateApiFile)
 		}
 	})
+
 	ctx.Phony("aidl-freeze-api", files...)
+	ctx.Phony("aidl-freeze-api", updateApiFile)
+
+	android.WriteFileRuleVerbatim(ctx, updateApiFile, updateApiFileBuilder.String())
 }

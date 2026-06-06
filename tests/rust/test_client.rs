@@ -16,6 +16,8 @@
 
 //! Test Rust client for the AIDL compiler.
 
+extern crate libc;
+
 use ::binder::{binder_impl::Parcel, Parcelable};
 use aidl_test_fixedsizearray::aidl::android::aidl::fixedsizearray::FixedSizeArrayExample::{
     FixedSizeArrayExample,
@@ -29,7 +31,7 @@ use aidl_test_interface::aidl::android::aidl::tests::unions::EnumUnion::EnumUnio
 use aidl_test_interface::aidl::android::aidl::tests::INewName::{self, BpNewName};
 use aidl_test_interface::aidl::android::aidl::tests::IOldName::{self, BpOldName};
 use aidl_test_interface::aidl::android::aidl::tests::ITestService::{
-    self, BpTestService, Empty::Empty, ITestServiceDefault, ITestServiceDefaultRef,
+    self, BpTestService, Empty::Empty,
 };
 use aidl_test_interface::aidl::android::aidl::tests::{
     extension::ExtendableParcelable::ExtendableParcelable, extension::MyExt::MyExt,
@@ -62,6 +64,8 @@ use simple_parcelable::SimpleParcelable;
 
 use std::fs::File;
 use std::io::{Read, Write};
+#[cfg(feature = "use_nostd_binder")]
+use std::os::fd::IntoRawFd;
 use std::os::fd::{FromRawFd, OwnedFd};
 use std::sync::{Arc, Mutex};
 
@@ -147,7 +151,7 @@ fn test_oneway() {
 }
 
 macro_rules! test_primitive {
-    ($test:ident, $func:ident, $value:expr) => {
+    ($test:ident, $func:ident, $value:expr_2021) => {
         #[test]
         fn $test() {
             let value = $value;
@@ -296,7 +300,7 @@ fn test_repeat_parcelable() {
 }
 
 macro_rules! test_reverse_array {
-    ($test:ident, $func:ident, $array:expr) => {
+    ($test:ident, $func:ident, $array:expr_2021) => {
         #[test]
         fn $test() {
             let mut array = $array.to_vec();
@@ -457,8 +461,34 @@ fn build_pipe() -> (OwnedFd, OwnedFd) {
 ///
 /// This is needed because `File` is currently the way to read and write
 /// to pipes using the `Read` and `Write` traits.
+#[cfg(not(feature = "use_nostd_binder"))]
 fn file_from_pfd(fd: &binder::ParcelFileDescriptor) -> File {
     fd.as_ref().try_clone().expect("failed to clone file descriptor").into()
+}
+
+#[cfg(feature = "use_nostd_binder")]
+fn file_from_pfd(fd: &binder::ParcelFileDescriptor) -> File {
+    // Safety: The parameter passed to dup() is guaranteed to be valid
+    // and open because it's the fd associated with a ParcelFileDescriptor.
+    // The returned dup_fd is guaranteed to be valid because dup() returned without an error.
+    // It's suitable for transferring ownership and constructing a File because
+    // there is no other entity that could own it.
+    unsafe {
+        let dup_fd = libc::dup(fd.as_raw_fd());
+        assert!(dup_fd >= 0, "dup() error");
+        File::from_raw_fd(dup_fd)
+    }
+}
+
+#[cfg(feature = "use_nostd_binder")]
+fn new_parcel_fd(fd: OwnedFd) -> binder::ParcelFileDescriptor {
+    // Safety: OwnedFd is guaranteed to produce a valid raw file descriptor.
+    unsafe { binder::ParcelFileDescriptor::from_raw_fd(fd.into_raw_fd()) }
+}
+
+#[cfg(not(feature = "use_nostd_binder"))]
+fn new_parcel_fd(fd: OwnedFd) -> binder::ParcelFileDescriptor {
+    binder::ParcelFileDescriptor::new(fd)
 }
 
 #[test]
@@ -467,7 +497,7 @@ fn test_parcel_file_descriptor() {
     let (read_fd, write_fd) = build_pipe();
     let mut read_file = File::from(read_fd);
 
-    let write_pfd = binder::ParcelFileDescriptor::new(write_fd);
+    let write_pfd = new_parcel_fd(write_fd);
     let result_pfd = service
         .RepeatParcelFileDescriptor(&write_pfd)
         .expect("error calling RepeatParcelFileDescriptor");
@@ -485,8 +515,7 @@ fn test_parcel_file_descriptor_array() {
     let service = get_test_service();
 
     let (read_fd, write_fd) = build_pipe();
-    let input =
-        [binder::ParcelFileDescriptor::new(read_fd), binder::ParcelFileDescriptor::new(write_fd)];
+    let input = [new_parcel_fd(read_fd), new_parcel_fd(write_fd)];
 
     let mut repeated = vec![];
 
@@ -529,7 +558,7 @@ fn test_service_specific_exception() {
 }
 
 macro_rules! test_nullable {
-    ($test:ident, $func:ident, $value:expr) => {
+    ($test:ident, $func:ident, $value:expr_2021) => {
         #[test]
         fn $test() {
             let service = get_test_service();
@@ -622,7 +651,7 @@ fn test_binder() {
 }
 
 macro_rules! test_reverse_null_array {
-    ($service:expr, $func:ident, $expect_repeated:expr) => {{
+    ($service:expr_2021, $func:ident, $expect_repeated:expr_2021) => {{
         let mut repeated = None;
         let result = $service.$func(None, &mut repeated);
         assert_eq!(repeated, $expect_repeated);
@@ -631,7 +660,7 @@ macro_rules! test_reverse_null_array {
 }
 
 macro_rules! test_reverse_nullable_array {
-    ($service:expr, $func:ident, $array:expr) => {{
+    ($service:expr_2021, $func:ident, $array:expr_2021) => {{
         let mut array = $array;
         // Java needs initial values here (can't resize arrays)
         let mut repeated = Some(vec![Default::default(); array.len()]);
@@ -996,28 +1025,11 @@ fn test_unions() {
     assert_eq!(EnumUnion::default(), EnumUnion::IntEnum(IntEnum::FOO));
 }
 
-const EXPECTED_ARG_VALUE: i32 = 100;
-const EXPECTED_RETURN_VALUE: i32 = 200;
-
-struct TestDefaultImpl;
-
-impl binder::Interface for TestDefaultImpl {}
-
-impl ITestServiceDefault for TestDefaultImpl {
-    fn UnimplementedMethod(&self, arg: i32) -> binder::Result<i32> {
-        assert_eq!(arg, EXPECTED_ARG_VALUE);
-        Ok(EXPECTED_RETURN_VALUE)
-    }
-}
-
 #[test]
-fn test_default_impl() {
+fn test_version_support() {
     let service = get_test_service();
-    let di: ITestServiceDefaultRef = Some(Arc::new(TestDefaultImpl));
-    <BpTestService as ITestService::ITestService>::setDefaultImpl(di);
-
-    let result = service.UnimplementedMethod(EXPECTED_ARG_VALUE);
-    assert_eq!(result, Ok(EXPECTED_RETURN_VALUE));
+    let version = service.getInterfaceVersion();
+    assert_eq!(version, Ok(12)); // this is set by @VersionSupport(version=12)
 }
 
 #[test]
@@ -1326,7 +1338,7 @@ fn test_fixed_size_array_uses_array_optimization() {
 }
 
 macro_rules! test_repeat_fixed_size_array {
-    ($service:ident, $func:ident, $value:expr) => {
+    ($service:ident, $func:ident, $value:expr_2021) => {
         let array = $value;
         let mut repeated = Default::default();
         let result = $service.$func(&array, &mut repeated).unwrap();
@@ -1336,7 +1348,7 @@ macro_rules! test_repeat_fixed_size_array {
 }
 
 macro_rules! test_repeat_fixed_size_array_1d_binder {
-    ($service:ident, $func:ident, $value:expr) => {
+    ($service:ident, $func:ident, $value:expr_2021) => {
         let array = $value;
         let mut repeated = Default::default();
         let result = $service.$func(&array, &mut repeated).unwrap();
@@ -1346,7 +1358,7 @@ macro_rules! test_repeat_fixed_size_array_1d_binder {
 }
 
 macro_rules! test_repeat_fixed_size_array_2d_binder {
-    ($service:ident, $func:ident, $value:expr) => {
+    ($service:ident, $func:ident, $value:expr_2021) => {
         let array = $value;
         let mut repeated = Default::default();
         let result = $service.$func(&array, &mut repeated).unwrap();
@@ -1473,7 +1485,7 @@ fn test_trunk_stable_hash() {
     if version == 1 {
         assert_eq!(
             hash.as_ref().map(String::as_str),
-            Ok("88311b9118fb6fe9eff4a2ca19121de0587f6d5f")
+            Ok("c294a8f61da748b69ce6a09db92094e68c67614a")
         );
         // Check local values of version and hash
         assert_eq!(
@@ -1482,7 +1494,7 @@ fn test_trunk_stable_hash() {
         );
         assert_eq!(
             android_aidl_test_trunk::aidl::android::aidl::test::trunk::ITrunkStableTest::HASH,
-            "88311b9118fb6fe9eff4a2ca19121de0587f6d5f"
+            "c294a8f61da748b69ce6a09db92094e68c67614a"
         );
     } else {
         assert_eq!(hash.as_ref().map(String::as_str), Ok("notfrozen"));

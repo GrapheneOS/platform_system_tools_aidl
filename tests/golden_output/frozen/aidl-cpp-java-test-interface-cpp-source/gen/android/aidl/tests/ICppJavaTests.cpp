@@ -1,6 +1,6 @@
 /*
  * This file is auto-generated.  DO NOT MODIFY.
- * Using: out/host/linux-x86/bin/aidl --lang=cpp -Weverything -Wno-missing-permission-annotation -t --min_sdk_version current -pout/soong/.intermediates/system/tools/aidl/aidl-test-interface_interface/preprocessed.aidl --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-cpp-java-test-interface-cpp-source/gen/staging/android/aidl/tests/ICppJavaTests.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl-cpp-java-test-interface-cpp-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl-cpp-java-test-interface-cpp-source/gen/staging -Iframeworks/native/aidl/binder -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/ICppJavaTests.aidl
+ * Using: out/host/linux-x86/bin/aidl --lang=cpp -Weverything -Wno-missing-permission-annotation --min_sdk_version current -pout/soong/.intermediates/system/tools/aidl/aidl-test-interface_interface/preprocessed.aidl --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-cpp-java-test-interface-cpp-source/gen/staging/android/aidl/tests/ICppJavaTests.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl-cpp-java-test-interface-cpp-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl-cpp-java-test-interface-cpp-source/gen/staging -Iframeworks/native/aidl/binder -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/ICppJavaTests.aidl
  *
  * DO NOT CHECK THIS FILE INTO A CODE TREE (e.g. git, etc..).
  * ALWAYS GENERATE THIS FILE FROM UPDATED AIDL COMPILER
@@ -33,7 +33,6 @@ BpCppJavaTests::BpCppJavaTests(const ::android::sp<::android::IBinder>& _aidl_im
   ::android::Parcel _aidl_reply;
   ::android::status_t _aidl_ret_status = ::android::OK;
   ::android::binder::Status _aidl_status;
-  ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::ICppJavaTests::RepeatBadParcelable::cppClient");
   _aidl_ret_status = _aidl_data.writeInterfaceToken(getInterfaceDescriptor());
   if (((_aidl_ret_status) != (::android::OK))) {
     goto _aidl_error;
@@ -43,9 +42,6 @@ BpCppJavaTests::BpCppJavaTests(const ::android::sp<::android::IBinder>& _aidl_im
     goto _aidl_error;
   }
   _aidl_ret_status = remote()->transact(BnCppJavaTests::TRANSACTION_RepeatBadParcelable, _aidl_data, &_aidl_reply, 0);
-  if (_aidl_ret_status == ::android::UNKNOWN_TRANSACTION && ICppJavaTests::getDefaultImpl()) [[unlikely]] {
-     return ICppJavaTests::getDefaultImpl()->RepeatBadParcelable(input, _aidl_return);
-  }
   if (((_aidl_ret_status) != (::android::OK))) {
     goto _aidl_error;
   }
@@ -71,7 +67,6 @@ BpCppJavaTests::BpCppJavaTests(const ::android::sp<::android::IBinder>& _aidl_im
   ::android::Parcel _aidl_reply;
   ::android::status_t _aidl_ret_status = ::android::OK;
   ::android::binder::Status _aidl_status;
-  ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::ICppJavaTests::RepeatGenericParcelable::cppClient");
   _aidl_ret_status = _aidl_data.writeInterfaceToken(getInterfaceDescriptor());
   if (((_aidl_ret_status) != (::android::OK))) {
     goto _aidl_error;
@@ -81,9 +76,6 @@ BpCppJavaTests::BpCppJavaTests(const ::android::sp<::android::IBinder>& _aidl_im
     goto _aidl_error;
   }
   _aidl_ret_status = remote()->transact(BnCppJavaTests::TRANSACTION_RepeatGenericParcelable, _aidl_data, &_aidl_reply, 0);
-  if (_aidl_ret_status == ::android::UNKNOWN_TRANSACTION && ICppJavaTests::getDefaultImpl()) [[unlikely]] {
-     return ICppJavaTests::getDefaultImpl()->RepeatGenericParcelable(input, repeat, _aidl_return);
-  }
   if (((_aidl_ret_status) != (::android::OK))) {
     goto _aidl_error;
   }
@@ -113,7 +105,6 @@ BpCppJavaTests::BpCppJavaTests(const ::android::sp<::android::IBinder>& _aidl_im
   ::android::Parcel _aidl_reply;
   ::android::status_t _aidl_ret_status = ::android::OK;
   ::android::binder::Status _aidl_status;
-  ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::ICppJavaTests::RepeatPersistableBundle::cppClient");
   _aidl_ret_status = _aidl_data.writeInterfaceToken(getInterfaceDescriptor());
   if (((_aidl_ret_status) != (::android::OK))) {
     goto _aidl_error;
@@ -123,9 +114,6 @@ BpCppJavaTests::BpCppJavaTests(const ::android::sp<::android::IBinder>& _aidl_im
     goto _aidl_error;
   }
   _aidl_ret_status = remote()->transact(BnCppJavaTests::TRANSACTION_RepeatPersistableBundle, _aidl_data, &_aidl_reply, 0);
-  if (_aidl_ret_status == ::android::UNKNOWN_TRANSACTION && ICppJavaTests::getDefaultImpl()) [[unlikely]] {
-     return ICppJavaTests::getDefaultImpl()->RepeatPersistableBundle(input, _aidl_return);
-  }
   if (((_aidl_ret_status) != (::android::OK))) {
     goto _aidl_error;
   }
@@ -151,7 +139,6 @@ BpCppJavaTests::BpCppJavaTests(const ::android::sp<::android::IBinder>& _aidl_im
   ::android::Parcel _aidl_reply;
   ::android::status_t _aidl_ret_status = ::android::OK;
   ::android::binder::Status _aidl_status;
-  ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::ICppJavaTests::ReversePersistableBundles::cppClient");
   _aidl_ret_status = _aidl_data.writeInterfaceToken(getInterfaceDescriptor());
   if (((_aidl_ret_status) != (::android::OK))) {
     goto _aidl_error;
@@ -165,9 +152,6 @@ BpCppJavaTests::BpCppJavaTests(const ::android::sp<::android::IBinder>& _aidl_im
     goto _aidl_error;
   }
   _aidl_ret_status = remote()->transact(BnCppJavaTests::TRANSACTION_ReversePersistableBundles, _aidl_data, &_aidl_reply, 0);
-  if (_aidl_ret_status == ::android::UNKNOWN_TRANSACTION && ICppJavaTests::getDefaultImpl()) [[unlikely]] {
-     return ICppJavaTests::getDefaultImpl()->ReversePersistableBundles(input, repeated, _aidl_return);
-  }
   if (((_aidl_ret_status) != (::android::OK))) {
     goto _aidl_error;
   }
@@ -197,7 +181,6 @@ BpCppJavaTests::BpCppJavaTests(const ::android::sp<::android::IBinder>& _aidl_im
   ::android::Parcel _aidl_reply;
   ::android::status_t _aidl_ret_status = ::android::OK;
   ::android::binder::Status _aidl_status;
-  ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::ICppJavaTests::ReverseUnion::cppClient");
   _aidl_ret_status = _aidl_data.writeInterfaceToken(getInterfaceDescriptor());
   if (((_aidl_ret_status) != (::android::OK))) {
     goto _aidl_error;
@@ -207,9 +190,6 @@ BpCppJavaTests::BpCppJavaTests(const ::android::sp<::android::IBinder>& _aidl_im
     goto _aidl_error;
   }
   _aidl_ret_status = remote()->transact(BnCppJavaTests::TRANSACTION_ReverseUnion, _aidl_data, &_aidl_reply, 0);
-  if (_aidl_ret_status == ::android::UNKNOWN_TRANSACTION && ICppJavaTests::getDefaultImpl()) [[unlikely]] {
-     return ICppJavaTests::getDefaultImpl()->ReverseUnion(input, repeated, _aidl_return);
-  }
   if (((_aidl_ret_status) != (::android::OK))) {
     goto _aidl_error;
   }
@@ -239,7 +219,6 @@ BpCppJavaTests::BpCppJavaTests(const ::android::sp<::android::IBinder>& _aidl_im
   ::android::Parcel _aidl_reply;
   ::android::status_t _aidl_ret_status = ::android::OK;
   ::android::binder::Status _aidl_status;
-  ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::ICppJavaTests::ReverseNamedCallbackList::cppClient");
   _aidl_ret_status = _aidl_data.writeInterfaceToken(getInterfaceDescriptor());
   if (((_aidl_ret_status) != (::android::OK))) {
     goto _aidl_error;
@@ -249,9 +228,6 @@ BpCppJavaTests::BpCppJavaTests(const ::android::sp<::android::IBinder>& _aidl_im
     goto _aidl_error;
   }
   _aidl_ret_status = remote()->transact(BnCppJavaTests::TRANSACTION_ReverseNamedCallbackList, _aidl_data, &_aidl_reply, 0);
-  if (_aidl_ret_status == ::android::UNKNOWN_TRANSACTION && ICppJavaTests::getDefaultImpl()) [[unlikely]] {
-     return ICppJavaTests::getDefaultImpl()->ReverseNamedCallbackList(input, repeated, _aidl_return);
-  }
   if (((_aidl_ret_status) != (::android::OK))) {
     goto _aidl_error;
   }
@@ -281,7 +257,6 @@ BpCppJavaTests::BpCppJavaTests(const ::android::sp<::android::IBinder>& _aidl_im
   ::android::Parcel _aidl_reply;
   ::android::status_t _aidl_ret_status = ::android::OK;
   ::android::binder::Status _aidl_status;
-  ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::ICppJavaTests::RepeatFileDescriptor::cppClient");
   _aidl_ret_status = _aidl_data.writeInterfaceToken(getInterfaceDescriptor());
   if (((_aidl_ret_status) != (::android::OK))) {
     goto _aidl_error;
@@ -291,9 +266,6 @@ BpCppJavaTests::BpCppJavaTests(const ::android::sp<::android::IBinder>& _aidl_im
     goto _aidl_error;
   }
   _aidl_ret_status = remote()->transact(BnCppJavaTests::TRANSACTION_RepeatFileDescriptor, _aidl_data, &_aidl_reply, 0);
-  if (_aidl_ret_status == ::android::UNKNOWN_TRANSACTION && ICppJavaTests::getDefaultImpl()) [[unlikely]] {
-     return ICppJavaTests::getDefaultImpl()->RepeatFileDescriptor(std::move(read), _aidl_return);
-  }
   if (((_aidl_ret_status) != (::android::OK))) {
     goto _aidl_error;
   }
@@ -319,7 +291,6 @@ BpCppJavaTests::BpCppJavaTests(const ::android::sp<::android::IBinder>& _aidl_im
   ::android::Parcel _aidl_reply;
   ::android::status_t _aidl_ret_status = ::android::OK;
   ::android::binder::Status _aidl_status;
-  ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::ICppJavaTests::ReverseFileDescriptorArray::cppClient");
   _aidl_ret_status = _aidl_data.writeInterfaceToken(getInterfaceDescriptor());
   if (((_aidl_ret_status) != (::android::OK))) {
     goto _aidl_error;
@@ -333,9 +304,6 @@ BpCppJavaTests::BpCppJavaTests(const ::android::sp<::android::IBinder>& _aidl_im
     goto _aidl_error;
   }
   _aidl_ret_status = remote()->transact(BnCppJavaTests::TRANSACTION_ReverseFileDescriptorArray, _aidl_data, &_aidl_reply, 0);
-  if (_aidl_ret_status == ::android::UNKNOWN_TRANSACTION && ICppJavaTests::getDefaultImpl()) [[unlikely]] {
-     return ICppJavaTests::getDefaultImpl()->ReverseFileDescriptorArray(input, repeated, _aidl_return);
-  }
   if (((_aidl_ret_status) != (::android::OK))) {
     goto _aidl_error;
   }
@@ -366,6 +334,24 @@ BpCppJavaTests::BpCppJavaTests(const ::android::sp<::android::IBinder>& _aidl_im
 #include <binder/Parcel.h>
 #include <binder/Stability.h>
 
+static const char* ICppJavaTests_names[] = {
+  "RepeatBadParcelable",
+  "RepeatGenericParcelable",
+  "RepeatPersistableBundle",
+  "ReversePersistableBundles",
+  "ReverseUnion",
+  "ReverseNamedCallbackList",
+  "RepeatFileDescriptor",
+  "ReverseFileDescriptorArray",
+};
+
+alignas(16) static const ::android::TransactionCodeData ICppJavaTests_data = {
+  .totalSize = sizeof(::android::TransactionCodeData),
+  .backendType = "cpp",
+  .names = ICppJavaTests_names,
+  .count = 8,
+};
+
 namespace android {
 namespace aidl {
 namespace tests {
@@ -373,6 +359,7 @@ namespace tests {
 BnCppJavaTests::BnCppJavaTests()
 {
   ::android::internal::Stability::markCompilationUnit(this);
+  ::android::BBinder::setTransactionCodeMap(&ICppJavaTests_data);
 }
 
 ::android::status_t BnCppJavaTests::onTransact(uint32_t _aidl_code, const ::android::Parcel& _aidl_data, ::android::Parcel* _aidl_reply, uint32_t _aidl_flags) {
@@ -386,7 +373,6 @@ BnCppJavaTests::BnCppJavaTests()
       _aidl_ret_status = ::android::BAD_TYPE;
       break;
     }
-    ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::ICppJavaTests::RepeatBadParcelable::cppServer");
     _aidl_ret_status = _aidl_data.readParcelable(&in_input);
     if (((_aidl_ret_status) != (::android::OK))) {
       break;
@@ -418,7 +404,6 @@ BnCppJavaTests::BnCppJavaTests()
       _aidl_ret_status = ::android::BAD_TYPE;
       break;
     }
-    ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::ICppJavaTests::RepeatGenericParcelable::cppServer");
     _aidl_ret_status = _aidl_data.readParcelable(&in_input);
     if (((_aidl_ret_status) != (::android::OK))) {
       break;
@@ -453,7 +438,6 @@ BnCppJavaTests::BnCppJavaTests()
       _aidl_ret_status = ::android::BAD_TYPE;
       break;
     }
-    ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::ICppJavaTests::RepeatPersistableBundle::cppServer");
     _aidl_ret_status = _aidl_data.readParcelable(&in_input);
     if (((_aidl_ret_status) != (::android::OK))) {
       break;
@@ -485,7 +469,6 @@ BnCppJavaTests::BnCppJavaTests()
       _aidl_ret_status = ::android::BAD_TYPE;
       break;
     }
-    ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::ICppJavaTests::ReversePersistableBundles::cppServer");
     _aidl_ret_status = _aidl_data.readParcelableVector(&in_input);
     if (((_aidl_ret_status) != (::android::OK))) {
       break;
@@ -525,7 +508,6 @@ BnCppJavaTests::BnCppJavaTests()
       _aidl_ret_status = ::android::BAD_TYPE;
       break;
     }
-    ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::ICppJavaTests::ReverseUnion::cppServer");
     _aidl_ret_status = _aidl_data.readParcelable(&in_input);
     if (((_aidl_ret_status) != (::android::OK))) {
       break;
@@ -561,7 +543,6 @@ BnCppJavaTests::BnCppJavaTests()
       _aidl_ret_status = ::android::BAD_TYPE;
       break;
     }
-    ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::ICppJavaTests::ReverseNamedCallbackList::cppServer");
     _aidl_ret_status = _aidl_data.readStrongBinderVector(&in_input);
     if (((_aidl_ret_status) != (::android::OK))) {
       break;
@@ -596,7 +577,6 @@ BnCppJavaTests::BnCppJavaTests()
       _aidl_ret_status = ::android::BAD_TYPE;
       break;
     }
-    ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::ICppJavaTests::RepeatFileDescriptor::cppServer");
     _aidl_ret_status = _aidl_data.readUniqueFileDescriptor(&in_read);
     if (((_aidl_ret_status) != (::android::OK))) {
       break;
@@ -628,7 +608,6 @@ BnCppJavaTests::BnCppJavaTests()
       _aidl_ret_status = ::android::BAD_TYPE;
       break;
     }
-    ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::ICppJavaTests::ReverseFileDescriptorArray::cppServer");
     _aidl_ret_status = _aidl_data.readUniqueFileDescriptorVector(&in_input);
     if (((_aidl_ret_status) != (::android::OK))) {
       break;

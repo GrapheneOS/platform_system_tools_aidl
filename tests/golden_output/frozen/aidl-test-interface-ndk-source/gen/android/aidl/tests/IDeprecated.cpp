@@ -1,6 +1,6 @@
 /*
  * This file is auto-generated.  DO NOT MODIFY.
- * Using: out/host/linux-x86/bin/aidl --lang=ndk -Weverything -Wno-missing-permission-annotation -Werror -t --min_sdk_version current --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging/android/aidl/tests/IDeprecated.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/IDeprecated.aidl
+ * Using: out/host/linux-x86/bin/aidl --lang=ndk -Weverything -Wno-missing-permission-annotation -Werror -t --min_sdk_version current -pout/soong/.intermediates/system/tools/aidl/aidl-fixedsize-transitive_interface/preprocessed.aidl --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging/android/aidl/tests/IDeprecated.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/IDeprecated.aidl
  *
  * DO NOT CHECK THIS FILE INTO A CODE TREE (e.g. git, etc..).
  * ALWAYS GENERATE THIS FILE FROM UPDATED AIDL COMPILER
@@ -30,7 +30,10 @@ static binder_status_t _aidl_android_aidl_tests_IDeprecated_onTransact(AIBinder*
   return _aidl_ret_status;
 }
 
-static AIBinder_Class* _g_aidl_android_aidl_tests_IDeprecated_clazz = ::ndk::ICInterface::defineClass(IDeprecated::descriptor, _aidl_android_aidl_tests_IDeprecated_onTransact, nullptr, 0);
+static AIBinder_Class* get_g_aidl_android_aidl_tests_IDeprecated_clazz() {
+  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(IDeprecated::descriptor, _aidl_android_aidl_tests_IDeprecated_onTransact, nullptr, 0);
+  return clazz;
+}
 
 #pragma clang diagnostic pop
 BpDeprecated::BpDeprecated(const ::ndk::SpAIBinder& binder) : BpCInterface(binder) {}
@@ -40,7 +43,7 @@ BpDeprecated::~BpDeprecated() {}
 BnDeprecated::BnDeprecated() {}
 BnDeprecated::~BnDeprecated() {}
 ::ndk::SpAIBinder BnDeprecated::createBinder() {
-  AIBinder* binder = AIBinder_new(_g_aidl_android_aidl_tests_IDeprecated_clazz, static_cast<void*>(this));
+  AIBinder* binder = AIBinder_new(get_g_aidl_android_aidl_tests_IDeprecated_clazz(), static_cast<void*>(this));
   #ifdef BINDER_STABILITY_SUPPORT
   AIBinder_markCompilationUnitStability(binder);
   #endif  // BINDER_STABILITY_SUPPORT
@@ -53,7 +56,7 @@ IDeprecated::~IDeprecated() {}
 
 
 std::shared_ptr<IDeprecated> IDeprecated::fromBinder(const ::ndk::SpAIBinder& binder) {
-  if (!AIBinder_associateClass(binder.get(), _g_aidl_android_aidl_tests_IDeprecated_clazz)) {
+  if (!AIBinder_associateClass(binder.get(), get_g_aidl_android_aidl_tests_IDeprecated_clazz())) {
     #if __ANDROID_API__ >= 31
     const AIBinder_Class* originalClass = AIBinder_getClass(binder.get());
     if (originalClass == nullptr) return nullptr;
@@ -80,21 +83,6 @@ binder_status_t IDeprecated::readFromParcel(const AParcel* parcel, std::shared_p
   *instance = IDeprecated::fromBinder(binder);
   return STATUS_OK;
 }
-bool IDeprecated::setDefaultImpl(const std::shared_ptr<IDeprecated>& impl) {
-  // Only one user of this interface can use this function
-  // at a time. This is a heuristic to detect if two different
-  // users in the same process use this function.
-  assert(!IDeprecated::default_impl);
-  if (impl) {
-    IDeprecated::default_impl = impl;
-    return true;
-  }
-  return false;
-}
-const std::shared_ptr<IDeprecated>& IDeprecated::getDefaultImpl() {
-  return IDeprecated::default_impl;
-}
-std::shared_ptr<IDeprecated> IDeprecated::default_impl = nullptr;
 ::ndk::SpAIBinder IDeprecatedDefault::asBinder() {
   return ::ndk::SpAIBinder();
 }

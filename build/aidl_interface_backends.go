@@ -64,6 +64,7 @@ func addCppLibrary(mctx android.DefaultableHookContext, i *aidlInterface, versio
 	genTrace := i.genTrace(lang)
 	aidlFlags := i.flagsForAidlGenRule(version)
 
+	stability := i.properties.Stability
 	mctx.CreateModule(aidlGenFactory, &nameProperties{
 		Name: proptools.StringPtr(cppSourceGen),
 	}, &aidlGenProperties{
@@ -71,7 +72,7 @@ func addCppLibrary(mctx android.DefaultableHookContext, i *aidlInterface, versio
 		AidlRoot:            aidlRoot,
 		Imports:             i.getImportsForVersion(version),
 		Headers:             i.properties.Headers,
-		Stability:           i.properties.Stability,
+		Stability:           stability,
 		Min_sdk_version:     i.minSdkVersion(lang),
 		Lang:                lang,
 		BaseName:            i.ModuleBase.Name(),
@@ -87,7 +88,7 @@ func addCppLibrary(mctx android.DefaultableHookContext, i *aidlInterface, versio
 
 	importExportDependencies := []string{}
 	sharedLibDependency := commonProperties.Additional_shared_libraries
-	var headerLibs []string
+	headerLibs := commonProperties.Additional_header_libraries
 	var sdkVersion *string
 	var stl *string
 	var cpp_std *string
@@ -147,7 +148,7 @@ func addCppLibrary(mctx android.DefaultableHookContext, i *aidlInterface, versio
 	langProps.Aidl_internal_props.Version = version
 	langProps.Aidl_internal_props.Imports = i.getImportsForVersion(version)
 
-	mctx.CreateModule(wrapLibraryFactory(aidlCcModuleFactory), langProps, &ccProperties{
+	mctx.CreateModule(wrapLibraryFactory(aidlCcModuleFactory, stability), langProps, &ccProperties{
 		Name: proptools.StringPtr(cppModuleGen),
 		Enabled: android.CreateSelectOsToBool(map[string]*bool{
 			"":       nil,
@@ -175,16 +176,7 @@ func addCppLibrary(mctx android.DefaultableHookContext, i *aidlInterface, versio
 		Apex_available:            commonProperties.Apex_available,
 		Min_sdk_version:           i.minSdkVersion(lang),
 		Target:                    targetProp,
-		Tidy:                      proptools.BoolPtr(true),
-		// Do the tidy check only for the generated headers
-		Tidy_flags: []string{"--header-filter=" + android.PathForOutput(mctx).String() + ".*"},
-		Tidy_checks_as_errors: []string{
-			"*",
-			"-clang-analyzer-deadcode.DeadStores", // b/253079031
-			"-clang-analyzer-cplusplus.NewDeleteLeaks",  // b/253079031
-			"-clang-analyzer-optin.performance.Padding", // b/253079031
-		},
-		Include_build_directory: proptools.BoolPtr(false), // b/254682497
+		Include_build_directory:   proptools.BoolPtr(false), // b/254682497
 		AidlInterface: struct {
 			Sources  []string
 			AidlRoot string
@@ -196,7 +188,7 @@ func addCppLibrary(mctx android.DefaultableHookContext, i *aidlInterface, versio
 			Lang:     lang,
 			Flags:    aidlFlags,
 		},
-	})
+	}, &struct{ Target_bundle *string }{Target_bundle: commonProperties.Target_bundle})
 
 	return cppModuleGen
 }
@@ -210,13 +202,14 @@ func addCppAnalyzerLibrary(mctx android.DefaultableHookContext, i *aidlInterface
 		return ""
 	}
 
+	stability := i.properties.Stability
 	mctx.CreateModule(aidlGenFactory, &nameProperties{
 		Name: proptools.StringPtr(cppAnalyzerSourceGen),
 	}, &aidlGenProperties{
 		Srcs:                srcs,
 		AidlRoot:            aidlRoot,
 		Imports:             i.getImportsForVersion(version),
-		Stability:           i.properties.Stability,
+		Stability:           stability,
 		Min_sdk_version:     i.minSdkVersion(langCpp),
 		Lang:                langCppAnalyzer,
 		BaseName:            i.ModuleBase.Name(),
@@ -262,25 +255,16 @@ func addCppAnalyzerLibrary(mctx android.DefaultableHookContext, i *aidlInterface
 		Generated_headers:         []string{cppAnalyzerSourceGen},
 		Export_generated_headers:  []string{cppAnalyzerSourceGen},
 		Shared_libs:               append(append(importExportDependencies, i.versionedName(version)+"-"+langCpp), commonProperties.Additional_shared_libraries...),
+		Header_libs:               commonProperties.Additional_header_libraries,
 		Static_libs:               []string{"aidl-analyzer-main"},
 		Export_shared_lib_headers: importExportDependencies,
 		Cflags:                    append(addCflags, "-Wextra", "-Wall", "-Werror", "-Wextra-semi"),
 		Ldflags:                   commonProperties.Ldflags,
 		Min_sdk_version:           i.minSdkVersion(langCpp),
 		Target:                    targetProp,
-		Tidy:                      proptools.BoolPtr(true),
-		// Do the tidy check only for the generated headers
-		Tidy_flags: []string{"--header-filter=" + android.PathForOutput(mctx).String() + ".*"},
-		Tidy_checks_as_errors: []string{
-			"*",
-			"-clang-diagnostic-deprecated-declarations", // b/253081572
-			"-clang-analyzer-deadcode.DeadStores",       // b/253079031
-			"-clang-analyzer-cplusplus.NewDeleteLeaks",  // b/253079031
-			"-clang-analyzer-optin.performance.Padding", // b/253079031
-		},
 	}
 
-	mctx.CreateModule(wrapLibraryFactory(cc.BinaryFactory), props)
+	mctx.CreateModule(wrapLibraryFactory(cc.BinaryFactory, stability), props)
 	return cppAnalyzerModuleGen
 }
 
@@ -305,6 +289,7 @@ func addJavaLibrary(mctx android.DefaultableHookContext, i *aidlInterface, versi
 		minSdkVersion = proptools.StringPtr(android.SdkSpecFrom(mctx, *sdkVersion).ApiLevel.String())
 	}
 
+	stability := i.properties.Stability
 	mctx.CreateModule(aidlGenFactory, &nameProperties{
 		Name: proptools.StringPtr(javaSourceGen),
 	}, &aidlGenProperties{
@@ -312,7 +297,7 @@ func addJavaLibrary(mctx android.DefaultableHookContext, i *aidlInterface, versi
 		AidlRoot:            aidlRoot,
 		Imports:             i.getImportsForVersion(version),
 		Headers:             i.properties.Headers,
-		Stability:           i.properties.Stability,
+		Stability:           stability,
 		Min_sdk_version:     minSdkVersion,
 		Platform_apis:       proptools.Bool(i.properties.Backend.Java.Platform_apis),
 		Lang:                langJava,
@@ -333,7 +318,7 @@ func addJavaLibrary(mctx android.DefaultableHookContext, i *aidlInterface, versi
 	langProps.Aidl_internal_props.Version = version
 	langProps.Aidl_internal_props.Imports = i.getImportsForVersion(version)
 
-	mctx.CreateModule(wrapLibraryFactory(aidlJavaModuleFactory), &javaProperties{
+	mctx.CreateModule(wrapLibraryFactory(aidlJavaModuleFactory, stability), &javaProperties{
 		Name:            proptools.StringPtr(javaModuleGen),
 		Installable:     proptools.BoolPtr(true),
 		Defaults:        []string{"aidl-java-module-defaults"},
@@ -362,6 +347,7 @@ func addRustLibrary(mctx android.DefaultableHookContext, i *aidlInterface, versi
 		return ""
 	}
 
+	stability := i.properties.Stability
 	mctx.CreateModule(aidlGenFactory, &nameProperties{
 		Name: proptools.StringPtr(rustSourceGen),
 	}, &aidlGenProperties{
@@ -369,7 +355,7 @@ func addRustLibrary(mctx android.DefaultableHookContext, i *aidlInterface, versi
 		AidlRoot:            aidlRoot,
 		Imports:             i.getImportsForVersion(version),
 		Headers:             i.properties.Headers,
-		Stability:           i.properties.Stability,
+		Stability:           stability,
 		Min_sdk_version:     i.minSdkVersion(langRust),
 		Lang:                langRust,
 		GenTrace:            i.genTrace(langRust),
@@ -386,7 +372,7 @@ func addRustLibrary(mctx android.DefaultableHookContext, i *aidlInterface, versi
 	versionedRustName := fixRustName(i.versionedName(version))
 	rustCrateName := fixRustName(i.ModuleBase.Name())
 
-	mctx.CreateModule(wrapLibraryFactory(aidlRustLibraryFactory), &rustProperties{
+	mctx.CreateModule(wrapLibraryFactory(aidlRustLibraryFactory, stability), &rustProperties{
 		Name: proptools.StringPtr(rustModuleGen),
 		Enabled: android.CreateSelectOsToBool(map[string]*bool{
 			"darwin": proptools.BoolPtr(false),
@@ -402,6 +388,12 @@ func addRustLibrary(mctx android.DefaultableHookContext, i *aidlInterface, versi
 		Apex_available:     i.properties.Backend.Rust.Apex_available,
 		Min_sdk_version:    i.minSdkVersion(langRust),
 		Rustlibs:           i.properties.Backend.Rust.Additional_rustlibs,
+		Features:           []string{"std"},
+		Split_all_variants: proptools.BoolPtr(i.SplitAllVariants()),
+		No_std: &rust.VariantLibraryProperties{
+			Enabled:  proptools.BoolPtr(proptools.Bool(i.properties.Backend.Rust.Enable_no_std)),
+			Features: proptools.NewSimpleConfigurable([]string{}),
+		},
 	}, &rust.SourceProviderProperties{
 		Source_stem: proptools.StringPtr(versionedRustName),
 	}, &aidlRustSourceProviderProperties{

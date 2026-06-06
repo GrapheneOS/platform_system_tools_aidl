@@ -1,6 +1,6 @@
 /*
  * This file is auto-generated.  DO NOT MODIFY.
- * Using: out/host/linux-x86/bin/aidl --lang=java -Weverything -Wno-missing-permission-annotation -Werror -t --min_sdk_version platform_apis --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-java-source/gen/android/aidl/tests/ITestService.java.d -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-java-source/gen -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/ITestService.aidl
+ * Using: out/host/linux-x86/bin/aidl --lang=java -Weverything -Wno-missing-permission-annotation -Werror -t --min_sdk_version platform_apis -pout/soong/.intermediates/system/tools/aidl/aidl-fixedsize-transitive_interface/preprocessed.aidl --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-java-source/gen/android/aidl/tests/ITestService.java.d -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-java-source/gen -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/ITestService.aidl
  *
  * DO NOT CHECK THIS FILE INTO A CODE TREE (e.g. git, etc..).
  * ALWAYS GENERATE THIS FILE FROM UPDATED AIDL COMPILER
@@ -13,6 +13,13 @@ package android.aidl.tests;
 // interface comment 4
 public interface ITestService extends android.os.IInterface
 {
+  /**
+   * The version of this interface that the caller is built against.
+   * This might be different from what {@link #getInterfaceVersion()
+   * getInterfaceVersion} returns as that is the version of the interface
+   * that the remote object is implementing.
+   */
+  public static final int VERSION = 12;
   /** Default implementation for ITestService. */
   public static class Default implements android.aidl.tests.ITestService
   {
@@ -35,6 +42,7 @@ public interface ITestService extends android.os.IInterface
      * @deprecated to make sure we have something in system/tools/aidl which does a compile check
      *     of deprecated and make sure this is reflected in goldens
      */
+    @Deprecated
     @Override public void Deprecated() throws android.os.RemoteException
     {
     }
@@ -320,6 +328,10 @@ public interface ITestService extends android.os.IInterface
       return null;
     }
     @Override
+    public int getInterfaceVersion() {
+      return 0;
+    }
+    @Override
     public android.os.IBinder asBinder() {
       return null;
     }
@@ -329,6 +341,11 @@ public interface ITestService extends android.os.IInterface
   {
     public Delegator(android.aidl.tests.ITestService impl) {
       this.mImpl = impl;
+    }
+    @Override
+    public int getInterfaceVersion() throws android.os.RemoteException {
+      int implVer = mImpl.getInterfaceVersion();
+      return VERSION < implVer ? VERSION : implVer;
     }
     // This is to emulate a method that is added after the service is implemented.
     // So the client cannot assume that a call to this method will be successful
@@ -349,6 +366,7 @@ public interface ITestService extends android.os.IInterface
      * @deprecated to make sure we have something in system/tools/aidl which does a compile check
      *     of deprecated and make sure this is reflected in goldens
      */
+    @Deprecated
     @Override public void Deprecated() throws android.os.RemoteException
     {
       mImpl.Deprecated();
@@ -962,6 +980,10 @@ public interface ITestService extends android.os.IInterface
         {
           return "GetCircular";
         }
+        case TRANSACTION_getInterfaceVersion:
+        {
+          return "getInterfaceVersion";
+        }
         default:
         {
           return null;
@@ -975,12 +997,12 @@ public interface ITestService extends android.os.IInterface
     }
     @Override public boolean onTransact(int code, android.os.Parcel data, android.os.Parcel reply, int flags) throws android.os.RemoteException
     {
-      java.lang.String descriptor = DESCRIPTOR;
       if (code >= android.os.IBinder.FIRST_CALL_TRANSACTION && code <= android.os.IBinder.LAST_CALL_TRANSACTION) {
-        data.enforceInterface(descriptor);
+        data.enforceInterface(DESCRIPTOR);
       }
-      if (code == INTERFACE_TRANSACTION) {
-        reply.writeString(descriptor);
+      if (code == TRANSACTION_getInterfaceVersion) {
+        reply.writeNoException();
+        reply.writeInt(getInterfaceVersion());
         return true;
       }
       switch (code)
@@ -1870,18 +1892,19 @@ public interface ITestService extends android.os.IInterface
       }
       return true;
     }
-    private static class Proxy implements android.aidl.tests.ITestService
+    private static final class Proxy implements android.aidl.tests.ITestService
     {
       private android.os.IBinder mRemote;
       Proxy(android.os.IBinder remote)
       {
         mRemote = remote;
       }
+      private int mCachedVersion = -1;
       @Override public android.os.IBinder asBinder()
       {
         return mRemote;
       }
-      public java.lang.String getInterfaceDescriptor()
+      public final java.lang.String getInterfaceDescriptor()
       {
         return DESCRIPTOR;
       }
@@ -1907,9 +1930,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInt(arg);
           boolean _status = mRemote.transact(Stub.TRANSACTION_UnimplementedMethod, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().UnimplementedMethod(arg);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readInt();
@@ -1924,6 +1945,7 @@ public interface ITestService extends android.os.IInterface
        * @deprecated to make sure we have something in system/tools/aidl which does a compile check
        *     of deprecated and make sure this is reflected in goldens
        */
+      @Deprecated
       @Override public void Deprecated() throws android.os.RemoteException
       {
         android.os.Parcel _data = android.os.Parcel.obtain(asBinder());
@@ -1933,10 +1955,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInterfaceToken(DESCRIPTOR);
           boolean _status = mRemote.transact(Stub.TRANSACTION_Deprecated, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              getDefaultImpl().Deprecated();
-              return;
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
         }
@@ -1953,10 +1972,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInterfaceToken(DESCRIPTOR);
           boolean _status = mRemote.transact(Stub.TRANSACTION_TestOneway, _data, null, android.os.IBinder.FLAG_ONEWAY | android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              getDefaultImpl().TestOneway();
-              return;
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
         }
         finally {
@@ -1975,9 +1991,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeBoolean(token);
           boolean _status = mRemote.transact(Stub.TRANSACTION_RepeatBoolean, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().RepeatBoolean(token);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readBoolean();
@@ -1999,9 +2013,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeByte(token);
           boolean _status = mRemote.transact(Stub.TRANSACTION_RepeatByte, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().RepeatByte(token);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readByte();
@@ -2023,9 +2035,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInt(((int)token));
           boolean _status = mRemote.transact(Stub.TRANSACTION_RepeatChar, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().RepeatChar(token);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = (char)_reply.readInt();
@@ -2047,9 +2057,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInt(token);
           boolean _status = mRemote.transact(Stub.TRANSACTION_RepeatInt, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().RepeatInt(token);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readInt();
@@ -2071,9 +2079,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeLong(token);
           boolean _status = mRemote.transact(Stub.TRANSACTION_RepeatLong, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().RepeatLong(token);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readLong();
@@ -2095,9 +2101,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeFloat(token);
           boolean _status = mRemote.transact(Stub.TRANSACTION_RepeatFloat, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().RepeatFloat(token);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readFloat();
@@ -2119,9 +2123,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeDouble(token);
           boolean _status = mRemote.transact(Stub.TRANSACTION_RepeatDouble, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().RepeatDouble(token);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readDouble();
@@ -2143,9 +2145,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeString(token);
           boolean _status = mRemote.transact(Stub.TRANSACTION_RepeatString, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().RepeatString(token);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readString();
@@ -2167,9 +2167,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeByte(token);
           boolean _status = mRemote.transact(Stub.TRANSACTION_RepeatByteEnum, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().RepeatByteEnum(token);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readByte();
@@ -2191,9 +2189,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInt(token);
           boolean _status = mRemote.transact(Stub.TRANSACTION_RepeatIntEnum, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().RepeatIntEnum(token);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readInt();
@@ -2215,9 +2211,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeLong(token);
           boolean _status = mRemote.transact(Stub.TRANSACTION_RepeatLongEnum, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().RepeatLongEnum(token);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readLong();
@@ -2241,9 +2235,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInt(repeated.length);
           boolean _status = mRemote.transact(Stub.TRANSACTION_ReverseBoolean, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().ReverseBoolean(input, repeated);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createBooleanArray();
@@ -2267,9 +2259,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInt(repeated.length);
           boolean _status = mRemote.transact(Stub.TRANSACTION_ReverseByte, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().ReverseByte(input, repeated);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createByteArray();
@@ -2293,9 +2283,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInt(repeated.length);
           boolean _status = mRemote.transact(Stub.TRANSACTION_ReverseChar, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().ReverseChar(input, repeated);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createCharArray();
@@ -2319,9 +2307,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInt(repeated.length);
           boolean _status = mRemote.transact(Stub.TRANSACTION_ReverseInt, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().ReverseInt(input, repeated);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createIntArray();
@@ -2345,9 +2331,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInt(repeated.length);
           boolean _status = mRemote.transact(Stub.TRANSACTION_ReverseLong, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().ReverseLong(input, repeated);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createLongArray();
@@ -2371,9 +2355,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInt(repeated.length);
           boolean _status = mRemote.transact(Stub.TRANSACTION_ReverseFloat, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().ReverseFloat(input, repeated);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createFloatArray();
@@ -2397,9 +2379,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInt(repeated.length);
           boolean _status = mRemote.transact(Stub.TRANSACTION_ReverseDouble, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().ReverseDouble(input, repeated);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createDoubleArray();
@@ -2423,9 +2403,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInt(repeated.length);
           boolean _status = mRemote.transact(Stub.TRANSACTION_ReverseString, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().ReverseString(input, repeated);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createStringArray();
@@ -2449,9 +2427,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInt(repeated.length);
           boolean _status = mRemote.transact(Stub.TRANSACTION_ReverseByteEnum, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().ReverseByteEnum(input, repeated);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createByteArray();
@@ -2475,9 +2451,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInt(repeated.length);
           boolean _status = mRemote.transact(Stub.TRANSACTION_ReverseIntEnum, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().ReverseIntEnum(input, repeated);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createIntArray();
@@ -2501,9 +2475,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInt(repeated.length);
           boolean _status = mRemote.transact(Stub.TRANSACTION_ReverseLongEnum, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().ReverseLongEnum(input, repeated);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createLongArray();
@@ -2528,9 +2500,7 @@ public interface ITestService extends android.os.IInterface
           boolean _status = mRemote.transact(Stub.TRANSACTION_GetOtherTestService, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           _reply.setPropagateAllowBlocking();
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().GetOtherTestService(name);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = android.aidl.tests.INamedCallback.Stub.asInterface(_reply.readStrongBinder());
@@ -2554,9 +2524,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeStrongInterface(service);
           boolean _status = mRemote.transact(Stub.TRANSACTION_SetOtherTestService, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().SetOtherTestService(name, service);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readBoolean();
@@ -2579,9 +2547,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeString(name);
           boolean _status = mRemote.transact(Stub.TRANSACTION_VerifyName, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().VerifyName(service, name);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readBoolean();
@@ -2603,9 +2569,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeStringArray(names);
           boolean _status = mRemote.transact(Stub.TRANSACTION_GetInterfaceArray, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().GetInterfaceArray(names);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createInterfaceArray(android.aidl.tests.INamedCallback[]::new, android.aidl.tests.INamedCallback.Stub::asInterface);
@@ -2628,9 +2592,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeStringArray(names);
           boolean _status = mRemote.transact(Stub.TRANSACTION_VerifyNamesWithInterfaceArray, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().VerifyNamesWithInterfaceArray(services, names);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readBoolean();
@@ -2652,9 +2614,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeStringArray(names);
           boolean _status = mRemote.transact(Stub.TRANSACTION_GetNullableInterfaceArray, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().GetNullableInterfaceArray(names);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createInterfaceArray(android.aidl.tests.INamedCallback[]::new, android.aidl.tests.INamedCallback.Stub::asInterface);
@@ -2677,9 +2637,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeStringArray(names);
           boolean _status = mRemote.transact(Stub.TRANSACTION_VerifyNamesWithNullableInterfaceArray, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().VerifyNamesWithNullableInterfaceArray(services, names);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readBoolean();
@@ -2701,9 +2659,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeStringArray(names);
           boolean _status = mRemote.transact(Stub.TRANSACTION_GetInterfaceList, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().GetInterfaceList(names);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createInterfaceArrayList(android.aidl.tests.INamedCallback.Stub::asInterface);
@@ -2726,9 +2682,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeStringArray(names);
           boolean _status = mRemote.transact(Stub.TRANSACTION_VerifyNamesWithInterfaceList, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().VerifyNamesWithInterfaceList(services, names);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readBoolean();
@@ -2751,9 +2705,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeStringList(input);
           boolean _status = mRemote.transact(Stub.TRANSACTION_ReverseStringList, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().ReverseStringList(input, repeated);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createStringArrayList();
@@ -2776,9 +2728,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeTypedObject(read, 0);
           boolean _status = mRemote.transact(Stub.TRANSACTION_RepeatParcelFileDescriptor, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().RepeatParcelFileDescriptor(read);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readTypedObject(android.os.ParcelFileDescriptor.CREATOR);
@@ -2801,9 +2751,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInt(repeated.length);
           boolean _status = mRemote.transact(Stub.TRANSACTION_ReverseParcelFileDescriptorArray, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().ReverseParcelFileDescriptorArray(input, repeated);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createTypedArray(android.os.ParcelFileDescriptor.CREATOR);
@@ -2826,10 +2774,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInt(code);
           boolean _status = mRemote.transact(Stub.TRANSACTION_ThrowServiceException, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              getDefaultImpl().ThrowServiceException(code);
-              return;
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
         }
@@ -2850,9 +2795,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeIntArray(input);
           boolean _status = mRemote.transact(Stub.TRANSACTION_RepeatNullableIntArray, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().RepeatNullableIntArray(input);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createIntArray();
@@ -2874,9 +2817,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeByteArray(input);
           boolean _status = mRemote.transact(Stub.TRANSACTION_RepeatNullableByteEnumArray, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().RepeatNullableByteEnumArray(input);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createByteArray();
@@ -2898,9 +2839,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeIntArray(input);
           boolean _status = mRemote.transact(Stub.TRANSACTION_RepeatNullableIntEnumArray, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().RepeatNullableIntEnumArray(input);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createIntArray();
@@ -2922,9 +2861,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeLongArray(input);
           boolean _status = mRemote.transact(Stub.TRANSACTION_RepeatNullableLongEnumArray, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().RepeatNullableLongEnumArray(input);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createLongArray();
@@ -2946,9 +2883,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeString(input);
           boolean _status = mRemote.transact(Stub.TRANSACTION_RepeatNullableString, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().RepeatNullableString(input);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readString();
@@ -2970,9 +2905,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeStringList(input);
           boolean _status = mRemote.transact(Stub.TRANSACTION_RepeatNullableStringList, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().RepeatNullableStringList(input);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createStringArrayList();
@@ -2994,9 +2927,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeTypedObject(input, 0);
           boolean _status = mRemote.transact(Stub.TRANSACTION_RepeatNullableParcelable, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().RepeatNullableParcelable(input);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readTypedObject(android.aidl.tests.ITestService.Empty.CREATOR);
@@ -3018,9 +2949,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeTypedArray(input, 0);
           boolean _status = mRemote.transact(Stub.TRANSACTION_RepeatNullableParcelableArray, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().RepeatNullableParcelableArray(input);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createTypedArray(android.aidl.tests.ITestService.Empty.CREATOR);
@@ -3042,9 +2971,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeTypedList(input, 0);
           boolean _status = mRemote.transact(Stub.TRANSACTION_RepeatNullableParcelableList, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().RepeatNullableParcelableList(input);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createTypedArrayList(android.aidl.tests.ITestService.Empty.CREATOR);
@@ -3065,10 +2992,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeStrongBinder(input);
           boolean _status = mRemote.transact(Stub.TRANSACTION_TakesAnIBinder, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              getDefaultImpl().TakesAnIBinder(input);
-              return;
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
         }
@@ -3087,10 +3011,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeStrongBinder(input);
           boolean _status = mRemote.transact(Stub.TRANSACTION_TakesANullableIBinder, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              getDefaultImpl().TakesANullableIBinder(input);
-              return;
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
         }
@@ -3109,10 +3030,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeBinderList(input);
           boolean _status = mRemote.transact(Stub.TRANSACTION_TakesAnIBinderList, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              getDefaultImpl().TakesAnIBinderList(input);
-              return;
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
         }
@@ -3131,10 +3049,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeBinderList(input);
           boolean _status = mRemote.transact(Stub.TRANSACTION_TakesANullableIBinderList, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              getDefaultImpl().TakesANullableIBinderList(input);
-              return;
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
         }
@@ -3155,9 +3070,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeString(token);
           boolean _status = mRemote.transact(Stub.TRANSACTION_RepeatUtf8CppString, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().RepeatUtf8CppString(token);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readString();
@@ -3179,9 +3092,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeString(token);
           boolean _status = mRemote.transact(Stub.TRANSACTION_RepeatNullableUtf8CppString, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().RepeatNullableUtf8CppString(token);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readString();
@@ -3204,9 +3115,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInt(repeated.length);
           boolean _status = mRemote.transact(Stub.TRANSACTION_ReverseUtf8CppString, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().ReverseUtf8CppString(input, repeated);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createStringArray();
@@ -3230,9 +3139,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInt(repeated.length);
           boolean _status = mRemote.transact(Stub.TRANSACTION_ReverseNullableUtf8CppString, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().ReverseNullableUtf8CppString(input, repeated);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createStringArray();
@@ -3255,9 +3162,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeStringList(input);
           boolean _status = mRemote.transact(Stub.TRANSACTION_ReverseUtf8CppStringList, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().ReverseUtf8CppStringList(input, repeated);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createStringArrayList();
@@ -3281,9 +3186,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeBoolean(return_null);
           boolean _status = mRemote.transact(Stub.TRANSACTION_GetCallback, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().GetCallback(return_null);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = android.aidl.tests.INamedCallback.Stub.asInterface(_reply.readStrongBinder());
@@ -3306,10 +3209,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeTypedObject(parcel, 0);
           boolean _status = mRemote.transact(Stub.TRANSACTION_FillOutStructuredParcelable, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              getDefaultImpl().FillOutStructuredParcelable(parcel);
-              return;
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           if ((0!=_reply.readInt())) {
@@ -3332,10 +3232,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeTypedObject(ep, 0);
           boolean _status = mRemote.transact(Stub.TRANSACTION_RepeatExtendableParcelable, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              getDefaultImpl().RepeatExtendableParcelable(ep, ep2);
-              return;
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           if ((0!=_reply.readInt())) {
@@ -3358,10 +3255,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeTypedObject(ep, 0);
           boolean _status = mRemote.transact(Stub.TRANSACTION_RepeatExtendableParcelableVintf, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              getDefaultImpl().RepeatExtendableParcelableVintf(ep, ep2);
-              return;
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           if ((0!=_reply.readInt())) {
@@ -3384,9 +3278,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeTypedObject(list, 0);
           boolean _status = mRemote.transact(Stub.TRANSACTION_ReverseList, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().ReverseList(list);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readTypedObject(android.aidl.tests.RecursiveList.CREATOR);
@@ -3409,9 +3301,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInt(repeated.length);
           boolean _status = mRemote.transact(Stub.TRANSACTION_ReverseIBinderArray, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().ReverseIBinderArray(input, repeated);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createBinderArray();
@@ -3435,9 +3325,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInt(repeated.length);
           boolean _status = mRemote.transact(Stub.TRANSACTION_ReverseNullableIBinderArray, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().ReverseNullableIBinderArray(input, repeated);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createBinderArray();
@@ -3460,9 +3348,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeTypedObject(input, 0);
           boolean _status = mRemote.transact(Stub.TRANSACTION_RepeatSimpleParcelable, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().RepeatSimpleParcelable(input, repeat);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readTypedObject(android.aidl.tests.SimpleParcelable.CREATOR);
@@ -3488,9 +3374,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInt(repeated.length);
           boolean _status = mRemote.transact(Stub.TRANSACTION_ReverseSimpleParcelables, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().ReverseSimpleParcelables(input, repeated);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createTypedArray(android.aidl.tests.SimpleParcelable.CREATOR);
@@ -3512,9 +3396,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInterfaceToken(DESCRIPTOR);
           boolean _status = mRemote.transact(Stub.TRANSACTION_GetOldNameInterface, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().GetOldNameInterface();
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = android.aidl.tests.IOldName.Stub.asInterface(_reply.readStrongBinder());
@@ -3535,9 +3417,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInterfaceToken(DESCRIPTOR);
           boolean _status = mRemote.transact(Stub.TRANSACTION_GetNewNameInterface, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().GetNewNameInterface();
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = android.aidl.tests.INewName.Stub.asInterface(_reply.readStrongBinder());
@@ -3559,9 +3439,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeTypedArray(input, 0);
           boolean _status = mRemote.transact(Stub.TRANSACTION_GetUnionTags, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().GetUnionTags(input);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.createIntArray();
@@ -3583,9 +3461,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInterfaceToken(DESCRIPTOR);
           boolean _status = mRemote.transact(Stub.TRANSACTION_GetCppJavaTests, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().GetCppJavaTests();
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readStrongBinder();
@@ -3606,9 +3482,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInterfaceToken(DESCRIPTOR);
           boolean _status = mRemote.transact(Stub.TRANSACTION_getBackendType, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().getBackendType();
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = _reply.readByte();
@@ -3629,9 +3503,7 @@ public interface ITestService extends android.os.IInterface
           _data.writeInterfaceToken(DESCRIPTOR);
           boolean _status = mRemote.transact(Stub.TRANSACTION_GetCircular, _data, _reply, android.os.IBinder.FLAG_CLEAR_BUF);
           if (!_status) {
-            if (getDefaultImpl() != null) {
-              return getDefaultImpl().GetCircular(cp);
-            }
+            throw new android.os.RemoteException("Unimplemented");
           }
           _reply.readException();
           _result = android.aidl.tests.ICircular.Stub.asInterface(_reply.readStrongBinder());
@@ -3645,7 +3517,23 @@ public interface ITestService extends android.os.IInterface
         }
         return _result;
       }
-      public static android.aidl.tests.ITestService sDefaultImpl;
+      @Override
+      public int getInterfaceVersion() throws android.os.RemoteException {
+        if (mCachedVersion == -1) {
+          android.os.Parcel data = android.os.Parcel.obtain(asBinder());
+          android.os.Parcel reply = android.os.Parcel.obtain();
+          try {
+            data.writeInterfaceToken(DESCRIPTOR);
+            boolean _status = mRemote.transact(Stub.TRANSACTION_getInterfaceVersion, data, reply, 0);
+            reply.readException();
+            mCachedVersion = reply.readInt();
+          } finally {
+            reply.recycle();
+            data.recycle();
+          }
+        }
+        return mCachedVersion;
+      }
     }
     static final int TRANSACTION_UnimplementedMethod = (android.os.IBinder.FIRST_CALL_TRANSACTION + 0);
     static final int TRANSACTION_Deprecated = (android.os.IBinder.FIRST_CALL_TRANSACTION + 1);
@@ -3718,27 +3606,7 @@ public interface ITestService extends android.os.IInterface
     static final int TRANSACTION_GetCppJavaTests = (android.os.IBinder.FIRST_CALL_TRANSACTION + 68);
     static final int TRANSACTION_getBackendType = (android.os.IBinder.FIRST_CALL_TRANSACTION + 69);
     static final int TRANSACTION_GetCircular = (android.os.IBinder.FIRST_CALL_TRANSACTION + 70);
-    /** @hide */
-    public int getMaxTransactionId()
-    {
-      return 70;
-    }
-    public static boolean setDefaultImpl(android.aidl.tests.ITestService impl) {
-      // Only one user of this interface can use this function
-      // at a time. This is a heuristic to detect if two different
-      // users in the same process use this function.
-      if (Stub.Proxy.sDefaultImpl != null) {
-        throw new IllegalStateException("setDefaultImpl() called twice");
-      }
-      if (impl != null) {
-        Stub.Proxy.sDefaultImpl = impl;
-        return true;
-      }
-      return false;
-    }
-    public static android.aidl.tests.ITestService getDefaultImpl() {
-      return Stub.Proxy.sDefaultImpl;
-    }
+    static final int TRANSACTION_getInterfaceVersion = (android.os.IBinder.FIRST_CALL_TRANSACTION + 16777214);
   }
   /** @hide */
   public static final java.lang.String DESCRIPTOR = "android.aidl.tests.ITestService";
@@ -3941,6 +3809,7 @@ public interface ITestService extends android.os.IInterface
   public android.os.IBinder GetCppJavaTests() throws android.os.RemoteException;
   public byte getBackendType() throws android.os.RemoteException;
   public android.aidl.tests.ICircular GetCircular(android.aidl.tests.CircularParcelable cp) throws android.os.RemoteException;
+  public int getInterfaceVersion() throws android.os.RemoteException;
   // Small empty parcelable for nullability check
   public static class Empty implements android.os.Parcelable
   {
@@ -4203,11 +4072,6 @@ public interface ITestService extends android.os.IInterface
         }
         @Override public boolean onTransact(int code, android.os.Parcel data, android.os.Parcel reply, int flags) throws android.os.RemoteException
         {
-          java.lang.String descriptor = DESCRIPTOR;
-          if (code == INTERFACE_TRANSACTION) {
-            reply.writeString(descriptor);
-            return true;
-          }
           switch (code)
           {
             default:
@@ -4216,7 +4080,7 @@ public interface ITestService extends android.os.IInterface
             }
           }
         }
-        private static class Proxy implements android.aidl.tests.ITestService.CompilerChecks.Foo
+        private static final class Proxy implements android.aidl.tests.ITestService.CompilerChecks.Foo
         {
           private android.os.IBinder mRemote;
           Proxy(android.os.IBinder remote)
@@ -4227,15 +4091,10 @@ public interface ITestService extends android.os.IInterface
           {
             return mRemote;
           }
-          public java.lang.String getInterfaceDescriptor()
+          public final java.lang.String getInterfaceDescriptor()
           {
             return DESCRIPTOR;
           }
-        }
-        /** @hide */
-        public int getMaxTransactionId()
-        {
-          return 0;
         }
       }
       /** @hide */
@@ -4492,13 +4351,8 @@ public interface ITestService extends android.os.IInterface
         }
         @Override public boolean onTransact(int code, android.os.Parcel data, android.os.Parcel reply, int flags) throws android.os.RemoteException
         {
-          java.lang.String descriptor = DESCRIPTOR;
           if (code >= android.os.IBinder.FIRST_CALL_TRANSACTION && code <= android.os.IBinder.LAST_CALL_TRANSACTION) {
-            data.enforceInterface(descriptor);
-          }
-          if (code == INTERFACE_TRANSACTION) {
-            reply.writeString(descriptor);
-            return true;
+            data.enforceInterface(DESCRIPTOR);
           }
           switch (code)
           {
@@ -4515,7 +4369,7 @@ public interface ITestService extends android.os.IInterface
           }
           return true;
         }
-        private static class Proxy implements android.aidl.tests.ITestService.CompilerChecks.NoPrefixInterface
+        private static final class Proxy implements android.aidl.tests.ITestService.CompilerChecks.NoPrefixInterface
         {
           private android.os.IBinder mRemote;
           Proxy(android.os.IBinder remote)
@@ -4526,7 +4380,7 @@ public interface ITestService extends android.os.IInterface
           {
             return mRemote;
           }
-          public java.lang.String getInterfaceDescriptor()
+          public final java.lang.String getInterfaceDescriptor()
           {
             return DESCRIPTOR;
           }
@@ -4546,11 +4400,6 @@ public interface ITestService extends android.os.IInterface
           }
         }
         static final int TRANSACTION_foo = (android.os.IBinder.FIRST_CALL_TRANSACTION + 0);
-        /** @hide */
-        public int getMaxTransactionId()
-        {
-          return 0;
-        }
       }
       /** @hide */
       public static final java.lang.String DESCRIPTOR = "android.aidl.tests.ITestService.CompilerChecks.NoPrefixInterface";
@@ -4660,13 +4509,8 @@ public interface ITestService extends android.os.IInterface
           }
           @Override public boolean onTransact(int code, android.os.Parcel data, android.os.Parcel reply, int flags) throws android.os.RemoteException
           {
-            java.lang.String descriptor = DESCRIPTOR;
             if (code >= android.os.IBinder.FIRST_CALL_TRANSACTION && code <= android.os.IBinder.LAST_CALL_TRANSACTION) {
-              data.enforceInterface(descriptor);
-            }
-            if (code == INTERFACE_TRANSACTION) {
-              reply.writeString(descriptor);
-              return true;
+              data.enforceInterface(DESCRIPTOR);
             }
             switch (code)
             {
@@ -4683,7 +4527,7 @@ public interface ITestService extends android.os.IInterface
             }
             return true;
           }
-          private static class Proxy implements android.aidl.tests.ITestService.CompilerChecks.NoPrefixInterface.NestedNoPrefixInterface
+          private static final class Proxy implements android.aidl.tests.ITestService.CompilerChecks.NoPrefixInterface.NestedNoPrefixInterface
           {
             private android.os.IBinder mRemote;
             Proxy(android.os.IBinder remote)
@@ -4694,7 +4538,7 @@ public interface ITestService extends android.os.IInterface
             {
               return mRemote;
             }
-            public java.lang.String getInterfaceDescriptor()
+            public final java.lang.String getInterfaceDescriptor()
             {
               return DESCRIPTOR;
             }
@@ -4714,11 +4558,6 @@ public interface ITestService extends android.os.IInterface
             }
           }
           static final int TRANSACTION_foo = (android.os.IBinder.FIRST_CALL_TRANSACTION + 0);
-          /** @hide */
-          public int getMaxTransactionId()
-          {
-            return 0;
-          }
         }
         /** @hide */
         public static final java.lang.String DESCRIPTOR = "android.aidl.tests.ITestService.CompilerChecks.NoPrefixInterface.NestedNoPrefixInterface";

@@ -1,0 +1,17 @@
+go 1.25
+
+use (
+	.
+	../../../../build/blueprint
+	../../../../build/soong
+	../../../../external/golang-protobuf
+	../../../../external/starlark-go
+)
+
+replace (
+	android/soong v0.0.0 => ../../../../build/soong
+	github.com/golang/protobuf v0.0.0 => ../../../../external/golang-protobuf
+	github.com/google/blueprint v0.0.0 => ../../../../build/blueprint
+	go.starlark.net v0.0.0 => ../../../../external/starlark-go
+	google.golang.org/protobuf v0.0.0 => ../../../../external/golang-protobuf
+)

@@ -250,28 +250,10 @@ void GenerateClientTransaction(CodeWriter& out, const AidlTypenames& typenames,
             method.IsOneway() ? "" : "&", method.IsOneway() ? "nullptr" : kReplyVarName,
             flags.empty() ? "0" : Join(flags, " | ").c_str());
 
-  // If the method is not implemented in the remote side, try to call the
-  // default implementation, if provided.
-  vector<string> arg_names;
-  for (const auto& a : method.GetArguments()) {
-    if (IsNonCopyableType(a->GetType(), typenames)) {
-      arg_names.emplace_back(StringPrintf("std::move(%s)", a->GetName().c_str()));
-    } else {
-      arg_names.emplace_back(a->GetName());
-    }
-  }
-  if (method.GetType().GetName() != "void") {
-    arg_names.emplace_back(kReturnVarName);
-  }
   if (method.IsNew() && ShouldForceDowngradeFor(CommunicationSide::WRITE)) {
     out.Dedent();
     out << "}\n";
   }
-  out.Write("if (%s == ::android::UNKNOWN_TRANSACTION && %s::getDefaultImpl()) [[unlikely]] {\n",
-            kAndroidStatusVarName, i_name.c_str());
-  out.Write("   return %s::getDefaultImpl()->%s(%s);\n", i_name.c_str(), method.GetName().c_str(),
-            Join(arg_names, ", ").c_str());
-  out.Write("}\n");
   GenerateGotoErrorOnBadStatus(out);
 
   if (!method.IsOneway()) {
@@ -331,7 +313,7 @@ void GenerateClientMetaTransaction(CodeWriter& out, const AidlInterface& interfa
   AIDL_FATAL_IF(method.IsUserDefined(), method);
   const string bp_name = GetQualifiedName(interface, ClassNames::CLIENT);
   const string bn_name = GetQualifiedName(interface, ClassNames::SERVER);
-  if (method.GetName() == kGetInterfaceVersion && options.Version() > 0) {
+  if (method.GetName() == kGetInterfaceVersion && (interface.Version(options).has_value())) {
     // Note: race condition can happen here, but no locking is required
     // because 1) writing an interger is atomic and 2) this transaction
     // will always return the same value, i.e., competing threads will
@@ -357,22 +339,20 @@ void GenerateClientMetaTransaction(CodeWriter& out, const AidlInterface& interfa
   }
   if (method.GetName() == kGetInterfaceHash && !options.Hash().empty()) {
     out << "std::string " << bp_name << "::" << kGetInterfaceHash << "() {\n"
-        << "  ::android::RpcMutexLockGuard lockGuard(cached_hash_mutex_);\n"
-        << "  if (cached_hash_ == \"-1\") {\n"
-        << "    ::android::Parcel data;\n"
-        << "    ::android::Parcel reply;\n"
-        << "    data.writeInterfaceToken(getInterfaceDescriptor());\n"
-        << "    ::android::status_t err = remote()->transact("
-        << GetTransactionIdFor(bn_name, method) << ", data, &reply);\n"
-        << "    if (err == ::android::OK) {\n"
-        << "      ::android::binder::Status _aidl_status;\n"
-        << "      err = _aidl_status.readFromParcel(reply);\n"
-        << "      if (err == ::android::OK && _aidl_status.isOk()) {\n"
-        << "        reply.readUtf8FromUtf16(&cached_hash_);\n"
-        << "      }\n"
+        << "  ::std::string hash;\n"
+        << "  ::android::Parcel data;\n"
+        << "  ::android::Parcel reply;\n"
+        << "  data.writeInterfaceToken(getInterfaceDescriptor());\n"
+        << "  ::android::status_t err = remote()->transact(" << GetTransactionIdFor(bn_name, method)
+        << ", data, &reply);\n"
+        << "  if (err == ::android::OK) {\n"
+        << "    ::android::binder::Status _aidl_status;\n"
+        << "    err = _aidl_status.readFromParcel(reply);\n"
+        << "    if (err == ::android::OK && _aidl_status.isOk()) {\n"
+        << "      reply.readUtf8FromUtf16(&hash);\n"
         << "    }\n"
         << "  }\n"
-        << "  return cached_hash_;\n"
+        << "  return hash;\n"
         << "}\n";
   }
 }
@@ -409,8 +389,8 @@ void GenerateClientSource(CodeWriter& out, const AidlInterface& interface,
   out << "\n";
 
   if (options.GenLog()) {
-    out << "std::function<void(const " + q_name + "::TransactionLog&)> " << q_name
-        << "::logFunc;\n";
+    out << "[[clang::no_destroy]] std::function<void(const " + q_name + "::TransactionLog&)> "
+        << q_name << "::logFunc;\n";
     out << "\n";
   }
 
@@ -580,7 +560,7 @@ void GenerateServerMetaTransaction(CodeWriter& out, const AidlInterface& interfa
   AIDL_FATAL_IF(method.IsUserDefined(), method);
 
   string iface = ClassName(interface, ClassNames::INTERFACE);
-  if (method.GetName() == kGetInterfaceVersion && options.Version() > 0) {
+  if (method.GetName() == kGetInterfaceVersion && (interface.Version(options).has_value())) {
     out << "_aidl_data.checkInterface(this);\n"
         << "_aidl_reply->writeNoException();\n";
     out << "_aidl_reply->writeInt32(" << iface << "::VERSION);\n";
@@ -682,6 +662,35 @@ void GenerateServerSource(CodeWriter& out, const AidlInterface& interface,
   const string bn_name = ClassName(interface, ClassNames::SERVER);
   const string q_name = GetQualifiedName(interface, ClassNames::SERVER);
 
+  // This array is used to map transaction codes to function names. It is used for tracing and
+  // native binder stats.
+  vector<std::string> functionNames = GetFunctionNames(interface);
+
+  std::string transactionCodeData;
+  if (functionNames.empty()) {
+    transactionCodeData = "nullptr";
+  } else {
+    std::string codeToFunction = ClassName(interface, ClassNames::INTERFACE) + "_" + kFunctionNames;
+    out << "static const char* " << codeToFunction << "[] = {\n";
+    out.Indent();
+    for (const auto& method : functionNames) {
+      out << "\"" << method << "\",\n";
+    }
+    out.Dedent();
+    out << "};\n\n";
+
+    transactionCodeData = ClassName(interface, ClassNames::INTERFACE) + "_" + kTransactionData;
+    out << "alignas(16) static const ::android::TransactionCodeData " << transactionCodeData
+        << " = {\n";
+    out.Indent();
+    out << ".totalSize = sizeof(::android::TransactionCodeData),\n";
+    out << ".backendType = \"cpp\",\n";
+    out << ".names = " << codeToFunction << ",\n";
+    out << ".count = " << std::to_string(functionNames.size()) << ",\n";
+    out.Dedent();
+    out << "};\n\n";
+  }
+
   EnterNamespace(out, interface);
   out << "\n";
 
@@ -694,25 +703,30 @@ void GenerateServerSource(CodeWriter& out, const AidlInterface& interface,
   } else {
     out << "::android::internal::Stability::markCompilationUnit(this);\n";
   }
+
+  if (transactionCodeData != "nullptr") {
+    transactionCodeData = "&" + transactionCodeData;
+    out << "::android::BBinder::setTransactionCodeMap(" << transactionCodeData << ");\n";
+  }
   out.Dedent();
   out << "}\n";
   out << "\n";
 
   GenerateServerOnTransact(out, interface, typenames, options);
 
-  if (options.Version() > 0) {
+  if (interface.Version(options).has_value()) {
     out << "int32_t " << q_name << "::" << kGetInterfaceVersion << "() {\n"
         << "  return " << i_name << "::VERSION;\n"
         << "}\n";
   }
   if (!options.Hash().empty()) {
     out << "std::string " << q_name << "::" << kGetInterfaceHash << "() {\n"
-        << "  return " << i_name << "::HASH;\n"
+        << "  return std::string(" << i_name << "::HASH);\n"
         << "}\n";
   }
   if (options.GenLog()) {
-    out << "std::function<void(const " + q_name + "::TransactionLog&)> " << q_name
-        << "::logFunc;\n";
+    out << "[[clang::no_destroy]] std::function<void(const " + q_name + "::TransactionLog&)> "
+        << q_name << "::logFunc;\n";
   }
 
   LeaveNamespace(out, interface);
@@ -760,7 +774,8 @@ void GenerateClientClassDecl(CodeWriter& out, const AidlInterface& interface,
       out << " override";
       GenerateDeprecated(out, *method);
       out << ";\n";
-    } else if (method->GetName() == kGetInterfaceVersion && options.Version() > 0) {
+    } else if (method->GetName() == kGetInterfaceVersion &&
+               (interface.Version(options).has_value())) {
       out << "int32_t " << method->GetName() << "() override;\n";
     } else if (method->GetName() == kGetInterfaceHash && !options.Hash().empty()) {
       out << "std::string " << method->GetName() << "() override;\n";
@@ -769,19 +784,15 @@ void GenerateClientClassDecl(CodeWriter& out, const AidlInterface& interface,
 
   if (options.GenLog()) {
     out << kTransactionLogStruct;
-    out << "static std::function<void(const TransactionLog&)> logFunc;\n";
+    out << "[[clang::no_destroy]] static std::function<void(const TransactionLog&)> logFunc;\n";
   }
   out.Dedent();
 
-  if (options.Version() > 0 || !options.Hash().empty()) {
+  if (interface.Version(options).has_value() || !options.Hash().empty()) {
     out << "private:\n";
     out.Indent();
-    if (options.Version() > 0) {
+    if (interface.Version(options).has_value()) {
       out << "int32_t cached_version_ = -1;\n";
-    }
-    if (!options.Hash().empty()) {
-      out << "std::string cached_hash_ = \"-1\";\n";
-      out << "::android::RpcMutex cached_hash_mutex_;\n";
     }
     out.Dedent();
   }
@@ -865,15 +876,15 @@ void GenerateServerClassDecl(CodeWriter& out, const AidlInterface& interface,
   out << std::format("{} onTransact(uint32_t {}, const {}& {}, {}* {}, uint32_t {}) override;\n",
                      kAndroidStatusLiteral, kCodeVarName, kAndroidParcelLiteral, kDataVarName,
                      kAndroidParcelLiteral, kReplyVarName, kFlagsVarName);
-  if (options.Version() > 0) {
-    out << "int32_t " << kGetInterfaceVersion << "();\n";
+  if (interface.Version(options).has_value()) {
+    out << "int32_t " << kGetInterfaceVersion << "() override;\n";
   }
   if (!options.Hash().empty()) {
-    out << "std::string " << kGetInterfaceHash << "();\n";
+    out << "std::string " << kGetInterfaceHash << "() override;\n";
   }
   if (options.GenLog()) {
     out << kTransactionLogStruct;
-    out << "static std::function<void(const TransactionLog&)> logFunc;\n";
+    out << "[[clang::no_destroy]] static std::function<void(const TransactionLog&)> logFunc;\n";
   }
   out.Dedent();
   out << "};  // class " << bn_name << "\n\n";
@@ -942,7 +953,8 @@ void GenerateServerClassDecl(CodeWriter& out, const AidlInterface& interface,
       }
       out.Dedent();
       out << "}\n";
-    } else if (method->GetName() == kGetInterfaceVersion && options.Version()) {
+    } else if (method->GetName() == kGetInterfaceVersion &&
+               interface.Version(options).has_value()) {
       out << "int32_t " << kGetInterfaceVersion << "()"
           << " override {\n";
       out.Indent();
@@ -1040,22 +1052,25 @@ void GenerateInterfaceClassDecl(CodeWriter& out, const AidlInterface& interface,
   out.Indent();
   out << "typedef " << ClassName(interface, ClassNames::DELEGATOR_IMPL) << " DefaultDelegator;\n";
   out << "DECLARE_META_INTERFACE(" << ClassName(interface, ClassNames::BASE) << ")\n";
-  if (options.Version() > 0) {
+  if (auto ver = interface.Version(options); ver.has_value()) {
+    std::string version = std::to_string(ver.value());
     if (options.IsLatestUnfrozenVersion()) {
       out << kDowngradeComment;
       out << "static inline const int32_t VERSION = true ? "
-          << std::to_string(options.PreviousVersion()) << " : " << std::to_string(options.Version())
-          << ";\n";
+          << std::to_string(options.PreviousVersion()) << " : " << version << ";\n";
     } else {
-      out << "static inline const int32_t VERSION = " << std::to_string(options.Version()) << ";\n";
+      out << "static inline const int32_t VERSION = " << version << ";\n";
     }
   }
   if (!options.Hash().empty()) {
     if (options.IsLatestUnfrozenVersion()) {
-      out << "static inline const std::string HASH = true ? \"" << options.PreviousHash()
-          << "\" : \"" << options.Hash() << "\";\n";
+      out << "__attribute__((visibility(\"hidden\"))) static inline constexpr std::string_view "
+             "HASH = true ? \""
+          << options.PreviousHash() << "\" : \"" << options.Hash() << "\";\n";
     } else {
-      out << "static inline const std::string HASH = \"" << options.Hash() << "\";\n";
+      out << "__attribute__((visibility(\"hidden\"))) static inline constexpr std::string_view "
+             "HASH = \""
+          << options.Hash() << "\";\n";
     }
   }
   GenerateNestedTypeDecls(out, interface, typenames, options);
@@ -1066,7 +1081,8 @@ void GenerateInterfaceClassDecl(CodeWriter& out, const AidlInterface& interface,
       GenerateMethodDecl(out, typenames, *method, /*clazz=*/"");
       GenerateDeprecated(out, *method);
       out << " = 0;\n";
-    } else if (method->GetName() == kGetInterfaceVersion && options.Version() > 0) {
+    } else if (method->GetName() == kGetInterfaceVersion &&
+               (interface.Version(options).has_value())) {
       out << "virtual int32_t " << method->GetName() << "() = 0;\n";
     } else if (method->GetName() == kGetInterfaceHash && !options.Hash().empty()) {
       out << "virtual std::string " << method->GetName() << "() = 0;\n";
@@ -1103,7 +1119,8 @@ void GenerateInterfaceClassDecl(CodeWriter& out, const AidlInterface& interface,
       out << " {\n"
           << "  return ::android::binder::Status::fromStatusT(::android::UNKNOWN_TRANSACTION);\n"
           << "}\n";
-    } else if (method->GetName() == kGetInterfaceVersion && options.Version() > 0) {
+    } else if (method->GetName() == kGetInterfaceVersion &&
+               (interface.Version(options).has_value())) {
       out << "int32_t " << kGetInterfaceVersion << "() override {\n"
           << "  return 0;\n"
           << "}\n";
@@ -1253,7 +1270,7 @@ void GenerateParcelFields(CodeWriter& out, const AidlStructuredParcelable& decl,
 void GenerateParcelFields(CodeWriter& out, const AidlUnionDecl& decl,
                           const AidlTypenames& typenames) {
   UnionWriter uw{decl, typenames, &CppNameOf, &ConstantValueDecorator};
-  uw.PublicFields(out);
+  uw.PublicFields(out, Options::Language::CPP);
 }
 
 template <typename ParcelableType>
@@ -1271,7 +1288,7 @@ void GenerateParcelClassDecl(CodeWriter& out, const ParcelableType& parcel,
 
   GenerateNestedTypeDecls(out, parcel, typenames, options);
   GenerateParcelFields(out, parcel, typenames);
-  GenerateParcelableComparisonOperators(out, parcel);
+  GenerateParcelableComparisonOperators(out, parcel, options.TargetLanguage());
   GenerateConstantDeclarations(out, parcel, typenames);
 
   if (parcel.IsVintfStability()) {
@@ -1284,8 +1301,10 @@ void GenerateParcelClassDecl(CodeWriter& out, const ParcelableType& parcel,
 
   const string canonical_name = parcel.GetCanonicalName();
   out << "static const ::android::String16& getParcelableDescriptor() {\n"
-      << "  [[clang::no_destroy]] static const ::android::StaticString16 DESCRIPTOR (u\""
+      << "  [[clang::no_destroy]] static constexpr ::android::String16StaticStorage "
+         "static_DESCRIPTOR (u\""
       << canonical_name << "\");\n"
+      << "  [[clang::no_destroy]] static const ::android::String16 DESCRIPTOR(static_DESCRIPTOR);\n"
       << "  return DESCRIPTOR;\n"
       << "}\n";
 
@@ -1297,7 +1316,7 @@ void GenerateParcelClassDecl(CodeWriter& out, const ParcelableType& parcel,
     out << "private:\n";
     out.Indent();
     UnionWriter uw{*decl, typenames, &CppNameOf, &ConstantValueDecorator};
-    uw.PrivateFields(out);
+    uw.PrivateFields(out, options.TargetLanguage());
     out.Dedent();
   }
 
@@ -1309,7 +1328,11 @@ void GenerateParcelSource(CodeWriter& out, const T& parcel, const AidlTypenames&
                           const Options&) {
   string q_name = GetQualifiedName(parcel);
   if (parcel.IsGeneric()) {
-    q_name += "<" + Join(parcel.GetTypeParameters(), ",") + ">";
+    std::vector<std::string> param_names;
+    for (const auto& p : parcel.GetTypeParameters()) {
+      param_names.push_back(p->GetName());
+    }
+    q_name += "<" + Join(param_names, ", ") + ">";
   }
 
   out << "#include <" << CppHeaderForType(parcel) << ">\n\n";
@@ -1385,8 +1408,13 @@ void GenerateHeaderIncludes(CodeWriter& out, const AidlDefinedType& defined_type
       includes.insert(kStatusHeader);         // Status
       includes.insert(kStrongPointerHeader);  // sp<>
 
-      if (options.GenTraces()) {
-        includes.insert(kTraceHeader);
+      // TODO(b/394661050): Remove this header and fix deps. Tracing in AIDL generated code is
+      // turned off by default. Some interfaces inherited from the generated code use other tracing
+      // functions and types which depend on this header.
+      includes.insert(kTraceHeader);
+
+      if (!options.Hash().empty()) {
+        includes.insert("string_view");
       }
 
       // For a nested interface, client/server classes are declared the same header as well.
@@ -1410,7 +1438,7 @@ void GenerateHeaderIncludes(CodeWriter& out, const AidlDefinedType& defined_type
 
     void Visit(const AidlUnionDecl& union_decl) override {
       AddParcelableCommonHeaders();
-      auto union_headers = cpp::UnionWriter::GetHeaders(union_decl);
+      auto union_headers = cpp::UnionWriter::GetHeaders(union_decl, Options::Language::CPP);
       includes.insert(std::begin(union_headers), std::end(union_headers));
     }
 

@@ -1,6 +1,6 @@
 /*
  * This file is auto-generated.  DO NOT MODIFY.
- * Using: out/host/linux-x86/bin/aidl --lang=ndk -Weverything -Wno-missing-permission-annotation -Werror -t --min_sdk_version current --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging/android/aidl/tests/nested/INestedService.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/nested/INestedService.aidl
+ * Using: out/host/linux-x86/bin/aidl --lang=ndk -Weverything -Wno-missing-permission-annotation -Werror -t --min_sdk_version current -pout/soong/.intermediates/system/tools/aidl/aidl-fixedsize-transitive_interface/preprocessed.aidl --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging/android/aidl/tests/nested/INestedService.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/nested/INestedService.aidl
  *
  * DO NOT CHECK THIS FILE INTO A CODE TREE (e.g. git, etc..).
  * ALWAYS GENERATE THIS FILE FROM UPDATED AIDL COMPILER
@@ -66,11 +66,14 @@ static binder_status_t _aidl_android_aidl_tests_nested_INestedService_onTransact
   return _aidl_ret_status;
 }
 
-static const char* _g_aidl_android_aidl_tests_nested_INestedService_clazz_names[] = {
-  "flipStatus",
-  "flipStatusWithCallback",
-};
-static AIBinder_Class* _g_aidl_android_aidl_tests_nested_INestedService_clazz = ::ndk::ICInterface::defineClass(INestedService::descriptor, _aidl_android_aidl_tests_nested_INestedService_onTransact, _g_aidl_android_aidl_tests_nested_INestedService_clazz_names, 2);
+static AIBinder_Class* get_g_aidl_android_aidl_tests_nested_INestedService_clazz() {
+  static const char* get_g_aidl_android_aidl_tests_nested_INestedService_clazz_names[] = {
+    "flipStatus",
+    "flipStatusWithCallback",
+  };
+  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(INestedService::descriptor, _aidl_android_aidl_tests_nested_INestedService_onTransact, get_g_aidl_android_aidl_tests_nested_INestedService_clazz_names, 2);
+  return clazz;
+}
 
 BpNestedService::BpNestedService(const ::ndk::SpAIBinder& binder) : BpCInterface(binder) {}
 BpNestedService::~BpNestedService() {}
@@ -97,10 +100,6 @@ BpNestedService::~BpNestedService() {}
     | static_cast<int>(FLAG_PRIVATE_LOCAL)
     #endif  // BINDER_STABILITY_SUPPORT
     );
-  if (_aidl_ret_status == STATUS_UNKNOWN_TRANSACTION && INestedService::getDefaultImpl()) {
-    _aidl_status = INestedService::getDefaultImpl()->flipStatus(in_p, _aidl_return);
-    goto _aidl_status_return;
-  }
   if (_aidl_ret_status != STATUS_OK) goto _aidl_error;
 
   _aidl_ret_status = AParcel_readStatusHeader(_aidl_out.get(), _aidl_status.getR());
@@ -140,10 +139,6 @@ BpNestedService::~BpNestedService() {}
     | static_cast<int>(FLAG_PRIVATE_LOCAL)
     #endif  // BINDER_STABILITY_SUPPORT
     );
-  if (_aidl_ret_status == STATUS_UNKNOWN_TRANSACTION && INestedService::getDefaultImpl()) {
-    _aidl_status = INestedService::getDefaultImpl()->flipStatusWithCallback(in_status, in_cb);
-    goto _aidl_status_return;
-  }
   if (_aidl_ret_status != STATUS_OK) goto _aidl_error;
 
   _aidl_ret_status = AParcel_readStatusHeader(_aidl_out.get(), _aidl_status.getR());
@@ -159,7 +154,7 @@ BpNestedService::~BpNestedService() {}
 BnNestedService::BnNestedService() {}
 BnNestedService::~BnNestedService() {}
 ::ndk::SpAIBinder BnNestedService::createBinder() {
-  AIBinder* binder = AIBinder_new(_g_aidl_android_aidl_tests_nested_INestedService_clazz, static_cast<void*>(this));
+  AIBinder* binder = AIBinder_new(get_g_aidl_android_aidl_tests_nested_INestedService_clazz(), static_cast<void*>(this));
   #ifdef BINDER_STABILITY_SUPPORT
   AIBinder_markCompilationUnitStability(binder);
   #endif  // BINDER_STABILITY_SUPPORT
@@ -172,7 +167,7 @@ INestedService::~INestedService() {}
 
 
 std::shared_ptr<INestedService> INestedService::fromBinder(const ::ndk::SpAIBinder& binder) {
-  if (!AIBinder_associateClass(binder.get(), _g_aidl_android_aidl_tests_nested_INestedService_clazz)) {
+  if (!AIBinder_associateClass(binder.get(), get_g_aidl_android_aidl_tests_nested_INestedService_clazz())) {
     #if __ANDROID_API__ >= 31
     const AIBinder_Class* originalClass = AIBinder_getClass(binder.get());
     if (originalClass == nullptr) return nullptr;
@@ -199,21 +194,6 @@ binder_status_t INestedService::readFromParcel(const AParcel* parcel, std::share
   *instance = INestedService::fromBinder(binder);
   return STATUS_OK;
 }
-bool INestedService::setDefaultImpl(const std::shared_ptr<INestedService>& impl) {
-  // Only one user of this interface can use this function
-  // at a time. This is a heuristic to detect if two different
-  // users in the same process use this function.
-  assert(!INestedService::default_impl);
-  if (impl) {
-    INestedService::default_impl = impl;
-    return true;
-  }
-  return false;
-}
-const std::shared_ptr<INestedService>& INestedService::getDefaultImpl() {
-  return INestedService::default_impl;
-}
-std::shared_ptr<INestedService> INestedService::default_impl = nullptr;
 ::ndk::ScopedAStatus INestedServiceDefault::flipStatus(const ::aidl::android::aidl::tests::nested::ParcelableWithNested& /*in_p*/, ::aidl::android::aidl::tests::nested::INestedService::Result* /*_aidl_return*/) {
   ::ndk::ScopedAStatus _aidl_status;
   _aidl_status.set(AStatus_fromStatus(STATUS_UNKNOWN_TRANSACTION));
@@ -311,10 +291,13 @@ static binder_status_t _aidl_android_aidl_tests_nested_INestedService_ICallback_
   return _aidl_ret_status;
 }
 
-static const char* _g_aidl_android_aidl_tests_nested_INestedService_ICallback_clazz_names[] = {
-  "done",
-};
-static AIBinder_Class* _g_aidl_android_aidl_tests_nested_INestedService_ICallback_clazz = ::ndk::ICInterface::defineClass(INestedService::ICallback::descriptor, _aidl_android_aidl_tests_nested_INestedService_ICallback_onTransact, _g_aidl_android_aidl_tests_nested_INestedService_ICallback_clazz_names, 1);
+static AIBinder_Class* get_g_aidl_android_aidl_tests_nested_INestedService_ICallback_clazz() {
+  static const char* get_g_aidl_android_aidl_tests_nested_INestedService_ICallback_clazz_names[] = {
+    "done",
+  };
+  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(INestedService::ICallback::descriptor, _aidl_android_aidl_tests_nested_INestedService_ICallback_onTransact, get_g_aidl_android_aidl_tests_nested_INestedService_ICallback_clazz_names, 1);
+  return clazz;
+}
 
 INestedService::BpCallback::BpCallback(const ::ndk::SpAIBinder& binder) : BpCInterface(binder) {}
 INestedService::BpCallback::~BpCallback() {}
@@ -341,10 +324,6 @@ INestedService::BpCallback::~BpCallback() {}
     | static_cast<int>(FLAG_PRIVATE_LOCAL)
     #endif  // BINDER_STABILITY_SUPPORT
     );
-  if (_aidl_ret_status == STATUS_UNKNOWN_TRANSACTION && ICallback::getDefaultImpl()) {
-    _aidl_status = ICallback::getDefaultImpl()->done(in_status);
-    goto _aidl_status_return;
-  }
   if (_aidl_ret_status != STATUS_OK) goto _aidl_error;
 
   _aidl_ret_status = AParcel_readStatusHeader(_aidl_out.get(), _aidl_status.getR());
@@ -360,7 +339,7 @@ INestedService::BpCallback::~BpCallback() {}
 INestedService::BnCallback::BnCallback() {}
 INestedService::BnCallback::~BnCallback() {}
 ::ndk::SpAIBinder INestedService::BnCallback::createBinder() {
-  AIBinder* binder = AIBinder_new(_g_aidl_android_aidl_tests_nested_INestedService_ICallback_clazz, static_cast<void*>(this));
+  AIBinder* binder = AIBinder_new(get_g_aidl_android_aidl_tests_nested_INestedService_ICallback_clazz(), static_cast<void*>(this));
   #ifdef BINDER_STABILITY_SUPPORT
   AIBinder_markCompilationUnitStability(binder);
   #endif  // BINDER_STABILITY_SUPPORT
@@ -373,7 +352,7 @@ INestedService::ICallback::~ICallback() {}
 
 
 std::shared_ptr<INestedService::ICallback> INestedService::ICallback::fromBinder(const ::ndk::SpAIBinder& binder) {
-  if (!AIBinder_associateClass(binder.get(), _g_aidl_android_aidl_tests_nested_INestedService_ICallback_clazz)) {
+  if (!AIBinder_associateClass(binder.get(), get_g_aidl_android_aidl_tests_nested_INestedService_ICallback_clazz())) {
     #if __ANDROID_API__ >= 31
     const AIBinder_Class* originalClass = AIBinder_getClass(binder.get());
     if (originalClass == nullptr) return nullptr;
@@ -400,21 +379,6 @@ binder_status_t INestedService::ICallback::readFromParcel(const AParcel* parcel,
   *instance = ICallback::fromBinder(binder);
   return STATUS_OK;
 }
-bool INestedService::ICallback::setDefaultImpl(const std::shared_ptr<ICallback>& impl) {
-  // Only one user of this interface can use this function
-  // at a time. This is a heuristic to detect if two different
-  // users in the same process use this function.
-  assert(!ICallback::default_impl);
-  if (impl) {
-    ICallback::default_impl = impl;
-    return true;
-  }
-  return false;
-}
-const std::shared_ptr<INestedService::ICallback>& INestedService::ICallback::getDefaultImpl() {
-  return ICallback::default_impl;
-}
-std::shared_ptr<INestedService::ICallback> INestedService::ICallback::default_impl = nullptr;
 ::ndk::ScopedAStatus INestedService::ICallbackDefault::done(::aidl::android::aidl::tests::nested::ParcelableWithNested::Status /*in_status*/) {
   ::ndk::ScopedAStatus _aidl_status;
   _aidl_status.set(AStatus_fromStatus(STATUS_UNKNOWN_TRANSACTION));

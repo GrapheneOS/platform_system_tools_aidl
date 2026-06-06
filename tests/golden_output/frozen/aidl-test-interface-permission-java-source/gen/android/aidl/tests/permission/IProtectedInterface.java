@@ -36,8 +36,8 @@ public interface IProtectedInterface extends android.os.IInterface
       }
       mEnforcer = enforcer;
     }
-    @Deprecated
     /** Default constructor. */
+    @Deprecated
     public Stub() {
       this(android.os.PermissionEnforcer.fromContext(
          android.app.ActivityThread.currentSystemContext()));
@@ -87,13 +87,8 @@ public interface IProtectedInterface extends android.os.IInterface
     }
     @Override public boolean onTransact(int code, android.os.Parcel data, android.os.Parcel reply, int flags) throws android.os.RemoteException
     {
-      java.lang.String descriptor = DESCRIPTOR;
       if (code >= android.os.IBinder.FIRST_CALL_TRANSACTION && code <= android.os.IBinder.LAST_CALL_TRANSACTION) {
-        data.enforceInterface(descriptor);
-      }
-      if (code == INTERFACE_TRANSACTION) {
-        reply.writeString(descriptor);
-        return true;
+        data.enforceInterface(DESCRIPTOR);
       }
       switch (code)
       {
@@ -116,7 +111,7 @@ public interface IProtectedInterface extends android.os.IInterface
       }
       return true;
     }
-    private static class Proxy implements android.aidl.tests.permission.IProtectedInterface
+    private static final class Proxy implements android.aidl.tests.permission.IProtectedInterface
     {
       private android.os.IBinder mRemote;
       Proxy(android.os.IBinder remote)
@@ -127,7 +122,7 @@ public interface IProtectedInterface extends android.os.IInterface
       {
         return mRemote;
       }
-      public java.lang.String getInterfaceDescriptor()
+      public final java.lang.String getInterfaceDescriptor()
       {
         return DESCRIPTOR;
       }
@@ -169,11 +164,6 @@ public interface IProtectedInterface extends android.os.IInterface
     /** Helper method to enforce permissions for Method2 */
     protected void Method2_enforcePermission() throws SecurityException {
       mEnforcer.enforcePermission(android.Manifest.permission.ACCESS_FINE_LOCATION, getCallingPid(), getCallingUid());
-    }
-    /** @hide */
-    public int getMaxTransactionId()
-    {
-      return 1;
     }
   }
   /** @hide */

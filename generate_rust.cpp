@@ -189,8 +189,7 @@ string BuildMethod(const AidlMethod& method, const AidlTypenames& typenames,
 
 void GenerateClientMethodHelpers(CodeWriter& out, const AidlInterface& iface,
                                  const AidlMethod& method, const AidlTypenames& typenames,
-                                 const Options& options, const std::string& default_trait_name,
-                                 bool is_vintf_stability) {
+                                 const Options& options, bool is_vintf_stability) {
   string parameters = "&self";
   vector<string> lifetimes;
   for (const std::unique_ptr<AidlArgument>& arg : method.GetArguments()) {
@@ -239,28 +238,10 @@ void GenerateClientMethodHelpers(CodeWriter& out, const AidlInterface& iface,
   auto return_type =
       RustNameOf(method.GetType(), typenames, StorageMode::VALUE, is_vintf_stability);
   out << "fn read_response_" + method.GetName() + "(" + parameters +
-             ", _aidl_reply: std::result::Result<binder::binder_impl::Parcel, "
+             ", _aidl_reply: core::result::Result<binder::binder_impl::Parcel, "
              "binder::StatusCode>) -> binder::Result<" +
              return_type + "> {\n";
   out.Indent();
-
-  // Check for UNKNOWN_TRANSACTION and call the default impl
-  if (method.IsUserDefined()) {
-    string default_args;
-    for (const std::unique_ptr<AidlArgument>& arg : method.GetArguments()) {
-      if (!default_args.empty()) {
-        default_args += ", ";
-      }
-      default_args += kArgumentPrefix;
-      default_args += arg->GetName();
-    }
-    out << "if let Err(binder::StatusCode::UNKNOWN_TRANSACTION) = _aidl_reply {\n";
-    out << "  if let Some(_aidl_default_impl) = <Self as " << default_trait_name
-        << ">::getDefaultImpl() {\n";
-    out << "    return _aidl_default_impl.r#" << method.GetName() << "(" << default_args << ");\n";
-    out << "  }\n";
-    out << "}\n";
-  }
 
   // Return all other errors
   out << "let _aidl_reply = _aidl_reply?;\n";
@@ -279,11 +260,14 @@ void GenerateClientMethodHelpers(CodeWriter& out, const AidlInterface& iface,
       return_val = "_aidl_return";
 
       if (!method.IsUserDefined()) {
-        if (method.GetName() == kGetInterfaceVersion && options.Version() > 0) {
-          out << "self.cached_version.store(_aidl_return, std::sync::atomic::Ordering::Relaxed);\n";
+        if (method.GetName() == kGetInterfaceVersion && (iface.Version(options).has_value())) {
+          out << "self.cached_version.store(_aidl_return, core::sync::atomic::Ordering::Relaxed);\n";
         }
         if (method.GetName() == kGetInterfaceHash && !options.Hash().empty()) {
-          out << "*self.cached_hash.lock().unwrap() = Some(_aidl_return.clone());\n";
+          out << "{\n";
+          out << "  let mut _aidl_hash_lock = binder::binder_impl::panic_if_poisoned!(self.cached_hash.lock());\n";
+          out << "  *_aidl_hash_lock = Some(_aidl_return.clone());\n";
+          out << "}\n";
         }
       }
     }
@@ -308,28 +292,28 @@ void GenerateClientMethod(CodeWriter& out, const AidlInterface& iface, const Aid
   out.Indent();
 
   if (!method.IsUserDefined()) {
-    if (method.GetName() == kGetInterfaceVersion && options.Version() > 0) {
+    if (method.GetName() == kGetInterfaceVersion && (iface.Version(options).has_value())) {
       // Check if the version is in the cache
       out << "let _aidl_version = "
-             "self.cached_version.load(std::sync::atomic::Ordering::Relaxed);\n";
+             "self.cached_version.load(core::sync::atomic::Ordering::Relaxed);\n";
       switch (kind) {
         case MethodKind::NORMAL:
         case MethodKind::ASYNC:
           out << "if _aidl_version != -1 { return Ok(_aidl_version); }\n";
           break;
         case MethodKind::BOXED_FUTURE:
-          out << "if _aidl_version != -1 { return Box::pin(std::future::ready(Ok(_aidl_version))); "
+          out << "if _aidl_version != -1 { return Box::pin(core::future::ready(Ok(_aidl_version))); "
                  "}\n";
           break;
         case MethodKind::READY_FUTURE:
-          out << "if _aidl_version != -1 { return std::future::ready(Ok(_aidl_version)); }\n";
+          out << "if _aidl_version != -1 { return core::future::ready(Ok(_aidl_version)); }\n";
           break;
       }
     }
 
     if (method.GetName() == kGetInterfaceHash && !options.Hash().empty()) {
       out << "{\n";
-      out << "  let _aidl_hash_lock = self.cached_hash.lock().unwrap();\n";
+      out << "  let _aidl_hash_lock = binder::binder_impl::panic_if_poisoned!(self.cached_hash.lock());\n";
       out << "  if let Some(ref _aidl_hash) = *_aidl_hash_lock {\n";
       switch (kind) {
         case MethodKind::NORMAL:
@@ -337,10 +321,10 @@ void GenerateClientMethod(CodeWriter& out, const AidlInterface& iface, const Aid
           out << "    return Ok(_aidl_hash.clone());\n";
           break;
         case MethodKind::BOXED_FUTURE:
-          out << "    return Box::pin(std::future::ready(Ok(_aidl_hash.clone())));\n";
+          out << "    return Box::pin(core::future::ready(Ok(_aidl_hash.clone())));\n";
           break;
         case MethodKind::READY_FUTURE:
-          out << "    return std::future::ready(Ok(_aidl_hash.clone()));\n";
+          out << "    return core::future::ready(Ok(_aidl_hash.clone()));\n";
           break;
       }
       out << "  }\n";
@@ -390,7 +374,7 @@ void GenerateClientMethod(CodeWriter& out, const AidlInterface& iface, const Aid
           method.IsUserDefined()) {
         out << "if (true) {\n";
         out << " return "
-               "std::future::ready(Err(binder::Status::from(binder::StatusCode::UNKNOWN_"
+               "core::future::ready(Err(binder::Status::from(binder::StatusCode::UNKNOWN_"
                "TRANSACTION)));\n";
         out << "} else {\n";
         out.Indent();
@@ -400,14 +384,14 @@ void GenerateClientMethod(CodeWriter& out, const AidlInterface& iface, const Aid
                  build_parcel_args + ") {\n";
       out.Indent();
       out << "Ok(_aidl_data) => _aidl_data,\n";
-      out << "Err(err) => return std::future::ready(Err(err)),\n";
+      out << "Err(err) => return core::future::ready(Err(err)),\n";
       out.Dedent();
       out << "};\n";
       // Submit transaction.
       out << "let _aidl_reply = self.binder.submit_transact(transactions::r#" << method.GetName()
           << ", _aidl_data, " << transact_flags << ");\n";
       // Deserialize response.
-      out << "std::future::ready(self.read_response_" + method.GetName() + "(" +
+      out << "core::future::ready(self.read_response_" + method.GetName() + "(" +
                  read_response_args + "))\n";
       break;
     case MethodKind::BOXED_FUTURE:
@@ -415,7 +399,7 @@ void GenerateClientMethod(CodeWriter& out, const AidlInterface& iface, const Aid
           method.IsUserDefined()) {
         out << "if (true) {\n";
         out << " return "
-               "Box::pin(std::future::ready(Err(binder::Status::from(binder::StatusCode::UNKNOWN_"
+               "Box::pin(core::future::ready(Err(binder::Status::from(binder::StatusCode::UNKNOWN_"
                "TRANSACTION))));\n";
         out << "} else {\n";
         out.Indent();
@@ -425,7 +409,7 @@ void GenerateClientMethod(CodeWriter& out, const AidlInterface& iface, const Aid
                  build_parcel_args + ") {\n";
       out.Indent();
       out << "Ok(_aidl_data) => _aidl_data,\n";
-      out << "Err(err) => return Box::pin(std::future::ready(Err(err))),\n";
+      out << "Err(err) => return Box::pin(core::future::ready(Err(err))),\n";
       out.Dedent();
       out << "};\n";
       // Submit transaction.
@@ -574,7 +558,7 @@ void GenerateServerItems(CodeWriter& out, const AidlInterface* iface,
       << ", "
          "_aidl_code: binder::binder_impl::TransactionCode, "
          "_aidl_data: &binder::binder_impl::BorrowedParcel<'_>, "
-         "_aidl_reply: &mut binder::binder_impl::BorrowedParcel<'_>) -> std::result::Result<(), "
+         "_aidl_reply: &mut binder::binder_impl::BorrowedParcel<'_>) -> core::result::Result<(), "
          "binder::StatusCode> "
          "{\n";
   out.Indent();
@@ -631,6 +615,7 @@ void GenerateRustInterface(CodeWriter* code_writer, const AidlInterface* iface,
   *code_writer << "#![allow(non_snake_case)]\n";
   // Import IBinderInternal for transact()
   *code_writer << "#[allow(unused_imports)] use binder::binder_impl::IBinderInternal;\n";
+  *code_writer << "use alloc::boxed::Box;\n";
   *code_writer << "#[cfg(any(android_vndk, not(android_ndk)))]\n";
   *code_writer << "const FLAG_PRIVATE_LOCAL: binder::binder_impl::TransactionFlags = "
                   "binder::binder_impl::FLAG_PRIVATE_LOCAL;\n";
@@ -643,6 +628,13 @@ void GenerateRustInterface(CodeWriter* code_writer, const AidlInterface* iface,
   auto client_name = ClassName(*iface, cpp::ClassNames::CLIENT);
   auto server_name = ClassName(*iface, cpp::ClassNames::SERVER);
   *code_writer << "use binder::declare_binder_interface;\n";
+
+  // Generate function names array which will be used to convert the transaction to function names
+  vector<std::string> functionNames;
+  if (options.GenTraces()) {
+    functionNames = GetFunctionNames(*iface);
+  }
+
   *code_writer << "declare_binder_interface! {\n";
   code_writer->Indent();
   *code_writer << trait_name << "[\"" << iface->GetDescriptor() << "\"] {\n";
@@ -650,17 +642,16 @@ void GenerateRustInterface(CodeWriter* code_writer, const AidlInterface* iface,
   *code_writer << "native: " << server_name << "(on_transact),\n";
   *code_writer << "proxy: " << client_name << " {\n";
   code_writer->Indent();
-  if (options.Version() > 0) {
+  if (iface->Version(options).has_value()) {
     string comma = options.Hash().empty() ? "" : ",";
     *code_writer << "cached_version: "
-                    "std::sync::atomic::AtomicI32 = "
-                    "std::sync::atomic::AtomicI32::new(-1)"
+                    "core::sync::atomic::AtomicI32 = "
+                    "core::sync::atomic::AtomicI32::new(-1)"
                  << comma << "\n";
   }
   if (!options.Hash().empty()) {
-    *code_writer << "cached_hash: "
-                    "std::sync::Mutex<Option<String>> = "
-                    "std::sync::Mutex::new(None)\n";
+    *code_writer << "cached_hash: binder::binder_impl::Mutex<Option<alloc::string::String>> = "
+                    "binder::binder_impl::Mutex::new(None)\n";
   }
   code_writer->Dedent();
   *code_writer << "},\n";
@@ -668,6 +659,18 @@ void GenerateRustInterface(CodeWriter* code_writer, const AidlInterface* iface,
   if (iface->IsVintfStability()) {
     *code_writer << "stability: binder::binder_impl::Stability::Vintf,\n";
   }
+
+  // declare_binder_interface can select a variant based on the parameters provided
+  if (!functionNames.empty()) {
+    *code_writer << "functionNames : [\n";
+    code_writer->Indent();
+    for (const auto& method : functionNames) {
+      *code_writer << "c\"" << method << "\",\n";
+    }
+    code_writer->Dedent();
+    *code_writer << "],\n";
+  }
+
   code_writer->Dedent();
   *code_writer << "}\n";
   code_writer->Dedent();
@@ -692,7 +695,7 @@ void GenerateRustInterface(CodeWriter* code_writer, const AidlInterface* iface,
       // Generate default implementations for meta methods
       *code_writer << BuildMethod(*method, typenames, iface->IsVintfStability()) << " {\n";
       code_writer->Indent();
-      if (method->GetName() == kGetInterfaceVersion && options.Version() > 0) {
+      if (method->GetName() == kGetInterfaceVersion && (iface->Version(options).has_value())) {
         *code_writer << "Ok(VERSION)\n";
       } else if (method->GetName() == kGetInterfaceHash && !options.Hash().empty()) {
         *code_writer << "Ok(HASH.into())\n";
@@ -702,17 +705,6 @@ void GenerateRustInterface(CodeWriter* code_writer, const AidlInterface* iface,
     }
   }
 
-  // Emit the default implementation code inside the trait
-  auto default_trait_name = ClassName(*iface, cpp::ClassNames::DEFAULT_IMPL);
-  auto default_ref_name = default_trait_name + "Ref";
-  *code_writer << "fn getDefaultImpl()"
-               << " -> " << default_ref_name << " where Self: Sized {\n";
-  *code_writer << "  DEFAULT_IMPL.lock().unwrap().clone()\n";
-  *code_writer << "}\n";
-  *code_writer << "fn setDefaultImpl(d: " << default_ref_name << ")"
-               << " -> " << default_ref_name << " where Self: Sized {\n";
-  *code_writer << "  std::mem::replace(&mut *DEFAULT_IMPL.lock().unwrap(), d)\n";
-  *code_writer << "}\n";
   *code_writer << "fn try_as_async_server<'a>(&'a self) -> Option<&'a (dyn "
                << trait_name_async_server << " + Send + Sync)> {\n";
   *code_writer << "  None\n";
@@ -746,7 +738,7 @@ void GenerateRustInterface(CodeWriter* code_writer, const AidlInterface* iface,
                                   MethodKind::BOXED_FUTURE)
                    << " {\n";
       code_writer->Indent();
-      if (method->GetName() == kGetInterfaceVersion && options.Version() > 0) {
+      if (method->GetName() == kGetInterfaceVersion && (iface->Version(options).has_value())) {
         *code_writer << "Box::pin(async move { Ok(VERSION) })\n";
       } else if (method->GetName() == kGetInterfaceHash && !options.Hash().empty()) {
         *code_writer << "Box::pin(async move { Ok(HASH.into()) })\n";
@@ -803,10 +795,11 @@ void GenerateRustInterface(CodeWriter* code_writer, const AidlInterface* iface,
                   "Send + Sync + 'static {\n";
   code_writer->Indent();
   *code_writer << "fn as_binder(&self) -> binder::SpIBinder { self._inner.as_binder() }\n";
+  *code_writer << "#[cfg(feature = \"std\")]\n";
   *code_writer
       << "fn dump(&self, _writer: &mut dyn std::io::Write, _args: "
          "&[&std::ffi::CStr]) -> "
-         "std::result::Result<(), binder::StatusCode> { self._inner.dump(_writer, _args) }\n";
+         "core::result::Result<(), binder::StatusCode> { self._inner.dump(_writer, _args) }\n";
   code_writer->Dedent();
   *code_writer << "}\n";
   *code_writer << "impl<T, R> " << trait_name << " for Wrapper<T, R>\n";
@@ -903,24 +896,6 @@ void GenerateRustInterface(CodeWriter* code_writer, const AidlInterface* iface,
   code_writer->Dedent();
   *code_writer << "}\n";
 
-  // Emit the default trait
-  *code_writer << "pub trait " << default_trait_name << ": Send + Sync {\n";
-  code_writer->Indent();
-  for (const auto& method : iface->GetMethods()) {
-    if (!method->IsUserDefined()) {
-      continue;
-    }
-
-    // Generate the default method
-    *code_writer << BuildMethod(*method, typenames, iface->IsVintfStability()) << " {\n";
-    code_writer->Indent();
-    *code_writer << "Err(binder::StatusCode::UNKNOWN_TRANSACTION.into())\n";
-    code_writer->Dedent();
-    *code_writer << "}\n";
-  }
-  code_writer->Dedent();
-  *code_writer << "}\n";
-
   // Generate the transaction code constants
   // The constants get their own sub-module to avoid conflicts
   *code_writer << "pub mod transactions {\n";
@@ -935,12 +910,6 @@ void GenerateRustInterface(CodeWriter* code_writer, const AidlInterface* iface,
   code_writer->Dedent();
   *code_writer << "}\n";
 
-  // Emit the default implementation code outside the trait
-  *code_writer << "pub type " << default_ref_name << " = Option<std::sync::Arc<dyn "
-               << default_trait_name << ">>;\n";
-  *code_writer << "static DEFAULT_IMPL: std::sync::Mutex<" << default_ref_name
-               << "> = std::sync::Mutex::new(None);\n";
-
   // Emit the interface constants
   GenerateConstantDeclarations(*code_writer, *iface, typenames);
 
@@ -948,14 +917,14 @@ void GenerateRustInterface(CodeWriter* code_writer, const AidlInterface* iface,
   // These need to be top-level item constants instead of associated consts
   // because the latter are incompatible with trait objects, see
   // https://doc.rust-lang.org/reference/items/traits.html#object-safety
-  if (options.Version() > 0) {
+  if (auto ver = iface->Version(options); ver.has_value()) {
+    std::string version = std::to_string(ver.value());
     if (options.IsLatestUnfrozenVersion()) {
       *code_writer << kDowngradeComment;
       *code_writer << "pub const VERSION: i32 = if true {"
-                   << std::to_string(options.PreviousVersion()) << "} else {"
-                   << std::to_string(options.Version()) << "};\n";
+                   << std::to_string(options.PreviousVersion()) << "} else {" << version << "};\n";
     } else {
-      *code_writer << "pub const VERSION: i32 = " << std::to_string(options.Version()) << ";\n";
+      *code_writer << "pub const VERSION: i32 = " << version << ";\n";
     }
   }
   if (!options.Hash().empty() || options.IsLatestUnfrozenVersion()) {
@@ -974,7 +943,7 @@ void GenerateRustInterface(CodeWriter* code_writer, const AidlInterface* iface,
   *code_writer << "impl " << client_name << " {\n";
   code_writer->Indent();
   for (const auto& method : iface->GetMethods()) {
-    GenerateClientMethodHelpers(*code_writer, *iface, *method, typenames, options, trait_name,
+    GenerateClientMethodHelpers(*code_writer, *iface, *method, typenames, options,
                                 iface->IsVintfStability());
   }
   code_writer->Dedent();
@@ -1019,26 +988,34 @@ std::set<std::string> FreeParams(const AidlStructuredParcelable* parcel) {
   if (!parcel->IsGeneric()) {
     return std::set<std::string>();
   }
-  auto typeParams = parcel->GetTypeParameters();
-  std::set<std::string> unusedParams(typeParams.begin(), typeParams.end());
+  const auto& typeParams = parcel->GetTypeParameters();
+  std::set<std::string> unusedParams;
+  for (const auto& param : typeParams) {
+    unusedParams.insert(param->GetName());
+  }
   for (const auto& variable : parcel->GetFields()) {
     RemoveUsed(&unusedParams, variable->GetType());
   }
   return unusedParams;
 }
 
-void WriteParams(CodeWriter& out, const AidlParameterizable<std::string>* parcel,
+void WriteParams(CodeWriter& out, const AidlParameterizable<std::unique_ptr<AidlTypeParam>>* parcel,
                  std::string extra) {
-  if (parcel->IsGeneric()) {
-    out << "<";
-    for (const auto& param : parcel->GetTypeParameters()) {
-      out << param << extra << ",";
-    }
-    out << ">";
+  AIDL_FATAL_IF(!parcel, AIDL_LOCATION_HERE) << "parcel must not be null";
+  if (!parcel->IsGeneric()) {
+    return;
   }
+  out << "<";
+  std::vector<std::string> params;
+  for (const auto& param : parcel->GetTypeParameters()) {
+    params.push_back(param->GetName() + extra);
+  }
+  out << Join(params, ", ");
+  out << ">";
 }
 
-void WriteParams(CodeWriter& out, const AidlParameterizable<std::string>* parcel) {
+void WriteParams(CodeWriter& out,
+                 const AidlParameterizable<std::unique_ptr<AidlTypeParam>>* parcel) {
   WriteParams(out, parcel, "");
 }
 
@@ -1061,7 +1038,8 @@ static void GeneratePaddingField(CodeWriter& out, const std::string& field_type,
 void GenerateParcelBody(CodeWriter& out, const AidlStructuredParcelable* parcel,
                         const AidlTypenames& typenames) {
   GenerateDeprecated(out, *parcel);
-  auto parcelable_alignment = cpp::AlignmentOfDefinedType(*parcel, typenames);
+  auto parcelable_alignment =
+      cpp::AlignmentOfDefinedType(*parcel, typenames, Options::Language::RUST);
   if (parcelable_alignment || parcel->IsFixedSize()) {
     AIDL_FATAL_IF(!parcel->IsFixedSize(), parcel);
     AIDL_FATAL_IF(parcelable_alignment == std::nullopt, parcel);
@@ -1090,17 +1068,17 @@ void GenerateParcelBody(CodeWriter& out, const AidlStructuredParcelable* parcel,
       if (parcel->IsFixedSize()) {
         GeneratePaddingField(out, field_type, struct_size, padding_index, "u8");
 
-        auto alignment = cpp::AlignmentOf(var_type, typenames);
+        auto alignment = cpp::AlignmentOf(var_type, typenames, Options::Language::RUST);
         AIDL_FATAL_IF(alignment == std::nullopt, var_type);
         struct_size = cpp::AlignTo(struct_size, *alignment);
-        auto var_size = cpp::SizeOf(var_type, typenames);
+        auto var_size = cpp::SizeOf(var_type, typenames, Options::Language::RUST);
         AIDL_FATAL_IF(var_size == std::nullopt, var_type);
         struct_size += *var_size;
       }
       out << "pub r#" << variable->GetName() << ": " << field_type << ",\n";
     }
     for (const auto& unused_param : FreeParams(parcel)) {
-      out << "_phantom_" << unused_param << ": std::marker::PhantomData<" << unused_param << ">,\n";
+      out << "_phantom_" << unused_param << ": core::marker::PhantomData<" << unused_param << ">,\n";
     }
   }
   out.Dedent();
@@ -1110,32 +1088,33 @@ void GenerateParcelBody(CodeWriter& out, const AidlStructuredParcelable* parcel,
     for (const auto& variable : fields) {
       const auto& var_type = variable->GetType();
       // Assert the offset of each field within the struct
-      auto alignment = cpp::AlignmentOf(var_type, typenames);
+      auto alignment = cpp::AlignmentOf(var_type, typenames, Options::Language::RUST);
       AIDL_FATAL_IF(alignment == std::nullopt, var_type);
       variable_offset = cpp::AlignTo(variable_offset, *alignment);
-      out << "static_assertions::const_assert_eq!(std::mem::offset_of!(" << parcel->GetName()
+      out << "static_assertions::const_assert_eq!(core::mem::offset_of!(" << parcel->GetName()
           << ", r#" << variable->GetName() << "), " << std::to_string(variable_offset) << ");\n";
 
       // Assert the size of each field
-      auto variable_size = cpp::SizeOf(var_type, typenames);
+      auto variable_size = cpp::SizeOf(var_type, typenames, Options::Language::RUST);
       AIDL_FATAL_IF(variable_size == std::nullopt, var_type);
       std::string rust_type = RustNameOf(var_type, typenames, StorageMode::PARCELABLE_FIELD,
                                          parcel->IsVintfStability());
-      out << "static_assertions::const_assert_eq!(std::mem::size_of::<" << rust_type << ">(), "
+      out << "static_assertions::const_assert_eq!(core::mem::size_of::<" << rust_type << ">(), "
           << std::to_string(*variable_size) << ");\n";
 
       variable_offset += *variable_size;
     }
     // Assert the alignment of the struct
-    auto parcelable_alignment = cpp::AlignmentOfDefinedType(*parcel, typenames);
+    auto parcelable_alignment =
+        cpp::AlignmentOfDefinedType(*parcel, typenames, Options::Language::RUST);
     AIDL_FATAL_IF(parcelable_alignment == std::nullopt, *parcel);
-    out << "static_assertions::const_assert_eq!(std::mem::align_of::<" << parcel->GetName()
+    out << "static_assertions::const_assert_eq!(core::mem::align_of::<" << parcel->GetName()
         << ">(), " << std::to_string(*parcelable_alignment) << ");\n";
 
     // Assert the size of the struct
-    auto parcelable_size = cpp::SizeOfDefinedType(*parcel, typenames);
+    auto parcelable_size = cpp::SizeOfDefinedType(*parcel, typenames, Options::Language::RUST);
     AIDL_FATAL_IF(parcelable_size == std::nullopt, *parcel);
-    out << "static_assertions::const_assert_eq!(std::mem::size_of::<" << parcel->GetName()
+    out << "static_assertions::const_assert_eq!(core::mem::size_of::<" << parcel->GetName()
         << ">(), " << std::to_string(*parcelable_size) << ");\n";
   }
 }
@@ -1166,11 +1145,11 @@ void GenerateParcelDefault(CodeWriter& out, const AidlStructuredParcelable* parc
                                      parcel->IsVintfStability());
         GeneratePaddingField(out, field_type, struct_size, padding_index, "0");
 
-        auto alignment = cpp::AlignmentOf(var_type, typenames);
+        auto alignment = cpp::AlignmentOf(var_type, typenames, Options::Language::RUST);
         AIDL_FATAL_IF(alignment == std::nullopt, var_type);
         struct_size = cpp::AlignTo(struct_size, *alignment);
 
-        auto var_size = cpp::SizeOf(var_type, typenames);
+        auto var_size = cpp::SizeOf(var_type, typenames, Options::Language::RUST);
         AIDL_FATAL_IF(var_size == std::nullopt, var_type);
         struct_size += *var_size;
       }
@@ -1259,13 +1238,16 @@ void GenerateParcelDeserializeBody(CodeWriter& out, const AidlStructuredParcelab
 void GenerateParcelBody(CodeWriter& out, const AidlUnionDecl* parcel,
                         const AidlTypenames& typenames) {
   GenerateDeprecated(out, *parcel);
-  auto alignment = cpp::AlignmentOfDefinedType(*parcel, typenames);
+  auto alignment = cpp::AlignmentOfDefinedType(*parcel, typenames, Options::Language::RUST);
   if (parcel->IsFixedSize()) {
     AIDL_FATAL_IF(alignment == std::nullopt, *parcel);
     auto tag = std::to_string(*alignment * 8);
     // This repr may use a tag larger than u8 to make sure the tag padding takes into account that
-    // the overall alignment is computed as if i64/f64 were always 8-byte aligned
-    out << "#[repr(C, u" << tag << ", align(" << std::to_string(*alignment) << "))]\n";
+    // the overall alignment is computed as if i64/f64 were always 8-byte aligned.
+    //
+    // The `#[repr(Int)]` attribute is sufficient here for a stable ABI
+    // (per https://doc.rust-lang.org/reference/type-layout.html#primitive-representations).
+    out << "#[repr(u" << tag << ", align(" << std::to_string(*alignment) << "))]\n";
   }
   out << "pub enum r#" << parcel->GetName() << " {\n";
   out.Indent();
@@ -1278,25 +1260,49 @@ void GenerateParcelBody(CodeWriter& out, const AidlUnionDecl* parcel,
   out.Dedent();
   out << "}\n";
   if (parcel->IsFixedSize()) {
+    out << "impl";
+    WriteParams(out, parcel);
+    out << " r#" << parcel->GetName();
+    WriteParams(out, parcel);
+    out << " {\n";
+    out.Indent();
+    out << "#[inline(always)]\n";
+    out << "pub const fn tag(&self) -> Tag::Tag {\n";
+    out.Indent();
+    out << "// SAFETY: The first byte of a union is the tag.\n";
+    out << "// All bitpatterns are valid for `Tag`.\n";
+    out << "unsafe { core::mem::transmute_copy::<Self, Tag::Tag>(self) }\n";
+    out.Dedent();
+    out << "}\n";
+    out.Dedent();
+    out << "}\n";
+
     for (const auto& variable : parcel->GetFields()) {
       const auto& var_type = variable->GetType();
       std::string rust_type = RustNameOf(var_type, typenames, StorageMode::PARCELABLE_FIELD,
                                          parcel->IsVintfStability());
       // Assert the size of each enum variant's payload
-      auto variable_size = cpp::SizeOf(var_type, typenames);
+      auto variable_size = cpp::SizeOf(var_type, typenames, Options::Language::RUST);
       AIDL_FATAL_IF(variable_size == std::nullopt, var_type);
-      out << "static_assertions::const_assert_eq!(std::mem::size_of::<" << rust_type << ">(), "
+      out << "static_assertions::const_assert_eq!(core::mem::size_of::<" << rust_type << ">(), "
           << std::to_string(*variable_size) << ");\n";
+    }
+    for (const auto& variable : parcel->GetFields()) {
+      // Assert that the tag is the right tag.
+      out << "static_assertions::const_assert_eq!(" << parcel->GetName()
+          << "::" << variable->GetCapitalizedName()
+          << "(unsafe { core::mem::zeroed() }).tag().get(), Tag::Tag::r#"
+          << variable->GetName() << ".get());\n";
     }
     // Assert the alignment of the enum
     AIDL_FATAL_IF(alignment == std::nullopt, *parcel);
-    out << "static_assertions::const_assert_eq!(std::mem::align_of::<" << parcel->GetName()
+    out << "static_assertions::const_assert_eq!(core::mem::align_of::<" << parcel->GetName()
         << ">(), " << std::to_string(*alignment) << ");\n";
 
     // Assert the size of the enum, taking into the tag and its padding into account
-    auto union_size = cpp::SizeOfDefinedType(*parcel, typenames);
+    auto union_size = cpp::SizeOfDefinedType(*parcel, typenames, Options::Language::RUST);
     AIDL_FATAL_IF(union_size == std::nullopt, *parcel);
-    out << "static_assertions::const_assert_eq!(std::mem::size_of::<" << parcel->GetName()
+    out << "static_assertions::const_assert_eq!(core::mem::size_of::<" << parcel->GetName()
         << ">(), " << std::to_string(*union_size) << ");\n";
   }
 }
@@ -1413,7 +1419,7 @@ void GenerateParcelableTrait(CodeWriter& out, const ParcelableType* parcel,
   out.Indent();
 
   out << "fn write_to_parcel(&self, "
-         "parcel: &mut binder::binder_impl::BorrowedParcel) -> std::result::Result<(), "
+         "parcel: &mut binder::binder_impl::BorrowedParcel) -> core::result::Result<(), "
          "binder::StatusCode> "
          "{\n";
   out.Indent();
@@ -1422,7 +1428,7 @@ void GenerateParcelableTrait(CodeWriter& out, const ParcelableType* parcel,
   out << "}\n";
 
   out << "fn read_from_parcel(&mut self, "
-         "parcel: &binder::binder_impl::BorrowedParcel) -> std::result::Result<(), "
+         "parcel: &binder::binder_impl::BorrowedParcel) -> core::result::Result<(), "
          "binder::StatusCode> {\n";
   out.Indent();
   GenerateParcelDeserializeBody(out, parcel, typenames);
@@ -1461,6 +1467,107 @@ void GenerateMetadataTrait(CodeWriter& out, const ParcelableType* parcel) {
   out << "}\n";
 }
 
+void GenerateWriteToTrait(CodeWriter& out, const AidlStructuredParcelable* parcel,
+                          const AidlTypenames&) {
+  if (!parcel->IsFixedSize()) {
+    return;
+  }
+
+  out << "impl";
+  WriteParams(out, parcel);
+  out << " binder::WriteTo for r#" << parcel->GetName();
+  WriteParams(out, parcel);
+  out << " {\n";
+  out.Indent();
+
+  for (const auto& method : {"write_to", "write_to_volatile"}) {
+    out << "#[inline]\n";
+    out << "unsafe fn " << method << "(&self, _target: *mut Self) {\n";
+    out.Indent();
+    out << "// SAFETY: We assume that `_target` points to a valid value"
+        << " of type `" << parcel->GetName() << "`\n"
+        << "// which implies that all of its fields are correctly aligned"
+        << " and have valid values.\n";
+    out << "unsafe {\n";
+    out.Indent();
+    for (const auto& variable : parcel->GetFields()) {
+      out << "binder::WriteTo::" << method << "(&self.r#" << variable->GetName()
+          << ", &raw mut (*_target).r#" << variable->GetName() << ");\n";
+    }
+    out.Dedent();
+    out << "}\n";
+    out.Dedent();
+    out << "}\n";
+  }
+
+  out.Dedent();
+  out << "}\n";
+}
+
+void GenerateWriteToTrait(CodeWriter& out, const AidlUnionDecl* parcel,
+                          const AidlTypenames& typenames) {
+  if (!parcel->IsFixedSize()) {
+    return;
+  }
+
+  out << "impl";
+  WriteParams(out, parcel);
+  out << " binder::WriteTo for r#" << parcel->GetName();
+  WriteParams(out, parcel);
+  out << " {\n";
+  out.Indent();
+
+  // The Tag enum is backed by i8 and might have padding bytes due to
+  // alignment of the union so write everything including the padding
+  // bytes by possibly upcasting it to tag_type
+  auto alignment = cpp::AlignmentOfDefinedType(*parcel, typenames, Options::Language::RUST);
+  AIDL_FATAL_IF(alignment == std::nullopt, *parcel);
+  std::string tag_type = "i" + std::to_string(*alignment * 8);
+  for (const auto& method : {"write_to", "write_to_volatile"}) {
+    // From the Rust reference:
+    //   The representation of a primitive representation enum is a `repr(C)` union of
+    //   `repr(C)` structs for each variant with a field. The first field of each struct in
+    //   the union is the primitive representation version of the enum with all fields removed
+    //   (“the tag”) and the remaining fields are the fields of that variant.
+    //
+    // This means that we can copy the tag from offset 0, then match on the
+    // actual variant and copy that separately.
+    out << "#[inline]\n";
+    out << "unsafe fn " << method << "(&self, target: *mut Self) {\n";
+    out.Indent();
+    out << "// SAFETY: Per the Rust reference, the tag is always at offset 0\n";
+    out << "// and matches the primitive type.\n";
+    out << "// We assume that `target` is a correctly aligned pointer.\n";
+    out << "unsafe { (" << tag_type << "::from(self.tag().get()))." << method
+        << "(target.cast()) };\n";
+    out << "match self {\n";
+    out.Indent();
+    for (const auto& variable : parcel->GetFields()) {
+      out << "Self::r#" << variable->GetCapitalizedName() << "(payload) => {\n";
+      out.Indent();
+      auto field_type = RustNameOf(variable->GetType(), typenames, StorageMode::PARCELABLE_FIELD,
+                                   parcel->IsVintfStability());
+      out << "let payload_ptr: *const " << field_type << " = core::ptr::from_ref(payload);\n";
+      out << "let self_ptr: *const Self = core::ptr::from_ref(self);\n";
+      out << "// SAFETY: `payload` is the data inside the current variant of `self`.\n";
+      out << "let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };\n";
+      out << "// SAFETY: If `target` is correctly aligned and valid,\n";
+      out << "// then `payload` should be as well.\n";
+      out << "unsafe { binder::WriteTo::" << method
+          << "(payload, target.byte_offset(offset).cast()) };\n";
+      out.Dedent();
+      out << "}\n";
+    }
+    out.Dedent();
+    out << "}\n";
+    out.Dedent();
+    out << "}\n";
+  }
+
+  out.Dedent();
+  out << "}\n";
+}
+
 template <typename ParcelableType>
 void GenerateRustParcel(CodeWriter* code_writer, const ParcelableType* parcel,
                         const AidlTypenames& typenames) {
@@ -1470,13 +1577,19 @@ void GenerateRustParcel(CodeWriter* code_writer, const ParcelableType* parcel,
   // ParcelFileDescriptor doesn't support any of the others because
   // it's a newtype over std::fs::File which only implements Debug
   derives.insert(derives.begin(), "Debug");
+  if (parcel->IsFixedSize()) {
+    derives.push_back("zerocopy::Immutable");
+    derives.push_back("zerocopy::TryFromBytes");
+  }
 
+  *code_writer << "use alloc::boxed::Box;\n";
   *code_writer << "#[derive(" << Join(derives, ", ") << ")]\n";
   GenerateParcelBody(*code_writer, parcel, typenames);
   GenerateConstantDeclarations(*code_writer, *parcel, typenames);
   GenerateParcelDefault(*code_writer, parcel, typenames);
   GenerateParcelableTrait(*code_writer, parcel, typenames);
   GenerateMetadataTrait(*code_writer, parcel);
+  GenerateWriteToTrait(*code_writer, parcel, typenames);
 }
 
 void GenerateRustEnumDeclaration(CodeWriter* code_writer, const AidlEnumDeclaration* enum_decl,
@@ -1491,11 +1604,12 @@ void GenerateRustEnumDeclaration(CodeWriter* code_writer, const AidlEnumDeclarat
   code_writer->Indent();
 
   GenerateDeprecated(*code_writer, *enum_decl);
-  auto alignment = cpp::AlignmentOf(aidl_backing_type, typenames);
+  auto alignment = cpp::AlignmentOf(aidl_backing_type, typenames, Options::Language::RUST);
   AIDL_FATAL_IF(alignment == std::nullopt, *enum_decl);
   // u64 is aligned to 4 bytes on x86 which may underalign the whole struct if it's the backing type
   // so we need to set the alignment manually as if u64 were aligned to 8 bytes.
-  *code_writer << "#[repr(C, align(" << std::to_string(*alignment) << "))]\n";
+  // There is no `#[repr(C)]` here because the macro includes it.
+  *code_writer << "#[repr(align(" << std::to_string(*alignment) << "))]\n";
   *code_writer << "r#" << enum_decl->GetName() << " : [" << backing_type << "; "
                << std::to_string(enum_decl->GetEnumerators().size()) << "] {\n";
   code_writer->Indent();

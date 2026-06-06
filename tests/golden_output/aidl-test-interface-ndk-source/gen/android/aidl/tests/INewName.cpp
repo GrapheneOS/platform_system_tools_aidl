@@ -1,6 +1,6 @@
 /*
  * This file is auto-generated.  DO NOT MODIFY.
- * Using: out/host/linux-x86/bin/aidl --lang=ndk -Weverything -Wno-missing-permission-annotation -Werror -t --min_sdk_version current --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging/android/aidl/tests/INewName.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/INewName.aidl
+ * Using: out/host/linux-x86/bin/aidl --lang=ndk -Weverything -Wno-missing-permission-annotation -Werror -t --min_sdk_version current -pout/soong/.intermediates/system/tools/aidl/aidl-fixedsize-transitive_interface/preprocessed.aidl --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging/android/aidl/tests/INewName.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/INewName.aidl
  *
  * DO NOT CHECK THIS FILE INTO A CODE TREE (e.g. git, etc..).
  * ALWAYS GENERATE THIS FILE FROM UPDATED AIDL COMPILER
@@ -43,10 +43,13 @@ static binder_status_t _aidl_android_aidl_tests_INewName_onTransact(AIBinder* _a
   return _aidl_ret_status;
 }
 
-static const char* _g_aidl_android_aidl_tests_INewName_clazz_names[] = {
-  "RealName",
-};
-static AIBinder_Class* _g_aidl_android_aidl_tests_INewName_clazz = ::ndk::ICInterface::defineClass(INewName::descriptor, _aidl_android_aidl_tests_INewName_onTransact, _g_aidl_android_aidl_tests_INewName_clazz_names, 1);
+static AIBinder_Class* get_g_aidl_android_aidl_tests_INewName_clazz() {
+  static const char* get_g_aidl_android_aidl_tests_INewName_clazz_names[] = {
+    "RealName",
+  };
+  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(INewName::descriptor, _aidl_android_aidl_tests_INewName_onTransact, get_g_aidl_android_aidl_tests_INewName_clazz_names, 1);
+  return clazz;
+}
 
 BpNewName::BpNewName(const ::ndk::SpAIBinder& binder) : BpCInterface(binder) {}
 BpNewName::~BpNewName() {}
@@ -70,10 +73,6 @@ BpNewName::~BpNewName() {}
     | static_cast<int>(FLAG_PRIVATE_LOCAL)
     #endif  // BINDER_STABILITY_SUPPORT
     );
-  if (_aidl_ret_status == STATUS_UNKNOWN_TRANSACTION && INewName::getDefaultImpl()) {
-    _aidl_status = INewName::getDefaultImpl()->RealName(_aidl_return);
-    goto _aidl_status_return;
-  }
   if (_aidl_ret_status != STATUS_OK) goto _aidl_error;
 
   _aidl_ret_status = AParcel_readStatusHeader(_aidl_out.get(), _aidl_status.getR());
@@ -92,7 +91,7 @@ BpNewName::~BpNewName() {}
 BnNewName::BnNewName() {}
 BnNewName::~BnNewName() {}
 ::ndk::SpAIBinder BnNewName::createBinder() {
-  AIBinder* binder = AIBinder_new(_g_aidl_android_aidl_tests_INewName_clazz, static_cast<void*>(this));
+  AIBinder* binder = AIBinder_new(get_g_aidl_android_aidl_tests_INewName_clazz(), static_cast<void*>(this));
   #ifdef BINDER_STABILITY_SUPPORT
   AIBinder_markCompilationUnitStability(binder);
   #endif  // BINDER_STABILITY_SUPPORT
@@ -105,7 +104,7 @@ INewName::~INewName() {}
 
 
 std::shared_ptr<INewName> INewName::fromBinder(const ::ndk::SpAIBinder& binder) {
-  if (!AIBinder_associateClass(binder.get(), _g_aidl_android_aidl_tests_INewName_clazz)) {
+  if (!AIBinder_associateClass(binder.get(), get_g_aidl_android_aidl_tests_INewName_clazz())) {
     #if __ANDROID_API__ >= 31
     const AIBinder_Class* originalClass = AIBinder_getClass(binder.get());
     if (originalClass == nullptr) return nullptr;
@@ -132,21 +131,6 @@ binder_status_t INewName::readFromParcel(const AParcel* parcel, std::shared_ptr<
   *instance = INewName::fromBinder(binder);
   return STATUS_OK;
 }
-bool INewName::setDefaultImpl(const std::shared_ptr<INewName>& impl) {
-  // Only one user of this interface can use this function
-  // at a time. This is a heuristic to detect if two different
-  // users in the same process use this function.
-  assert(!INewName::default_impl);
-  if (impl) {
-    INewName::default_impl = impl;
-    return true;
-  }
-  return false;
-}
-const std::shared_ptr<INewName>& INewName::getDefaultImpl() {
-  return INewName::default_impl;
-}
-std::shared_ptr<INewName> INewName::default_impl = nullptr;
 ::ndk::ScopedAStatus INewNameDefault::RealName(std::string* /*_aidl_return*/) {
   ::ndk::ScopedAStatus _aidl_status;
   _aidl_status.set(AStatus_fromStatus(STATUS_UNKNOWN_TRANSACTION));

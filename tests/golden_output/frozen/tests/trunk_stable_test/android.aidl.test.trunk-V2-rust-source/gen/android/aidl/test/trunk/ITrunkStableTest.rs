@@ -1,6 +1,6 @@
 /*
  * This file is auto-generated.  DO NOT MODIFY.
- * Using: out/host/linux-x86/bin/aidl --lang=rust -Weverything -Wno-missing-permission-annotation -Werror --structured --version 2 --hash notfrozen -t --min_sdk_version current --previous_api_dir=system/tools/aidl/tests/trunk_stable_test/aidl_api/android.aidl.test.trunk/1 --previous_hash 88311b9118fb6fe9eff4a2ca19121de0587f6d5f --ninja -d out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V2-rust-source/gen/android/aidl/test/trunk/ITrunkStableTest.rs.d -o out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V2-rust-source/gen -Nsystem/tools/aidl/tests/trunk_stable_test system/tools/aidl/tests/trunk_stable_test/android/aidl/test/trunk/ITrunkStableTest.aidl
+ * Using: out/host/linux-x86/bin/aidl --lang=rust -Weverything -Wno-missing-permission-annotation -Werror --structured --version 2 --hash notfrozen -t --min_sdk_version current --previous_api_dir=system/tools/aidl/tests/trunk_stable_test/aidl_api/android.aidl.test.trunk/1 --previous_hash c294a8f61da748b69ce6a09db92094e68c67614a --ninja -d out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V2-rust-source/gen/android/aidl/test/trunk/ITrunkStableTest.rs.d -o out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V2-rust-source/gen -Nsystem/tools/aidl/tests/trunk_stable_test system/tools/aidl/tests/trunk_stable_test/android/aidl/test/trunk/ITrunkStableTest.aidl
  *
  * DO NOT CHECK THIS FILE INTO A CODE TREE (e.g. git, etc..).
  * ALWAYS GENERATE THIS FILE FROM UPDATED AIDL COMPILER
@@ -11,6 +11,7 @@
 #![allow(non_upper_case_globals)]
 #![allow(non_snake_case)]
 #[allow(unused_imports)] use binder::binder_impl::IBinderInternal;
+use alloc::boxed::Box;
 #[cfg(any(android_vndk, not(android_ndk)))]
 const FLAG_PRIVATE_LOCAL: binder::binder_impl::TransactionFlags = binder::binder_impl::FLAG_PRIVATE_LOCAL;
 #[cfg(not(any(android_vndk, not(android_ndk))))]
@@ -20,10 +21,17 @@ declare_binder_interface! {
   ITrunkStableTest["android.aidl.test.trunk.ITrunkStableTest"] {
     native: BnTrunkStableTest(on_transact),
     proxy: BpTrunkStableTest {
-      cached_version: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(-1),
-      cached_hash: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None)
+      cached_version: core::sync::atomic::AtomicI32 = core::sync::atomic::AtomicI32::new(-1),
+      cached_hash: binder::binder_impl::Mutex<Option<alloc::string::String>> = binder::binder_impl::Mutex::new(None)
     },
     async: ITrunkStableTestAsync(try_into_local_async),
+    functionNames : [
+      c"repeatParcelable",
+      c"repeatEnum",
+      c"repeatUnion",
+      c"callMyCallback",
+      c"repeatOtherParcelable",
+    ],
   }
 }
 pub trait ITrunkStableTest: binder::Interface + Send {
@@ -36,14 +44,8 @@ pub trait ITrunkStableTest: binder::Interface + Send {
   fn r#getInterfaceVersion<'a, >(&'a self) -> binder::Result<i32> {
     Ok(VERSION)
   }
-  fn r#getInterfaceHash<'a, >(&'a self) -> binder::Result<String> {
+  fn r#getInterfaceHash<'a, >(&'a self) -> binder::Result<alloc::string::String> {
     Ok(HASH.into())
-  }
-  fn getDefaultImpl() -> ITrunkStableTestDefaultRef where Self: Sized {
-    DEFAULT_IMPL.lock().unwrap().clone()
-  }
-  fn setDefaultImpl(d: ITrunkStableTestDefaultRef) -> ITrunkStableTestDefaultRef where Self: Sized {
-    std::mem::replace(&mut *DEFAULT_IMPL.lock().unwrap(), d)
   }
   fn try_as_async_server<'a>(&'a self) -> Option<&'a (dyn ITrunkStableTestAsyncServer + Send + Sync)> {
     None
@@ -59,7 +61,7 @@ pub trait ITrunkStableTestAsync<P>: binder::Interface + Send {
   fn r#getInterfaceVersion<'a, >(&'a self) -> binder::BoxFuture<'a, binder::Result<i32>> {
     Box::pin(async move { Ok(VERSION) })
   }
-  fn r#getInterfaceHash<'a, >(&'a self) -> binder::BoxFuture<'a, binder::Result<String>> {
+  fn r#getInterfaceHash<'a, >(&'a self) -> binder::BoxFuture<'a, binder::Result<alloc::string::String>> {
     Box::pin(async move { Ok(HASH.into()) })
   }
 }
@@ -85,7 +87,8 @@ impl BnTrunkStableTest {
     }
     impl<T, R> binder::Interface for Wrapper<T, R> where T: binder::Interface, R: Send + Sync + 'static {
       fn as_binder(&self) -> binder::SpIBinder { self._inner.as_binder() }
-      fn dump(&self, _writer: &mut dyn std::io::Write, _args: &[&std::ffi::CStr]) -> std::result::Result<(), binder::StatusCode> { self._inner.dump(_writer, _args) }
+      #[cfg(feature = "std")]
+      fn dump(&self, _writer: &mut dyn std::io::Write, _args: &[&std::ffi::CStr]) -> core::result::Result<(), binder::StatusCode> { self._inner.dump(_writer, _args) }
     }
     impl<T, R> ITrunkStableTest for Wrapper<T, R>
     where
@@ -143,23 +146,6 @@ impl BnTrunkStableTest {
     }
   }
 }
-pub trait ITrunkStableTestDefault: Send + Sync {
-  fn r#repeatParcelable<'a, 'l1, >(&'a self, _arg_input: &'l1 crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_12_MyParcelable) -> binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_12_MyParcelable> {
-    Err(binder::StatusCode::UNKNOWN_TRANSACTION.into())
-  }
-  fn r#repeatEnum<'a, >(&'a self, _arg_input: crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_6_MyEnum) -> binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_6_MyEnum> {
-    Err(binder::StatusCode::UNKNOWN_TRANSACTION.into())
-  }
-  fn r#repeatUnion<'a, 'l1, >(&'a self, _arg_input: &'l1 crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_7_MyUnion) -> binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_7_MyUnion> {
-    Err(binder::StatusCode::UNKNOWN_TRANSACTION.into())
-  }
-  fn r#callMyCallback<'a, 'l1, >(&'a self, _arg_cb: &'l1 binder::Strong<dyn crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_11_IMyCallback>) -> binder::Result<()> {
-    Err(binder::StatusCode::UNKNOWN_TRANSACTION.into())
-  }
-  fn r#repeatOtherParcelable<'a, 'l1, >(&'a self, _arg_input: &'l1 crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_17_MyOtherParcelable) -> binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_17_MyOtherParcelable> {
-    Err(binder::StatusCode::UNKNOWN_TRANSACTION.into())
-  }
-}
 pub mod transactions {
   pub const r#repeatParcelable: binder::binder_impl::TransactionCode = binder::binder_impl::FIRST_CALL_TRANSACTION + 0;
   pub const r#repeatEnum: binder::binder_impl::TransactionCode = binder::binder_impl::FIRST_CALL_TRANSACTION + 1;
@@ -169,25 +155,18 @@ pub mod transactions {
   pub const r#getInterfaceVersion: binder::binder_impl::TransactionCode = binder::binder_impl::FIRST_CALL_TRANSACTION + 16777214;
   pub const r#getInterfaceHash: binder::binder_impl::TransactionCode = binder::binder_impl::FIRST_CALL_TRANSACTION + 16777213;
 }
-pub type ITrunkStableTestDefaultRef = Option<std::sync::Arc<dyn ITrunkStableTestDefault>>;
-static DEFAULT_IMPL: std::sync::Mutex<ITrunkStableTestDefaultRef> = std::sync::Mutex::new(None);
 // Interface is being downgraded to the last frozen version due to
 // RELEASE_AIDL_USE_UNFROZEN. See
 // https://source.android.com/docs/core/architecture/aidl/stable-aidl#flag-based-development
 pub const VERSION: i32 = if true {1} else {2};
-pub const HASH: &str = if true {"88311b9118fb6fe9eff4a2ca19121de0587f6d5f"} else {"notfrozen"};
+pub const HASH: &str = if true {"c294a8f61da748b69ce6a09db92094e68c67614a"} else {"notfrozen"};
 impl BpTrunkStableTest {
   fn build_parcel_repeatParcelable(&self, _arg_input: &crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_12_MyParcelable) -> binder::Result<binder::binder_impl::Parcel> {
     let mut aidl_data = self.binder.prepare_transact()?;
     aidl_data.write(_arg_input)?;
     Ok(aidl_data)
   }
-  fn read_response_repeatParcelable(&self, _arg_input: &crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_12_MyParcelable, _aidl_reply: std::result::Result<binder::binder_impl::Parcel, binder::StatusCode>) -> binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_12_MyParcelable> {
-    if let Err(binder::StatusCode::UNKNOWN_TRANSACTION) = _aidl_reply {
-      if let Some(_aidl_default_impl) = <Self as ITrunkStableTest>::getDefaultImpl() {
-        return _aidl_default_impl.r#repeatParcelable(_arg_input);
-      }
-    }
+  fn read_response_repeatParcelable(&self, _arg_input: &crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_12_MyParcelable, _aidl_reply: core::result::Result<binder::binder_impl::Parcel, binder::StatusCode>) -> binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_12_MyParcelable> {
     let _aidl_reply = _aidl_reply?;
     let _aidl_status: binder::Status = _aidl_reply.read()?;
     if !_aidl_status.is_ok() { return Err(_aidl_status); }
@@ -199,12 +178,7 @@ impl BpTrunkStableTest {
     aidl_data.write(&_arg_input)?;
     Ok(aidl_data)
   }
-  fn read_response_repeatEnum(&self, _arg_input: crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_6_MyEnum, _aidl_reply: std::result::Result<binder::binder_impl::Parcel, binder::StatusCode>) -> binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_6_MyEnum> {
-    if let Err(binder::StatusCode::UNKNOWN_TRANSACTION) = _aidl_reply {
-      if let Some(_aidl_default_impl) = <Self as ITrunkStableTest>::getDefaultImpl() {
-        return _aidl_default_impl.r#repeatEnum(_arg_input);
-      }
-    }
+  fn read_response_repeatEnum(&self, _arg_input: crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_6_MyEnum, _aidl_reply: core::result::Result<binder::binder_impl::Parcel, binder::StatusCode>) -> binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_6_MyEnum> {
     let _aidl_reply = _aidl_reply?;
     let _aidl_status: binder::Status = _aidl_reply.read()?;
     if !_aidl_status.is_ok() { return Err(_aidl_status); }
@@ -216,12 +190,7 @@ impl BpTrunkStableTest {
     aidl_data.write(_arg_input)?;
     Ok(aidl_data)
   }
-  fn read_response_repeatUnion(&self, _arg_input: &crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_7_MyUnion, _aidl_reply: std::result::Result<binder::binder_impl::Parcel, binder::StatusCode>) -> binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_7_MyUnion> {
-    if let Err(binder::StatusCode::UNKNOWN_TRANSACTION) = _aidl_reply {
-      if let Some(_aidl_default_impl) = <Self as ITrunkStableTest>::getDefaultImpl() {
-        return _aidl_default_impl.r#repeatUnion(_arg_input);
-      }
-    }
+  fn read_response_repeatUnion(&self, _arg_input: &crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_7_MyUnion, _aidl_reply: core::result::Result<binder::binder_impl::Parcel, binder::StatusCode>) -> binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_7_MyUnion> {
     let _aidl_reply = _aidl_reply?;
     let _aidl_status: binder::Status = _aidl_reply.read()?;
     if !_aidl_status.is_ok() { return Err(_aidl_status); }
@@ -233,12 +202,7 @@ impl BpTrunkStableTest {
     aidl_data.write(_arg_cb)?;
     Ok(aidl_data)
   }
-  fn read_response_callMyCallback(&self, _arg_cb: &binder::Strong<dyn crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_11_IMyCallback>, _aidl_reply: std::result::Result<binder::binder_impl::Parcel, binder::StatusCode>) -> binder::Result<()> {
-    if let Err(binder::StatusCode::UNKNOWN_TRANSACTION) = _aidl_reply {
-      if let Some(_aidl_default_impl) = <Self as ITrunkStableTest>::getDefaultImpl() {
-        return _aidl_default_impl.r#callMyCallback(_arg_cb);
-      }
-    }
+  fn read_response_callMyCallback(&self, _arg_cb: &binder::Strong<dyn crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_11_IMyCallback>, _aidl_reply: core::result::Result<binder::binder_impl::Parcel, binder::StatusCode>) -> binder::Result<()> {
     let _aidl_reply = _aidl_reply?;
     let _aidl_status: binder::Status = _aidl_reply.read()?;
     if !_aidl_status.is_ok() { return Err(_aidl_status); }
@@ -249,12 +213,7 @@ impl BpTrunkStableTest {
     aidl_data.write(_arg_input)?;
     Ok(aidl_data)
   }
-  fn read_response_repeatOtherParcelable(&self, _arg_input: &crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_17_MyOtherParcelable, _aidl_reply: std::result::Result<binder::binder_impl::Parcel, binder::StatusCode>) -> binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_17_MyOtherParcelable> {
-    if let Err(binder::StatusCode::UNKNOWN_TRANSACTION) = _aidl_reply {
-      if let Some(_aidl_default_impl) = <Self as ITrunkStableTest>::getDefaultImpl() {
-        return _aidl_default_impl.r#repeatOtherParcelable(_arg_input);
-      }
-    }
+  fn read_response_repeatOtherParcelable(&self, _arg_input: &crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_17_MyOtherParcelable, _aidl_reply: core::result::Result<binder::binder_impl::Parcel, binder::StatusCode>) -> binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_17_MyOtherParcelable> {
     let _aidl_reply = _aidl_reply?;
     let _aidl_status: binder::Status = _aidl_reply.read()?;
     if !_aidl_status.is_ok() { return Err(_aidl_status); }
@@ -265,24 +224,27 @@ impl BpTrunkStableTest {
     let mut aidl_data = self.binder.prepare_transact()?;
     Ok(aidl_data)
   }
-  fn read_response_getInterfaceVersion(&self, _aidl_reply: std::result::Result<binder::binder_impl::Parcel, binder::StatusCode>) -> binder::Result<i32> {
+  fn read_response_getInterfaceVersion(&self, _aidl_reply: core::result::Result<binder::binder_impl::Parcel, binder::StatusCode>) -> binder::Result<i32> {
     let _aidl_reply = _aidl_reply?;
     let _aidl_status: binder::Status = _aidl_reply.read()?;
     if !_aidl_status.is_ok() { return Err(_aidl_status); }
     let _aidl_return: i32 = _aidl_reply.read()?;
-    self.cached_version.store(_aidl_return, std::sync::atomic::Ordering::Relaxed);
+    self.cached_version.store(_aidl_return, core::sync::atomic::Ordering::Relaxed);
     Ok(_aidl_return)
   }
   fn build_parcel_getInterfaceHash(&self) -> binder::Result<binder::binder_impl::Parcel> {
     let mut aidl_data = self.binder.prepare_transact()?;
     Ok(aidl_data)
   }
-  fn read_response_getInterfaceHash(&self, _aidl_reply: std::result::Result<binder::binder_impl::Parcel, binder::StatusCode>) -> binder::Result<String> {
+  fn read_response_getInterfaceHash(&self, _aidl_reply: core::result::Result<binder::binder_impl::Parcel, binder::StatusCode>) -> binder::Result<alloc::string::String> {
     let _aidl_reply = _aidl_reply?;
     let _aidl_status: binder::Status = _aidl_reply.read()?;
     if !_aidl_status.is_ok() { return Err(_aidl_status); }
-    let _aidl_return: String = _aidl_reply.read()?;
-    *self.cached_hash.lock().unwrap() = Some(_aidl_return.clone());
+    let _aidl_return: alloc::string::String = _aidl_reply.read()?;
+    {
+      let mut _aidl_hash_lock = binder::binder_impl::panic_if_poisoned!(self.cached_hash.lock());
+      *_aidl_hash_lock = Some(_aidl_return.clone());
+    }
     Ok(_aidl_return)
   }
 }
@@ -317,15 +279,15 @@ impl ITrunkStableTest for BpTrunkStableTest {
     }
   }
   fn r#getInterfaceVersion<'a, >(&'a self) -> binder::Result<i32> {
-    let _aidl_version = self.cached_version.load(std::sync::atomic::Ordering::Relaxed);
+    let _aidl_version = self.cached_version.load(core::sync::atomic::Ordering::Relaxed);
     if _aidl_version != -1 { return Ok(_aidl_version); }
     let _aidl_data = self.build_parcel_getInterfaceVersion()?;
     let _aidl_reply = self.binder.submit_transact(transactions::r#getInterfaceVersion, _aidl_data, FLAG_PRIVATE_LOCAL);
     self.read_response_getInterfaceVersion(_aidl_reply)
   }
-  fn r#getInterfaceHash<'a, >(&'a self) -> binder::Result<String> {
+  fn r#getInterfaceHash<'a, >(&'a self) -> binder::Result<alloc::string::String> {
     {
-      let _aidl_hash_lock = self.cached_hash.lock().unwrap();
+      let _aidl_hash_lock = binder::binder_impl::panic_if_poisoned!(self.cached_hash.lock());
       if let Some(ref _aidl_hash) = *_aidl_hash_lock {
         return Ok(_aidl_hash.clone());
       }
@@ -339,7 +301,7 @@ impl<P: binder::BinderAsyncPool> ITrunkStableTestAsync<P> for BpTrunkStableTest 
   fn r#repeatParcelable<'a, >(&'a self, _arg_input: &'a crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_12_MyParcelable) -> binder::BoxFuture<'a, binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_12_MyParcelable>> {
     let _aidl_data = match self.build_parcel_repeatParcelable(_arg_input) {
       Ok(_aidl_data) => _aidl_data,
-      Err(err) => return Box::pin(std::future::ready(Err(err))),
+      Err(err) => return Box::pin(core::future::ready(Err(err))),
     };
     let binder = self.binder.clone();
     P::spawn(
@@ -352,7 +314,7 @@ impl<P: binder::BinderAsyncPool> ITrunkStableTestAsync<P> for BpTrunkStableTest 
   fn r#repeatEnum<'a, >(&'a self, _arg_input: crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_6_MyEnum) -> binder::BoxFuture<'a, binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_6_MyEnum>> {
     let _aidl_data = match self.build_parcel_repeatEnum(_arg_input) {
       Ok(_aidl_data) => _aidl_data,
-      Err(err) => return Box::pin(std::future::ready(Err(err))),
+      Err(err) => return Box::pin(core::future::ready(Err(err))),
     };
     let binder = self.binder.clone();
     P::spawn(
@@ -365,7 +327,7 @@ impl<P: binder::BinderAsyncPool> ITrunkStableTestAsync<P> for BpTrunkStableTest 
   fn r#repeatUnion<'a, >(&'a self, _arg_input: &'a crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_7_MyUnion) -> binder::BoxFuture<'a, binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_7_MyUnion>> {
     let _aidl_data = match self.build_parcel_repeatUnion(_arg_input) {
       Ok(_aidl_data) => _aidl_data,
-      Err(err) => return Box::pin(std::future::ready(Err(err))),
+      Err(err) => return Box::pin(core::future::ready(Err(err))),
     };
     let binder = self.binder.clone();
     P::spawn(
@@ -378,7 +340,7 @@ impl<P: binder::BinderAsyncPool> ITrunkStableTestAsync<P> for BpTrunkStableTest 
   fn r#callMyCallback<'a, >(&'a self, _arg_cb: &'a binder::Strong<dyn crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_11_IMyCallback>) -> binder::BoxFuture<'a, binder::Result<()>> {
     let _aidl_data = match self.build_parcel_callMyCallback(_arg_cb) {
       Ok(_aidl_data) => _aidl_data,
-      Err(err) => return Box::pin(std::future::ready(Err(err))),
+      Err(err) => return Box::pin(core::future::ready(Err(err))),
     };
     let binder = self.binder.clone();
     P::spawn(
@@ -390,11 +352,11 @@ impl<P: binder::BinderAsyncPool> ITrunkStableTestAsync<P> for BpTrunkStableTest 
   }
   fn r#repeatOtherParcelable<'a, >(&'a self, _arg_input: &'a crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_17_MyOtherParcelable) -> binder::BoxFuture<'a, binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_17_MyOtherParcelable>> {
     if (true) {
-     return Box::pin(std::future::ready(Err(binder::Status::from(binder::StatusCode::UNKNOWN_TRANSACTION))));
+     return Box::pin(core::future::ready(Err(binder::Status::from(binder::StatusCode::UNKNOWN_TRANSACTION))));
     } else {
       let _aidl_data = match self.build_parcel_repeatOtherParcelable(_arg_input) {
         Ok(_aidl_data) => _aidl_data,
-        Err(err) => return Box::pin(std::future::ready(Err(err))),
+        Err(err) => return Box::pin(core::future::ready(Err(err))),
       };
       let binder = self.binder.clone();
       P::spawn(
@@ -406,11 +368,11 @@ impl<P: binder::BinderAsyncPool> ITrunkStableTestAsync<P> for BpTrunkStableTest 
     }
   }
   fn r#getInterfaceVersion<'a, >(&'a self) -> binder::BoxFuture<'a, binder::Result<i32>> {
-    let _aidl_version = self.cached_version.load(std::sync::atomic::Ordering::Relaxed);
-    if _aidl_version != -1 { return Box::pin(std::future::ready(Ok(_aidl_version))); }
+    let _aidl_version = self.cached_version.load(core::sync::atomic::Ordering::Relaxed);
+    if _aidl_version != -1 { return Box::pin(core::future::ready(Ok(_aidl_version))); }
     let _aidl_data = match self.build_parcel_getInterfaceVersion() {
       Ok(_aidl_data) => _aidl_data,
-      Err(err) => return Box::pin(std::future::ready(Err(err))),
+      Err(err) => return Box::pin(core::future::ready(Err(err))),
     };
     let binder = self.binder.clone();
     P::spawn(
@@ -420,16 +382,16 @@ impl<P: binder::BinderAsyncPool> ITrunkStableTestAsync<P> for BpTrunkStableTest 
       }
     )
   }
-  fn r#getInterfaceHash<'a, >(&'a self) -> binder::BoxFuture<'a, binder::Result<String>> {
+  fn r#getInterfaceHash<'a, >(&'a self) -> binder::BoxFuture<'a, binder::Result<alloc::string::String>> {
     {
-      let _aidl_hash_lock = self.cached_hash.lock().unwrap();
+      let _aidl_hash_lock = binder::binder_impl::panic_if_poisoned!(self.cached_hash.lock());
       if let Some(ref _aidl_hash) = *_aidl_hash_lock {
-        return Box::pin(std::future::ready(Ok(_aidl_hash.clone())));
+        return Box::pin(core::future::ready(Ok(_aidl_hash.clone())));
       }
     }
     let _aidl_data = match self.build_parcel_getInterfaceHash() {
       Ok(_aidl_data) => _aidl_data,
-      Err(err) => return Box::pin(std::future::ready(Err(err))),
+      Err(err) => return Box::pin(core::future::ready(Err(err))),
     };
     let binder = self.binder.clone();
     P::spawn(
@@ -447,9 +409,9 @@ impl ITrunkStableTest for binder::binder_impl::Binder<BnTrunkStableTest> {
   fn r#callMyCallback<'a, 'l1, >(&'a self, _arg_cb: &'l1 binder::Strong<dyn crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_11_IMyCallback>) -> binder::Result<()> { self.0.r#callMyCallback(_arg_cb) }
   fn r#repeatOtherParcelable<'a, 'l1, >(&'a self, _arg_input: &'l1 crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_17_MyOtherParcelable) -> binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_17_MyOtherParcelable> { self.0.r#repeatOtherParcelable(_arg_input) }
   fn r#getInterfaceVersion<'a, >(&'a self) -> binder::Result<i32> { self.0.r#getInterfaceVersion() }
-  fn r#getInterfaceHash<'a, >(&'a self) -> binder::Result<String> { self.0.r#getInterfaceHash() }
+  fn r#getInterfaceHash<'a, >(&'a self) -> binder::Result<alloc::string::String> { self.0.r#getInterfaceHash() }
 }
-fn on_transact(_aidl_service: &dyn ITrunkStableTest, _aidl_code: binder::binder_impl::TransactionCode, _aidl_data: &binder::binder_impl::BorrowedParcel<'_>, _aidl_reply: &mut binder::binder_impl::BorrowedParcel<'_>) -> std::result::Result<(), binder::StatusCode> {
+fn on_transact(_aidl_service: &dyn ITrunkStableTest, _aidl_code: binder::binder_impl::TransactionCode, _aidl_data: &binder::binder_impl::BorrowedParcel<'_>, _aidl_reply: &mut binder::binder_impl::BorrowedParcel<'_>) -> core::result::Result<(), binder::StatusCode> {
   match _aidl_code {
     transactions::r#repeatParcelable => {
       let _arg_input: crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_12_MyParcelable = _aidl_data.read()?;
@@ -540,6 +502,7 @@ fn on_transact(_aidl_service: &dyn ITrunkStableTest, _aidl_code: binder::binder_
   }
 }
 pub mod r#MyParcelable {
+  use alloc::boxed::Box;
   #[derive(Debug)]
   pub struct r#MyParcelable {
     pub r#a: i32,
@@ -556,7 +519,7 @@ pub mod r#MyParcelable {
     }
   }
   impl binder::Parcelable for r#MyParcelable {
-    fn write_to_parcel(&self, parcel: &mut binder::binder_impl::BorrowedParcel) -> std::result::Result<(), binder::StatusCode> {
+    fn write_to_parcel(&self, parcel: &mut binder::binder_impl::BorrowedParcel) -> core::result::Result<(), binder::StatusCode> {
       parcel.sized_write(|subparcel| {
         subparcel.write(&self.r#a)?;
         subparcel.write(&self.r#b)?;
@@ -566,7 +529,7 @@ pub mod r#MyParcelable {
         Ok(())
       })
     }
-    fn read_from_parcel(&mut self, parcel: &binder::binder_impl::BorrowedParcel) -> std::result::Result<(), binder::StatusCode> {
+    fn read_from_parcel(&mut self, parcel: &binder::binder_impl::BorrowedParcel) -> core::result::Result<(), binder::StatusCode> {
       parcel.sized_read(|subparcel| {
         if subparcel.has_more_data() {
           self.r#a = subparcel.read()?;
@@ -593,7 +556,7 @@ pub mod r#MyEnum {
   #![allow(non_upper_case_globals)]
   use binder::declare_binder_enum;
   declare_binder_enum! {
-    #[repr(C, align(1))]
+    #[repr(align(1))]
     r#MyEnum : [i8; 4] {
       r#ZERO = 0,
       r#ONE = 1,
@@ -603,6 +566,7 @@ pub mod r#MyEnum {
   }
 }
 pub mod r#MyUnion {
+  use alloc::boxed::Box;
   #[derive(Debug)]
   pub enum r#MyUnion {
     A(i32),
@@ -615,7 +579,7 @@ pub mod r#MyUnion {
     }
   }
   impl binder::Parcelable for r#MyUnion {
-    fn write_to_parcel(&self, parcel: &mut binder::binder_impl::BorrowedParcel) -> std::result::Result<(), binder::StatusCode> {
+    fn write_to_parcel(&self, parcel: &mut binder::binder_impl::BorrowedParcel) -> core::result::Result<(), binder::StatusCode> {
       match self {
         Self::A(v) => {
           parcel.write(&0i32)?;
@@ -635,7 +599,7 @@ pub mod r#MyUnion {
         }
       }
     }
-    fn read_from_parcel(&mut self, parcel: &binder::binder_impl::BorrowedParcel) -> std::result::Result<(), binder::StatusCode> {
+    fn read_from_parcel(&mut self, parcel: &binder::binder_impl::BorrowedParcel) -> core::result::Result<(), binder::StatusCode> {
       let tag: i32 = parcel.read()?;
       match tag {
         0 => {
@@ -672,7 +636,7 @@ pub mod r#MyUnion {
     #![allow(non_upper_case_globals)]
     use binder::declare_binder_enum;
     declare_binder_enum! {
-      #[repr(C, align(4))]
+      #[repr(align(4))]
       r#Tag : [i32; 3] {
         r#a = 0,
         r#b = 1,
@@ -685,6 +649,7 @@ pub mod r#IMyCallback {
   #![allow(non_upper_case_globals)]
   #![allow(non_snake_case)]
   #[allow(unused_imports)] use binder::binder_impl::IBinderInternal;
+  use alloc::boxed::Box;
   #[cfg(any(android_vndk, not(android_ndk)))]
   const FLAG_PRIVATE_LOCAL: binder::binder_impl::TransactionFlags = binder::binder_impl::FLAG_PRIVATE_LOCAL;
   #[cfg(not(any(android_vndk, not(android_ndk))))]
@@ -694,10 +659,16 @@ pub mod r#IMyCallback {
     IMyCallback["android.aidl.test.trunk.ITrunkStableTest.IMyCallback"] {
       native: BnMyCallback(on_transact),
       proxy: BpMyCallback {
-        cached_version: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(-1),
-        cached_hash: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None)
+        cached_version: core::sync::atomic::AtomicI32 = core::sync::atomic::AtomicI32::new(-1),
+        cached_hash: binder::binder_impl::Mutex<Option<alloc::string::String>> = binder::binder_impl::Mutex::new(None)
       },
       async: IMyCallbackAsync(try_into_local_async),
+      functionNames : [
+        c"repeatParcelable",
+        c"repeatEnum",
+        c"repeatUnion",
+        c"repeatOtherParcelable",
+      ],
     }
   }
   pub trait IMyCallback: binder::Interface + Send {
@@ -709,14 +680,8 @@ pub mod r#IMyCallback {
     fn r#getInterfaceVersion<'a, >(&'a self) -> binder::Result<i32> {
       Ok(VERSION)
     }
-    fn r#getInterfaceHash<'a, >(&'a self) -> binder::Result<String> {
+    fn r#getInterfaceHash<'a, >(&'a self) -> binder::Result<alloc::string::String> {
       Ok(HASH.into())
-    }
-    fn getDefaultImpl() -> IMyCallbackDefaultRef where Self: Sized {
-      DEFAULT_IMPL.lock().unwrap().clone()
-    }
-    fn setDefaultImpl(d: IMyCallbackDefaultRef) -> IMyCallbackDefaultRef where Self: Sized {
-      std::mem::replace(&mut *DEFAULT_IMPL.lock().unwrap(), d)
     }
     fn try_as_async_server<'a>(&'a self) -> Option<&'a (dyn IMyCallbackAsyncServer + Send + Sync)> {
       None
@@ -731,7 +696,7 @@ pub mod r#IMyCallback {
     fn r#getInterfaceVersion<'a, >(&'a self) -> binder::BoxFuture<'a, binder::Result<i32>> {
       Box::pin(async move { Ok(VERSION) })
     }
-    fn r#getInterfaceHash<'a, >(&'a self) -> binder::BoxFuture<'a, binder::Result<String>> {
+    fn r#getInterfaceHash<'a, >(&'a self) -> binder::BoxFuture<'a, binder::Result<alloc::string::String>> {
       Box::pin(async move { Ok(HASH.into()) })
     }
   }
@@ -756,7 +721,8 @@ pub mod r#IMyCallback {
       }
       impl<T, R> binder::Interface for Wrapper<T, R> where T: binder::Interface, R: Send + Sync + 'static {
         fn as_binder(&self) -> binder::SpIBinder { self._inner.as_binder() }
-        fn dump(&self, _writer: &mut dyn std::io::Write, _args: &[&std::ffi::CStr]) -> std::result::Result<(), binder::StatusCode> { self._inner.dump(_writer, _args) }
+        #[cfg(feature = "std")]
+        fn dump(&self, _writer: &mut dyn std::io::Write, _args: &[&std::ffi::CStr]) -> core::result::Result<(), binder::StatusCode> { self._inner.dump(_writer, _args) }
       }
       impl<T, R> IMyCallback for Wrapper<T, R>
       where
@@ -808,20 +774,6 @@ pub mod r#IMyCallback {
       }
     }
   }
-  pub trait IMyCallbackDefault: Send + Sync {
-    fn r#repeatParcelable<'a, 'l1, >(&'a self, _arg_input: &'l1 crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_12_MyParcelable) -> binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_12_MyParcelable> {
-      Err(binder::StatusCode::UNKNOWN_TRANSACTION.into())
-    }
-    fn r#repeatEnum<'a, >(&'a self, _arg_input: crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_6_MyEnum) -> binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_6_MyEnum> {
-      Err(binder::StatusCode::UNKNOWN_TRANSACTION.into())
-    }
-    fn r#repeatUnion<'a, 'l1, >(&'a self, _arg_input: &'l1 crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_7_MyUnion) -> binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_7_MyUnion> {
-      Err(binder::StatusCode::UNKNOWN_TRANSACTION.into())
-    }
-    fn r#repeatOtherParcelable<'a, 'l1, >(&'a self, _arg_input: &'l1 crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_17_MyOtherParcelable) -> binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_17_MyOtherParcelable> {
-      Err(binder::StatusCode::UNKNOWN_TRANSACTION.into())
-    }
-  }
   pub mod transactions {
     pub const r#repeatParcelable: binder::binder_impl::TransactionCode = binder::binder_impl::FIRST_CALL_TRANSACTION + 0;
     pub const r#repeatEnum: binder::binder_impl::TransactionCode = binder::binder_impl::FIRST_CALL_TRANSACTION + 1;
@@ -830,25 +782,18 @@ pub mod r#IMyCallback {
     pub const r#getInterfaceVersion: binder::binder_impl::TransactionCode = binder::binder_impl::FIRST_CALL_TRANSACTION + 16777214;
     pub const r#getInterfaceHash: binder::binder_impl::TransactionCode = binder::binder_impl::FIRST_CALL_TRANSACTION + 16777213;
   }
-  pub type IMyCallbackDefaultRef = Option<std::sync::Arc<dyn IMyCallbackDefault>>;
-  static DEFAULT_IMPL: std::sync::Mutex<IMyCallbackDefaultRef> = std::sync::Mutex::new(None);
   // Interface is being downgraded to the last frozen version due to
   // RELEASE_AIDL_USE_UNFROZEN. See
   // https://source.android.com/docs/core/architecture/aidl/stable-aidl#flag-based-development
   pub const VERSION: i32 = if true {1} else {2};
-  pub const HASH: &str = if true {"88311b9118fb6fe9eff4a2ca19121de0587f6d5f"} else {"notfrozen"};
+  pub const HASH: &str = if true {"c294a8f61da748b69ce6a09db92094e68c67614a"} else {"notfrozen"};
   impl BpMyCallback {
     fn build_parcel_repeatParcelable(&self, _arg_input: &crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_12_MyParcelable) -> binder::Result<binder::binder_impl::Parcel> {
       let mut aidl_data = self.binder.prepare_transact()?;
       aidl_data.write(_arg_input)?;
       Ok(aidl_data)
     }
-    fn read_response_repeatParcelable(&self, _arg_input: &crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_12_MyParcelable, _aidl_reply: std::result::Result<binder::binder_impl::Parcel, binder::StatusCode>) -> binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_12_MyParcelable> {
-      if let Err(binder::StatusCode::UNKNOWN_TRANSACTION) = _aidl_reply {
-        if let Some(_aidl_default_impl) = <Self as IMyCallback>::getDefaultImpl() {
-          return _aidl_default_impl.r#repeatParcelable(_arg_input);
-        }
-      }
+    fn read_response_repeatParcelable(&self, _arg_input: &crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_12_MyParcelable, _aidl_reply: core::result::Result<binder::binder_impl::Parcel, binder::StatusCode>) -> binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_12_MyParcelable> {
       let _aidl_reply = _aidl_reply?;
       let _aidl_status: binder::Status = _aidl_reply.read()?;
       if !_aidl_status.is_ok() { return Err(_aidl_status); }
@@ -860,12 +805,7 @@ pub mod r#IMyCallback {
       aidl_data.write(&_arg_input)?;
       Ok(aidl_data)
     }
-    fn read_response_repeatEnum(&self, _arg_input: crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_6_MyEnum, _aidl_reply: std::result::Result<binder::binder_impl::Parcel, binder::StatusCode>) -> binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_6_MyEnum> {
-      if let Err(binder::StatusCode::UNKNOWN_TRANSACTION) = _aidl_reply {
-        if let Some(_aidl_default_impl) = <Self as IMyCallback>::getDefaultImpl() {
-          return _aidl_default_impl.r#repeatEnum(_arg_input);
-        }
-      }
+    fn read_response_repeatEnum(&self, _arg_input: crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_6_MyEnum, _aidl_reply: core::result::Result<binder::binder_impl::Parcel, binder::StatusCode>) -> binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_6_MyEnum> {
       let _aidl_reply = _aidl_reply?;
       let _aidl_status: binder::Status = _aidl_reply.read()?;
       if !_aidl_status.is_ok() { return Err(_aidl_status); }
@@ -877,12 +817,7 @@ pub mod r#IMyCallback {
       aidl_data.write(_arg_input)?;
       Ok(aidl_data)
     }
-    fn read_response_repeatUnion(&self, _arg_input: &crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_7_MyUnion, _aidl_reply: std::result::Result<binder::binder_impl::Parcel, binder::StatusCode>) -> binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_7_MyUnion> {
-      if let Err(binder::StatusCode::UNKNOWN_TRANSACTION) = _aidl_reply {
-        if let Some(_aidl_default_impl) = <Self as IMyCallback>::getDefaultImpl() {
-          return _aidl_default_impl.r#repeatUnion(_arg_input);
-        }
-      }
+    fn read_response_repeatUnion(&self, _arg_input: &crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_7_MyUnion, _aidl_reply: core::result::Result<binder::binder_impl::Parcel, binder::StatusCode>) -> binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_7_MyUnion> {
       let _aidl_reply = _aidl_reply?;
       let _aidl_status: binder::Status = _aidl_reply.read()?;
       if !_aidl_status.is_ok() { return Err(_aidl_status); }
@@ -894,12 +829,7 @@ pub mod r#IMyCallback {
       aidl_data.write(_arg_input)?;
       Ok(aidl_data)
     }
-    fn read_response_repeatOtherParcelable(&self, _arg_input: &crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_17_MyOtherParcelable, _aidl_reply: std::result::Result<binder::binder_impl::Parcel, binder::StatusCode>) -> binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_17_MyOtherParcelable> {
-      if let Err(binder::StatusCode::UNKNOWN_TRANSACTION) = _aidl_reply {
-        if let Some(_aidl_default_impl) = <Self as IMyCallback>::getDefaultImpl() {
-          return _aidl_default_impl.r#repeatOtherParcelable(_arg_input);
-        }
-      }
+    fn read_response_repeatOtherParcelable(&self, _arg_input: &crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_17_MyOtherParcelable, _aidl_reply: core::result::Result<binder::binder_impl::Parcel, binder::StatusCode>) -> binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_17_MyOtherParcelable> {
       let _aidl_reply = _aidl_reply?;
       let _aidl_status: binder::Status = _aidl_reply.read()?;
       if !_aidl_status.is_ok() { return Err(_aidl_status); }
@@ -910,24 +840,27 @@ pub mod r#IMyCallback {
       let mut aidl_data = self.binder.prepare_transact()?;
       Ok(aidl_data)
     }
-    fn read_response_getInterfaceVersion(&self, _aidl_reply: std::result::Result<binder::binder_impl::Parcel, binder::StatusCode>) -> binder::Result<i32> {
+    fn read_response_getInterfaceVersion(&self, _aidl_reply: core::result::Result<binder::binder_impl::Parcel, binder::StatusCode>) -> binder::Result<i32> {
       let _aidl_reply = _aidl_reply?;
       let _aidl_status: binder::Status = _aidl_reply.read()?;
       if !_aidl_status.is_ok() { return Err(_aidl_status); }
       let _aidl_return: i32 = _aidl_reply.read()?;
-      self.cached_version.store(_aidl_return, std::sync::atomic::Ordering::Relaxed);
+      self.cached_version.store(_aidl_return, core::sync::atomic::Ordering::Relaxed);
       Ok(_aidl_return)
     }
     fn build_parcel_getInterfaceHash(&self) -> binder::Result<binder::binder_impl::Parcel> {
       let mut aidl_data = self.binder.prepare_transact()?;
       Ok(aidl_data)
     }
-    fn read_response_getInterfaceHash(&self, _aidl_reply: std::result::Result<binder::binder_impl::Parcel, binder::StatusCode>) -> binder::Result<String> {
+    fn read_response_getInterfaceHash(&self, _aidl_reply: core::result::Result<binder::binder_impl::Parcel, binder::StatusCode>) -> binder::Result<alloc::string::String> {
       let _aidl_reply = _aidl_reply?;
       let _aidl_status: binder::Status = _aidl_reply.read()?;
       if !_aidl_status.is_ok() { return Err(_aidl_status); }
-      let _aidl_return: String = _aidl_reply.read()?;
-      *self.cached_hash.lock().unwrap() = Some(_aidl_return.clone());
+      let _aidl_return: alloc::string::String = _aidl_reply.read()?;
+      {
+        let mut _aidl_hash_lock = binder::binder_impl::panic_if_poisoned!(self.cached_hash.lock());
+        *_aidl_hash_lock = Some(_aidl_return.clone());
+      }
       Ok(_aidl_return)
     }
   }
@@ -957,15 +890,15 @@ pub mod r#IMyCallback {
       }
     }
     fn r#getInterfaceVersion<'a, >(&'a self) -> binder::Result<i32> {
-      let _aidl_version = self.cached_version.load(std::sync::atomic::Ordering::Relaxed);
+      let _aidl_version = self.cached_version.load(core::sync::atomic::Ordering::Relaxed);
       if _aidl_version != -1 { return Ok(_aidl_version); }
       let _aidl_data = self.build_parcel_getInterfaceVersion()?;
       let _aidl_reply = self.binder.submit_transact(transactions::r#getInterfaceVersion, _aidl_data, FLAG_PRIVATE_LOCAL);
       self.read_response_getInterfaceVersion(_aidl_reply)
     }
-    fn r#getInterfaceHash<'a, >(&'a self) -> binder::Result<String> {
+    fn r#getInterfaceHash<'a, >(&'a self) -> binder::Result<alloc::string::String> {
       {
-        let _aidl_hash_lock = self.cached_hash.lock().unwrap();
+        let _aidl_hash_lock = binder::binder_impl::panic_if_poisoned!(self.cached_hash.lock());
         if let Some(ref _aidl_hash) = *_aidl_hash_lock {
           return Ok(_aidl_hash.clone());
         }
@@ -979,7 +912,7 @@ pub mod r#IMyCallback {
     fn r#repeatParcelable<'a, >(&'a self, _arg_input: &'a crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_12_MyParcelable) -> binder::BoxFuture<'a, binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_12_MyParcelable>> {
       let _aidl_data = match self.build_parcel_repeatParcelable(_arg_input) {
         Ok(_aidl_data) => _aidl_data,
-        Err(err) => return Box::pin(std::future::ready(Err(err))),
+        Err(err) => return Box::pin(core::future::ready(Err(err))),
       };
       let binder = self.binder.clone();
       P::spawn(
@@ -992,7 +925,7 @@ pub mod r#IMyCallback {
     fn r#repeatEnum<'a, >(&'a self, _arg_input: crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_6_MyEnum) -> binder::BoxFuture<'a, binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_6_MyEnum>> {
       let _aidl_data = match self.build_parcel_repeatEnum(_arg_input) {
         Ok(_aidl_data) => _aidl_data,
-        Err(err) => return Box::pin(std::future::ready(Err(err))),
+        Err(err) => return Box::pin(core::future::ready(Err(err))),
       };
       let binder = self.binder.clone();
       P::spawn(
@@ -1005,7 +938,7 @@ pub mod r#IMyCallback {
     fn r#repeatUnion<'a, >(&'a self, _arg_input: &'a crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_7_MyUnion) -> binder::BoxFuture<'a, binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_7_MyUnion>> {
       let _aidl_data = match self.build_parcel_repeatUnion(_arg_input) {
         Ok(_aidl_data) => _aidl_data,
-        Err(err) => return Box::pin(std::future::ready(Err(err))),
+        Err(err) => return Box::pin(core::future::ready(Err(err))),
       };
       let binder = self.binder.clone();
       P::spawn(
@@ -1017,11 +950,11 @@ pub mod r#IMyCallback {
     }
     fn r#repeatOtherParcelable<'a, >(&'a self, _arg_input: &'a crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_17_MyOtherParcelable) -> binder::BoxFuture<'a, binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_17_MyOtherParcelable>> {
       if (true) {
-       return Box::pin(std::future::ready(Err(binder::Status::from(binder::StatusCode::UNKNOWN_TRANSACTION))));
+       return Box::pin(core::future::ready(Err(binder::Status::from(binder::StatusCode::UNKNOWN_TRANSACTION))));
       } else {
         let _aidl_data = match self.build_parcel_repeatOtherParcelable(_arg_input) {
           Ok(_aidl_data) => _aidl_data,
-          Err(err) => return Box::pin(std::future::ready(Err(err))),
+          Err(err) => return Box::pin(core::future::ready(Err(err))),
         };
         let binder = self.binder.clone();
         P::spawn(
@@ -1033,11 +966,11 @@ pub mod r#IMyCallback {
       }
     }
     fn r#getInterfaceVersion<'a, >(&'a self) -> binder::BoxFuture<'a, binder::Result<i32>> {
-      let _aidl_version = self.cached_version.load(std::sync::atomic::Ordering::Relaxed);
-      if _aidl_version != -1 { return Box::pin(std::future::ready(Ok(_aidl_version))); }
+      let _aidl_version = self.cached_version.load(core::sync::atomic::Ordering::Relaxed);
+      if _aidl_version != -1 { return Box::pin(core::future::ready(Ok(_aidl_version))); }
       let _aidl_data = match self.build_parcel_getInterfaceVersion() {
         Ok(_aidl_data) => _aidl_data,
-        Err(err) => return Box::pin(std::future::ready(Err(err))),
+        Err(err) => return Box::pin(core::future::ready(Err(err))),
       };
       let binder = self.binder.clone();
       P::spawn(
@@ -1047,16 +980,16 @@ pub mod r#IMyCallback {
         }
       )
     }
-    fn r#getInterfaceHash<'a, >(&'a self) -> binder::BoxFuture<'a, binder::Result<String>> {
+    fn r#getInterfaceHash<'a, >(&'a self) -> binder::BoxFuture<'a, binder::Result<alloc::string::String>> {
       {
-        let _aidl_hash_lock = self.cached_hash.lock().unwrap();
+        let _aidl_hash_lock = binder::binder_impl::panic_if_poisoned!(self.cached_hash.lock());
         if let Some(ref _aidl_hash) = *_aidl_hash_lock {
-          return Box::pin(std::future::ready(Ok(_aidl_hash.clone())));
+          return Box::pin(core::future::ready(Ok(_aidl_hash.clone())));
         }
       }
       let _aidl_data = match self.build_parcel_getInterfaceHash() {
         Ok(_aidl_data) => _aidl_data,
-        Err(err) => return Box::pin(std::future::ready(Err(err))),
+        Err(err) => return Box::pin(core::future::ready(Err(err))),
       };
       let binder = self.binder.clone();
       P::spawn(
@@ -1073,9 +1006,9 @@ pub mod r#IMyCallback {
     fn r#repeatUnion<'a, 'l1, >(&'a self, _arg_input: &'l1 crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_7_MyUnion) -> binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_7_MyUnion> { self.0.r#repeatUnion(_arg_input) }
     fn r#repeatOtherParcelable<'a, 'l1, >(&'a self, _arg_input: &'l1 crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_17_MyOtherParcelable) -> binder::Result<crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_17_MyOtherParcelable> { self.0.r#repeatOtherParcelable(_arg_input) }
     fn r#getInterfaceVersion<'a, >(&'a self) -> binder::Result<i32> { self.0.r#getInterfaceVersion() }
-    fn r#getInterfaceHash<'a, >(&'a self) -> binder::Result<String> { self.0.r#getInterfaceHash() }
+    fn r#getInterfaceHash<'a, >(&'a self) -> binder::Result<alloc::string::String> { self.0.r#getInterfaceHash() }
   }
-  fn on_transact(_aidl_service: &dyn IMyCallback, _aidl_code: binder::binder_impl::TransactionCode, _aidl_data: &binder::binder_impl::BorrowedParcel<'_>, _aidl_reply: &mut binder::binder_impl::BorrowedParcel<'_>) -> std::result::Result<(), binder::StatusCode> {
+  fn on_transact(_aidl_service: &dyn IMyCallback, _aidl_code: binder::binder_impl::TransactionCode, _aidl_data: &binder::binder_impl::BorrowedParcel<'_>, _aidl_reply: &mut binder::binder_impl::BorrowedParcel<'_>) -> core::result::Result<(), binder::StatusCode> {
     match _aidl_code {
       transactions::r#repeatParcelable => {
         let _arg_input: crate::mangled::_7_android_4_aidl_4_test_5_trunk_16_ITrunkStableTest_12_MyParcelable = _aidl_data.read()?;
@@ -1156,6 +1089,7 @@ pub mod r#IMyCallback {
   }
 }
 pub mod r#MyOtherParcelable {
+  use alloc::boxed::Box;
   #[derive(Debug)]
   pub struct r#MyOtherParcelable {
     pub r#a: i32,
@@ -1170,14 +1104,14 @@ pub mod r#MyOtherParcelable {
     }
   }
   impl binder::Parcelable for r#MyOtherParcelable {
-    fn write_to_parcel(&self, parcel: &mut binder::binder_impl::BorrowedParcel) -> std::result::Result<(), binder::StatusCode> {
+    fn write_to_parcel(&self, parcel: &mut binder::binder_impl::BorrowedParcel) -> core::result::Result<(), binder::StatusCode> {
       parcel.sized_write(|subparcel| {
         subparcel.write(&self.r#a)?;
         subparcel.write(&self.r#b)?;
         Ok(())
       })
     }
-    fn read_from_parcel(&mut self, parcel: &binder::binder_impl::BorrowedParcel) -> std::result::Result<(), binder::StatusCode> {
+    fn read_from_parcel(&mut self, parcel: &binder::binder_impl::BorrowedParcel) -> core::result::Result<(), binder::StatusCode> {
       parcel.sized_read(|subparcel| {
         if subparcel.has_more_data() {
           self.r#a = subparcel.read()?;

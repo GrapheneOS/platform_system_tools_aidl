@@ -1,6 +1,6 @@
 /*
  * This file is auto-generated.  DO NOT MODIFY.
- * Using: out/host/linux-x86/bin/aidl --lang=cpp -Weverything -Wno-missing-permission-annotation -Werror -t --min_sdk_version current --log --ninja -d out/soong/.intermediates/system/tools/aidl/aidl_test_loggable_interface-cpp-source/gen/staging/android/aidl/loggable/ILoggableInterface.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl_test_loggable_interface-cpp-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl_test_loggable_interface-cpp-source/gen/staging -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/loggable/ILoggableInterface.aidl
+ * Using: out/host/linux-x86/bin/aidl --lang=cpp -Weverything -Wno-missing-permission-annotation -Werror --min_sdk_version current --log --ninja -d out/soong/.intermediates/system/tools/aidl/aidl_test_loggable_interface-cpp-source/gen/staging/android/aidl/loggable/ILoggableInterface.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl_test_loggable_interface-cpp-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl_test_loggable_interface-cpp-source/gen/staging -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/loggable/ILoggableInterface.aidl
  *
  * DO NOT CHECK THIS FILE INTO A CODE TREE (e.g. git, etc..).
  * ALWAYS GENERATE THIS FILE FROM UPDATED AIDL COMPILER
@@ -29,7 +29,7 @@ BpLoggableInterface::BpLoggableInterface(const ::android::sp<::android::IBinder>
     : BpInterface<ILoggableInterface>(_aidl_impl){
 }
 
-std::function<void(const BpLoggableInterface::TransactionLog&)> BpLoggableInterface::logFunc;
+[[clang::no_destroy]] std::function<void(const BpLoggableInterface::TransactionLog&)> BpLoggableInterface::logFunc;
 
 ::android::binder::Status BpLoggableInterface::LogThis(bool boolValue, ::std::vector<bool>* boolArray, int8_t byteValue, ::std::vector<uint8_t>* byteArray, char16_t charValue, ::std::vector<char16_t>* charArray, int32_t intValue, ::std::vector<int32_t>* intArray, int64_t longValue, ::std::vector<int64_t>* longArray, float floatValue, ::std::vector<float>* floatArray, double doubleValue, ::std::vector<double>* doubleArray, const ::android::String16& stringValue, ::std::vector<::android::String16>* stringArray, ::std::vector<::android::String16>* listValue, const ::android::aidl::loggable::Data& dataValue, const ::android::sp<::android::IBinder>& binderValue, ::std::optional<::android::os::ParcelFileDescriptor>* pfdValue, ::std::vector<::android::os::ParcelFileDescriptor>* pfdArray, ::std::vector<::android::String16>* _aidl_return) {
   ::android::Parcel _aidl_data;
@@ -37,7 +37,6 @@ std::function<void(const BpLoggableInterface::TransactionLog&)> BpLoggableInterf
   ::android::Parcel _aidl_reply;
   ::android::status_t _aidl_ret_status = ::android::OK;
   ::android::binder::Status _aidl_status;
-  ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::ILoggableInterface::LogThis::cppClient");
   BpLoggableInterface::TransactionLog _transaction_log;
   if (BpLoggableInterface::logFunc != nullptr) {
     _transaction_log.input_args.emplace_back("boolValue", ::android::internal::ToString(boolValue));
@@ -152,9 +151,6 @@ std::function<void(const BpLoggableInterface::TransactionLog&)> BpLoggableInterf
     goto _aidl_error;
   }
   _aidl_ret_status = remote()->transact(BnLoggableInterface::TRANSACTION_LogThis, _aidl_data, &_aidl_reply, 0);
-  if (_aidl_ret_status == ::android::UNKNOWN_TRANSACTION && ILoggableInterface::getDefaultImpl()) [[unlikely]] {
-     return ILoggableInterface::getDefaultImpl()->LogThis(boolValue, boolArray, byteValue, byteArray, charValue, charArray, intValue, intArray, longValue, longArray, floatValue, floatArray, doubleValue, doubleArray, stringValue, stringArray, listValue, dataValue, binderValue, pfdValue, pfdArray, _aidl_return);
-  }
   if (((_aidl_ret_status) != (::android::OK))) {
     goto _aidl_error;
   }
@@ -252,6 +248,17 @@ std::function<void(const BpLoggableInterface::TransactionLog&)> BpLoggableInterf
 #include <chrono>
 #include <functional>
 
+static const char* ILoggableInterface_names[] = {
+  "LogThis",
+};
+
+alignas(16) static const ::android::TransactionCodeData ILoggableInterface_data = {
+  .totalSize = sizeof(::android::TransactionCodeData),
+  .backendType = "cpp",
+  .names = ILoggableInterface_names,
+  .count = 1,
+};
+
 namespace android {
 namespace aidl {
 namespace loggable {
@@ -259,6 +266,7 @@ namespace loggable {
 BnLoggableInterface::BnLoggableInterface()
 {
   ::android::internal::Stability::markCompilationUnit(this);
+  ::android::BBinder::setTransactionCodeMap(&ILoggableInterface_data);
 }
 
 ::android::status_t BnLoggableInterface::onTransact(uint32_t _aidl_code, const ::android::Parcel& _aidl_data, ::android::Parcel* _aidl_reply, uint32_t _aidl_flags) {
@@ -292,7 +300,6 @@ BnLoggableInterface::BnLoggableInterface()
       _aidl_ret_status = ::android::BAD_TYPE;
       break;
     }
-    ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::ILoggableInterface::LogThis::cppServer");
     _aidl_ret_status = _aidl_data.readBool(&in_boolValue);
     if (((_aidl_ret_status) != (::android::OK))) {
       break;
@@ -501,7 +508,7 @@ BnLoggableInterface::BnLoggableInterface()
   return _aidl_ret_status;
 }
 
-std::function<void(const BnLoggableInterface::TransactionLog&)> BnLoggableInterface::logFunc;
+[[clang::no_destroy]] std::function<void(const BnLoggableInterface::TransactionLog&)> BnLoggableInterface::logFunc;
 }  // namespace loggable
 }  // namespace aidl
 }  // namespace android
@@ -528,7 +535,7 @@ ILoggableInterface::BpSub::BpSub(const ::android::sp<::android::IBinder>& _aidl_
     : BpInterface<ISub>(_aidl_impl){
 }
 
-std::function<void(const ILoggableInterface::BpSub::TransactionLog&)> ILoggableInterface::BpSub::logFunc;
+[[clang::no_destroy]] std::function<void(const ILoggableInterface::BpSub::TransactionLog&)> ILoggableInterface::BpSub::logFunc;
 
 ::android::binder::Status ILoggableInterface::BpSub::Log(int32_t value) {
   ::android::Parcel _aidl_data;
@@ -536,7 +543,6 @@ std::function<void(const ILoggableInterface::BpSub::TransactionLog&)> ILoggableI
   ::android::Parcel _aidl_reply;
   ::android::status_t _aidl_ret_status = ::android::OK;
   ::android::binder::Status _aidl_status;
-  ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::ISub::Log::cppClient");
   ILoggableInterface::BpSub::TransactionLog _transaction_log;
   if (ILoggableInterface::BpSub::logFunc != nullptr) {
     _transaction_log.input_args.emplace_back("value", ::android::internal::ToString(value));
@@ -551,9 +557,6 @@ std::function<void(const ILoggableInterface::BpSub::TransactionLog&)> ILoggableI
     goto _aidl_error;
   }
   _aidl_ret_status = remote()->transact(ILoggableInterface::BnSub::TRANSACTION_Log, _aidl_data, &_aidl_reply, 0);
-  if (_aidl_ret_status == ::android::UNKNOWN_TRANSACTION && ISub::getDefaultImpl()) [[unlikely]] {
-     return ISub::getDefaultImpl()->Log(value);
-  }
   if (((_aidl_ret_status) != (::android::OK))) {
     goto _aidl_error;
   }
@@ -591,6 +594,17 @@ std::function<void(const ILoggableInterface::BpSub::TransactionLog&)> ILoggableI
 #include <chrono>
 #include <functional>
 
+static const char* ISub_names[] = {
+  "Log",
+};
+
+alignas(16) static const ::android::TransactionCodeData ISub_data = {
+  .totalSize = sizeof(::android::TransactionCodeData),
+  .backendType = "cpp",
+  .names = ISub_names,
+  .count = 1,
+};
+
 namespace android {
 namespace aidl {
 namespace loggable {
@@ -598,6 +612,7 @@ namespace loggable {
 ILoggableInterface::BnSub::BnSub()
 {
   ::android::internal::Stability::markCompilationUnit(this);
+  ::android::BBinder::setTransactionCodeMap(&ISub_data);
 }
 
 ::android::status_t ILoggableInterface::BnSub::onTransact(uint32_t _aidl_code, const ::android::Parcel& _aidl_data, ::android::Parcel* _aidl_reply, uint32_t _aidl_flags) {
@@ -610,7 +625,6 @@ ILoggableInterface::BnSub::BnSub()
       _aidl_ret_status = ::android::BAD_TYPE;
       break;
     }
-    ::android::binder::ScopedTrace _aidl_trace(ATRACE_TAG_AIDL, "AIDL::cpp::ISub::Log::cppServer");
     _aidl_ret_status = _aidl_data.readInt32(&in_value);
     if (((_aidl_ret_status) != (::android::OK))) {
       break;
@@ -659,7 +673,7 @@ ILoggableInterface::BnSub::BnSub()
   return _aidl_ret_status;
 }
 
-std::function<void(const ILoggableInterface::BnSub::TransactionLog&)> ILoggableInterface::BnSub::logFunc;
+[[clang::no_destroy]] std::function<void(const ILoggableInterface::BnSub::TransactionLog&)> ILoggableInterface::BnSub::logFunc;
 }  // namespace loggable
 }  // namespace aidl
 }  // namespace android

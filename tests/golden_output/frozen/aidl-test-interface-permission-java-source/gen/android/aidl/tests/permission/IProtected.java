@@ -52,8 +52,8 @@ public interface IProtected extends android.os.IInterface
       }
       mEnforcer = enforcer;
     }
-    @Deprecated
     /** Default constructor. */
+    @Deprecated
     public Stub() {
       this(android.os.PermissionEnforcer.fromContext(
          android.app.ActivityThread.currentSystemContext()));
@@ -123,13 +123,8 @@ public interface IProtected extends android.os.IInterface
     }
     @Override public boolean onTransact(int code, android.os.Parcel data, android.os.Parcel reply, int flags) throws android.os.RemoteException
     {
-      java.lang.String descriptor = DESCRIPTOR;
       if (code >= android.os.IBinder.FIRST_CALL_TRANSACTION && code <= android.os.IBinder.LAST_CALL_TRANSACTION) {
-        data.enforceInterface(descriptor);
-      }
-      if (code == INTERFACE_TRANSACTION) {
-        reply.writeString(descriptor);
-        return true;
+        data.enforceInterface(DESCRIPTOR);
       }
       switch (code)
       {
@@ -188,7 +183,7 @@ public interface IProtected extends android.os.IInterface
       }
       return true;
     }
-    private static class Proxy implements android.aidl.tests.permission.IProtected
+    private static final class Proxy implements android.aidl.tests.permission.IProtected
     {
       private android.os.IBinder mRemote;
       Proxy(android.os.IBinder remote)
@@ -199,7 +194,7 @@ public interface IProtected extends android.os.IInterface
       {
         return mRemote;
       }
-      public java.lang.String getInterfaceDescriptor()
+      public final java.lang.String getInterfaceDescriptor()
       {
         return DESCRIPTOR;
       }
@@ -330,11 +325,6 @@ public interface IProtected extends android.os.IInterface
     static final int TRANSACTION_Grant = (android.os.IBinder.FIRST_CALL_TRANSACTION + 4);
     static final int TRANSACTION_Revoke = (android.os.IBinder.FIRST_CALL_TRANSACTION + 5);
     static final int TRANSACTION_RevokeAll = (android.os.IBinder.FIRST_CALL_TRANSACTION + 6);
-    /** @hide */
-    public int getMaxTransactionId()
-    {
-      return 6;
-    }
   }
   /** @hide */
   public static final java.lang.String DESCRIPTOR = "android.aidl.tests.permission.IProtected";

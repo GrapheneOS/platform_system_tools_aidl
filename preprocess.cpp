@@ -23,6 +23,7 @@
 
 #include "aidl.h"
 #include "aidl_language.h"
+#include "aidl_to_cpp_common.h"
 #include "aidl_typenames.h"
 #include "code_writer.h"
 #include "comments.h"
@@ -41,7 +42,9 @@ namespace {
 // - enumerators for enums
 struct PreprocessVisitor : AidlVisitor {
   CodeWriter& out;
-  PreprocessVisitor(CodeWriter& out) : out(out) {}
+  const AidlTypenames& typenames;
+  PreprocessVisitor(CodeWriter& out, const AidlTypenames& typenames)
+      : out(out), typenames(typenames) {}
 
   void DumpType(const AidlDefinedType& dt, const string& type) {
     DumpComments(dt);
@@ -53,7 +56,11 @@ struct PreprocessVisitor : AidlVisitor {
       out << type << " " << dt.GetCanonicalName();
     }
     if (auto generic_type = dt.AsParameterizable(); generic_type && generic_type->IsGeneric()) {
-      out << "<" << Join(generic_type->GetTypeParameters(), ", ") << ">";
+      std::vector<std::string> param_names;
+      for (const auto& p : generic_type->GetTypeParameters()) {
+        param_names.push_back(p->ToString());
+      }
+      out << "<" << Join(param_names, ", ") << ">";
     }
   }
   void DumpMembers(const AidlDefinedType& dt) {
@@ -82,10 +89,25 @@ struct PreprocessVisitor : AidlVisitor {
       out << " */\n";
     }
   }
-  void DumpAnnotations(const AidlAnnotatable& a) {
-    auto annotations = a.ToString();
-    if (!annotations.empty()) {
-      out << annotations << "\n";
+  void DumpAnnotations(const AidlDefinedType& dt) {
+    vector<string> ret;
+    for (const auto& annotation : dt.GetAnnotations()) {
+      // Add parameters to the FixedSize annotation so we don't need
+      // a deep check of this type for future dependent packages
+      if (annotation->GetType() == AidlAnnotation::Type::FIXED_SIZE) {
+        ret.emplace_back(
+            "@" + annotation->GetName() + "(size=" +
+            std::to_string(*cpp::SizeOfDefinedType(dt, typenames, Options::Language::NDK)) +
+            ", align=" +
+            std::to_string(*cpp::AlignmentOfDefinedType(dt, typenames, Options::Language::NDK)) +
+            ")");
+      } else {
+        ret.emplace_back(annotation->ToString());
+      }
+    }
+    if (!ret.empty()) {
+      std::sort(ret.begin(), ret.end());
+      out << Join(ret, " ") << "\n";
     }
   }
   void DumpConstantValue(const AidlTypeSpecifier& type, const AidlConstantValue& c) {
@@ -143,7 +165,6 @@ struct PreprocessVisitor : AidlVisitor {
 
 bool Preprocess(const Options& options, const IoDelegate& io_delegate) {
   unique_ptr<CodeWriter> writer = io_delegate.GetCodeWriter(options.OutputFile());
-  PreprocessVisitor visitor(*writer);
 
   for (const auto& file : options.InputFiles()) {
     AidlTypenames typenames;
@@ -152,6 +173,7 @@ bool Preprocess(const Options& options, const IoDelegate& io_delegate) {
     if (result == AidlError::OK) {
       const auto& doc = typenames.MainDocument();
       for (const auto& t : doc.DefinedTypes()) {
+        PreprocessVisitor visitor(*writer, typenames);
         t->DispatchVisit(visitor);
       }
     } else {

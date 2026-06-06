@@ -1412,8 +1412,36 @@ TEST_P(AidlTest, InvalidConstString) {
                       }
                    )",
                            typenames_, GetLanguage(), &error));
-  EXPECT_EQ(expected_stderr, GetCapturedStderr());
-  EXPECT_EQ(AidlError::BAD_TYPE, error);
+  EXPECT_THAT(GetCapturedStderr(), HasSubstr(expected_stderr));
+  EXPECT_EQ(AidlError::PARSE_ERROR, error);
+}
+
+TEST_P(AidlTest, InvalidConstStringEnumerator) {
+  AidlError error;
+  const string expected_stderr =
+      "ERROR: p/Foo.aidl:2.43-56: Found invalid character '\\' at index 4 in string constant "
+      "'\"test\\\"test\"'\n";
+  CaptureStderr();
+  EXPECT_EQ(nullptr, Parse("p/Foo.aidl",
+                           R"(package p;
+                           enum Foo {BAR = "test\"test",})",
+                           typenames_, GetLanguage(), &error));
+  EXPECT_THAT(GetCapturedStderr(), HasSubstr(expected_stderr));
+  EXPECT_EQ(AidlError::PARSE_ERROR, error);
+}
+
+TEST_P(AidlTest, InvalidConstStringExpression) {
+  AidlError error;
+  const string expected_stderr =
+      "ERROR: p/Foo.aidl:2.43-56: Found invalid character '\\' at index 4 in string constant "
+      "'\"test\\\"test\"'\n";
+  CaptureStderr();
+  EXPECT_EQ(nullptr, Parse("p/Foo.aidl",
+                           R"(package p;
+                           enum Foo {BAR = "test\"test" + "",})",
+                           typenames_, GetLanguage(), &error));
+  EXPECT_THAT(GetCapturedStderr(), HasSubstr(expected_stderr));
+  EXPECT_EQ(AidlError::PARSE_ERROR, error);
 }
 
 TEST_F(AidlTest, InvalidCharLiteral) {
@@ -1884,6 +1912,165 @@ TEST_F(AidlTest, DefinedTypeKnowsItsParentScope) {
   EXPECT_EQ(main_document, &enum_type.defined_type->GetDocument());
   EXPECT_EQ(main_document, &inner_type.defined_type->GetDocument());
   EXPECT_EQ(main_document, &ifoo_type.defined_type->GetDocument());
+}
+
+TEST_P(AidlTest, AnnotatedTypeParameterSuccess) {
+  io_delegate_.SetFileContents("p/Generic.aidl", "package p; parcelable Generic<@FixedSize T> {}");
+  io_delegate_.SetFileContents("p/Fixed.aidl", "package p; @FixedSize parcelable Fixed {}");
+  import_paths_.emplace("");
+
+  // Test with a user defined fixed-size parcelable
+  AidlTypenames typenames1;
+  CaptureStderr();
+  EXPECT_NE(nullptr, Parse("p/Test1.aidl",
+                           "package p; import p.Generic; import p.Fixed;"
+                           "parcelable Test1 { Generic<Fixed> g; }",
+                           typenames1, GetLanguage()));
+  EXPECT_EQ("", GetCapturedStderr());
+
+  // Test with a built-in fixed-size primitive
+  AidlTypenames typenames2;
+  CaptureStderr();
+  EXPECT_NE(nullptr, Parse("p/Test2.aidl",
+                           "package p; import p.Generic;"
+                           "parcelable Test2 { Generic<int> g; }",
+                           typenames2, GetLanguage()));
+  EXPECT_EQ("", GetCapturedStderr());
+}
+
+TEST_P(AidlTest, AnnotatedTypeParameterFailure) {
+  io_delegate_.SetFileContents("p/Generic.aidl", "package p; parcelable Generic<@FixedSize T> {}");
+  io_delegate_.SetFileContents("p/NonFixed.aidl", "package p; parcelable NonFixed { String s; }");
+  import_paths_.emplace("");
+
+  CaptureStderr();
+  EXPECT_EQ(nullptr, Parse("p/Test.aidl",
+                           "package p; import p.Generic; import p.NonFixed;"
+                           "parcelable Test { Generic<NonFixed> g; }",
+                           typenames_, GetLanguage()));
+  EXPECT_THAT(GetCapturedStderr(),
+              HasSubstr("Type 'p.NonFixed' used as type parameter 'T' must be annotated with "
+                        "@FixedSize."));
+}
+
+TEST_P(AidlTest, MultipleAnnotationsOnTypeParameter) {
+  io_delegate_.SetFileContents(
+      "p/Generic.aidl",
+      "package p; @VintfStability parcelable Generic<@FixedSize @VintfStability T> {}");
+  io_delegate_.SetFileContents("p/Compliant.aidl",
+                               "package p; @FixedSize @VintfStability parcelable Compliant {}");
+  io_delegate_.SetFileContents("p/OnlyFixed.aidl", "package p; @FixedSize parcelable OnlyFixed {}");
+  import_paths_.emplace("");
+
+  // Success case
+  AidlTypenames typenames1;
+  CaptureStderr();
+  EXPECT_NE(nullptr,
+            Parse("p/Test1.aidl",
+                  "package p; import p.Generic; import p.Compliant;"
+                  "@VintfStability parcelable Test1 { Generic<Compliant> g; }",
+                  typenames1, GetLanguage(), nullptr, {"--structured", "--stability=vintf"}));
+  EXPECT_EQ("", GetCapturedStderr());
+
+  // Failure case (missing @VintfStability)
+  AidlTypenames typenames2;
+  CaptureStderr();
+  EXPECT_EQ(nullptr,
+            Parse("p/Test2.aidl",
+                  "package p; import p.Generic; import p.OnlyFixed;"
+                  "@VintfStability parcelable Test2 { Generic<OnlyFixed> g; }",
+                  typenames2, GetLanguage(), nullptr, {"--structured", "--stability=vintf"}));
+  EXPECT_THAT(GetCapturedStderr(),
+              HasSubstr("Type 'p.OnlyFixed' used as type parameter 'T' must be annotated with "
+                        "@VintfStability."));
+}
+
+TEST_P(AidlTest, ApiDumpWithAnnotatedTypeParameters) {
+  io_delegate_.SetFileContents("foo/bar/Generic.aidl",
+                               "package foo.bar;\n"
+                               "parcelable Generic<@FixedSize T, @VintfStability U> {}\n");
+
+  vector<string> args = {"aidl", "--dumpapi", "-I . ", "-o dump", "foo/bar/Generic.aidl"};
+  Options options = Options::From(args);
+  CaptureStderr();
+  EXPECT_TRUE(dump_api(options, io_delegate_));
+  EXPECT_EQ("", GetCapturedStderr());
+
+  string actual;
+  EXPECT_TRUE(io_delegate_.GetWrittenContents("dump/foo/bar/Generic.aidl", &actual));
+  EXPECT_EQ(string(kPreamble).append("package foo.bar;\n"
+                                     "parcelable Generic<@FixedSize T, @VintfStability U> {\n"
+                                     "}\n"),
+            actual);
+}
+
+TEST_P(AidlTest, VersionSupport) {
+  AidlTypenames typenames;
+  auto parse_result =
+      Parse("p/IFoo.aidl", "package p; @VersionSupport(version=1) interface IFoo {}", typenames,
+            GetLanguage());
+  ASSERT_NE(nullptr, parse_result);
+  const AidlInterface* iface = parse_result->AsInterface();
+  ASSERT_NE(nullptr, iface);
+  Options options = Options::From("aidl p/IFoo.aidl -I . --lang=cpp -o out -h out");
+
+  EXPECT_TRUE(iface->Version(options).has_value());
+  EXPECT_EQ(1, iface->Version(options).value());
+}
+
+TEST_P(AidlTest, VersionSupportMisspelled) {
+  AidlTypenames typenames;
+  CaptureStderr();
+  auto parse_result = Parse("p/IFoo.aidl", "package p; @VersionSupport(ver=1) interface IFoo {}",
+                            typenames, GetLanguage());
+  EXPECT_EQ(nullptr, parse_result);
+  EXPECT_THAT(GetCapturedStderr(),
+              HasSubstr("Parameter ver not supported for annotation VersionSupport."));
+}
+
+TEST_P(AidlTest, VersionSupportMissingParam) {
+  AidlTypenames typenames;
+  CaptureStderr();
+  auto parse_result = Parse("p/IFoo.aidl", "package p; @VersionSupport interface IFoo {}",
+                            typenames, GetLanguage());
+  EXPECT_EQ(nullptr, parse_result);
+  EXPECT_THAT(GetCapturedStderr(), HasSubstr("Missing 'version' on @VersionSupport."));
+}
+
+TEST_P(AidlTest, VersionSupportInvalidType) {
+  AidlTypenames typenames;
+  CaptureStderr();
+  auto parse_result =
+      Parse("p/IFoo.aidl", "package p; @VersionSupport(version=\"1\") interface IFoo {}", typenames,
+            GetLanguage());
+  EXPECT_EQ(nullptr, parse_result);
+  EXPECT_THAT(GetCapturedStderr(),
+              HasSubstr("Invalid value for parameter version on annotation VersionSupport."));
+}
+
+TEST_P(AidlTest, VersionSupportWrongVersion) {
+  io_delegate_.SetFileContents("IFoo.aidl", "@VersionSupport(version=12) interface IFoo {}");
+  Options options = Options::From("aidl IFoo.aidl -I . --lang=cpp --version 1 -o out -h out");
+
+  const string expected_stderr =
+      "ERROR: IFoo.aidl:1.28-38: The version declared in the @VersionSupport version variable (12) "
+      "must match the actual version of the interface (1).\n";
+
+  CaptureStderr();
+  EXPECT_FALSE(compile_aidl(options, io_delegate_));
+  EXPECT_EQ(expected_stderr, GetCapturedStderr());
+}
+
+TEST_F(AidlTest, RejectInvalidAnnotationOnTypeParameter) {
+  io_delegate_.SetFileContents("Foo.aidl", "parcelable Foo<@nullable T> {}");
+  Options options = Options::From("aidl Foo.aidl -I . --lang=cpp -o out -h out");
+
+  const string expected_stderr =
+      "ERROR: Foo.aidl:1.16-25: @nullable is not available. It can only annotate: type.\n";
+
+  CaptureStderr();
+  EXPECT_FALSE(compile_aidl(options, io_delegate_));
+  EXPECT_EQ(expected_stderr, GetCapturedStderr());
 }
 
 TEST_F(AidlTest, UnderstandsNestedTypesViaFullyQualifiedName) {
@@ -2813,8 +3000,7 @@ TEST_F(AidlTest, UserDefinedUnstructuredGenericParcelableType) {
   io_delegate_.SetFileContents("p/Bar.aidl", "package p; parcelable Bar<T, T>;");
   CaptureStderr();
   EXPECT_FALSE(compile_aidl(optionsForParcelable, io_delegate_));
-  EXPECT_EQ("ERROR: p/Bar.aidl:1.22-26: Every type parameter should be unique.\n",
-            GetCapturedStderr());
+  EXPECT_EQ("ERROR: p/Bar.aidl:1.29-31: Type parameter 'T' is repeated.\n", GetCapturedStderr());
 
   Options options = Options::From("aidl -I . p/IFoo.aidl");
   io_delegate_.SetFileContents("p/Bar.aidl", "package p; parcelable Bar;");
@@ -2968,6 +3154,50 @@ TEST_F(AidlTest, MultipleInputFilesRust) {
     EXPECT_TRUE(io_delegate_.GetWrittenContents(file, &content));
     EXPECT_FALSE(content.empty());
   }
+}
+
+TEST_P(AidlTest, MultipleFilesWithFixedSizeDependencies) {
+  io_delegate_.SetFileContents("FmqData.aidl",
+                               "@VintfStability @FixedSize parcelable FmqData {\n"
+                               "  const int DATA_CAPACITY = 32;\n"
+                               "  int data_size;\n"
+                               "  byte[DATA_CAPACITY] data;\n"
+                               "}");
+  io_delegate_.SetFileContents("FmqResult.aidl",
+                               "@VintfStability @FixedSize parcelable FmqResult {\n"
+                               "   FmqData data;\n"
+                               "}");
+  Options options = Options::From("aidl -I . --lang=" + to_string(GetLanguage()) +
+                                  " --structured --stability=vintf FmqResult.aidl FmqData.aidl");
+
+  EXPECT_TRUE(compile_aidl(options, io_delegate_));
+}
+
+TEST_F(AidlTest, PreprocessWithImportedFixedSize) {
+  io_delegate_.SetFileContents("p/Foo.aidl", "package p; @FixedSize parcelable Foo { p.Bar b; }");
+  io_delegate_.SetFileContents(
+      "p/Bar.aidl", "package p; @FixedSize parcelable Bar { const int SIZE = 8; int[SIZE] data; }");
+
+  auto options = Options::From("aidl --preprocess preprocessed -I . p/Foo.aidl");
+  EXPECT_TRUE(Preprocess(options, io_delegate_));
+
+  std::string contents;
+  EXPECT_TRUE(io_delegate_.GetWrittenContents("preprocessed", &contents));
+  EXPECT_THAT(contents, HasSubstr("@FixedSize(size=32, align=4)\nparcelable p.Foo"));
+}
+
+TEST_F(AidlTest, PreprocessWithPreprocessedFixedSize) {
+  io_delegate_.SetFileContents("p/Foo.aidl", "package p; @FixedSize parcelable Foo { p.Bar b; }");
+  io_delegate_.SetFileContents("preprocessed_bar.aidl",
+                               "@FixedSize(size=32,align=4) parcelable p.Bar {}");
+
+  auto options =
+      Options::From("aidl --preprocess preprocessed -I . p/Foo.aidl -p preprocessed_bar.aidl");
+  EXPECT_TRUE(Preprocess(options, io_delegate_));
+
+  std::string contents;
+  EXPECT_TRUE(io_delegate_.GetWrittenContents("preprocessed", &contents));
+  EXPECT_THAT(contents, HasSubstr("@FixedSize(size=32, align=4)\nparcelable p.Foo"));
 }
 
 TEST_F(AidlTest, ConflictWithMetaTransactionGetVersion) {
@@ -3286,6 +3516,40 @@ TEST_F(AidlTestCompatibleChanges, ReorderedAnnatations) {
                                "@JavaPassthrough(annotation=\"Bob\")"
                                "@JavaPassthrough(annotation=\"Alice\")"
                                "parcelable Foo {}");
+  EXPECT_TRUE(::android::aidl::check_api(options_, io_delegate_));
+}
+
+TEST_F(AidlTestCompatibleChanges, AddVersionSupportAnnotation) {
+  io_delegate_.SetFileContents("old/p/IFoo.aidl",
+                               "package p;"
+                               "interface IFoo {}");
+  io_delegate_.SetFileContents("new/p/IFoo.aidl",
+                               "package p;"
+                               "@VersionSupport(version=1)"
+                               "interface IFoo {}");
+  EXPECT_TRUE(::android::aidl::check_api(options_, io_delegate_));
+}
+
+TEST_F(AidlTestCompatibleChanges, ModifyVersionSupportAnnotation) {
+  io_delegate_.SetFileContents("old/p/IFoo.aidl",
+                               "package p;"
+                               "@VersionSupport(version=1)"
+                               "interface IFoo {}");
+  io_delegate_.SetFileContents("new/p/IFoo.aidl",
+                               "package p;"
+                               "@VersionSupport(version=2)"
+                               "interface IFoo {}");
+  EXPECT_TRUE(::android::aidl::check_api(options_, io_delegate_));
+}
+
+TEST_F(AidlTestCompatibleChanges, RemoveVersionSupportAnnotation) {
+  io_delegate_.SetFileContents("old/p/IFoo.aidl",
+                               "package p;"
+                               "@VersionSupport(version=1)"
+                               "interface IFoo {}");
+  io_delegate_.SetFileContents("new/p/IFoo.aidl",
+                               "package p;"
+                               "interface IFoo {}");
   EXPECT_TRUE(::android::aidl::check_api(options_, io_delegate_));
 }
 
@@ -3785,9 +4049,7 @@ TEST_F(AidlTestIncompatibleChanges, ChangedAnnatationParams) {
   EXPECT_EQ(expected_stderr, GetCapturedStderr());
 }
 
-TEST_F(AidlTestIncompatibleChanges, AddedParcelableAnnotation) {
-  const string expected_stderr =
-      "ERROR: new/p/Foo.aidl:1.32-36: Changed annotations: (empty) to @FixedSize\n";
+TEST_F(AidlTestIncompatibleChanges, AddedFixedSizeAnnotation) {
   io_delegate_.SetFileContents("old/p/Foo.aidl",
                                "package p;"
                                "parcelable Foo {"
@@ -3796,6 +4058,22 @@ TEST_F(AidlTestIncompatibleChanges, AddedParcelableAnnotation) {
   io_delegate_.SetFileContents("new/p/Foo.aidl",
                                "package p;"
                                "@FixedSize parcelable Foo {"
+                               "  int A;"
+                               "}");
+  EXPECT_TRUE(::android::aidl::check_api(options_, io_delegate_));
+}
+
+TEST_F(AidlTestIncompatibleChanges, RemovedFixedSizeAnnotation) {
+  const string expected_stderr =
+      "ERROR: new/p/Foo.aidl:1.21-25: Removing @FixedSize is not allowed.\n";
+  io_delegate_.SetFileContents("old/p/Foo.aidl",
+                               "package p;"
+                               "@FixedSize parcelable Foo {"
+                               "  int A;"
+                               "}");
+  io_delegate_.SetFileContents("new/p/Foo.aidl",
+                               "package p;"
+                               "parcelable Foo {"
                                "  int A;"
                                "}");
   CaptureStderr();
@@ -3803,19 +4081,27 @@ TEST_F(AidlTestIncompatibleChanges, AddedParcelableAnnotation) {
   EXPECT_EQ(expected_stderr, GetCapturedStderr());
 }
 
-TEST_F(AidlTestIncompatibleChanges, RemovedParcelableAnnotation) {
-  const string expected_stderr =
-      "ERROR: new/p/Foo.aidl:1.21-25: Changed annotations: @FixedSize to (empty)\n";
+TEST_F(AidlTestIncompatibleChanges, AddedAnnotationToTypeParameter) {
   io_delegate_.SetFileContents("old/p/Foo.aidl",
                                "package p;"
-                               "@FixedSize parcelable Foo {"
-                               "  int A;"
-                               "}");
+                               "parcelable Foo<T> {}");
   io_delegate_.SetFileContents("new/p/Foo.aidl",
                                "package p;"
-                               "parcelable Foo {"
-                               "  int A;"
-                               "}");
+                               "parcelable Foo<@FixedSize T> {}");
+  CaptureStderr();
+  EXPECT_TRUE(::android::aidl::check_api(options_, io_delegate_));
+  EXPECT_EQ("", GetCapturedStderr());
+}
+
+TEST_F(AidlTestIncompatibleChanges, RemovedAnnotationFromTypeParameter) {
+  const string expected_stderr =
+      "ERROR: new/p/Foo.aidl:1.26-27: Removing @FixedSize is not allowed.\n";
+  io_delegate_.SetFileContents("old/p/Foo.aidl",
+                               "package p;"
+                               "parcelable Foo<@FixedSize T> {}");
+  io_delegate_.SetFileContents("new/p/Foo.aidl",
+                               "package p;"
+                               "parcelable Foo<T> {}");
   CaptureStderr();
   EXPECT_FALSE(::android::aidl::check_api(options_, io_delegate_));
   EXPECT_EQ(expected_stderr, GetCapturedStderr());
@@ -3864,8 +4150,8 @@ TEST_F(AidlTestIncompatibleChanges, ChangedConstValue) {
 
 TEST_F(AidlTestIncompatibleChanges, FixedSizeAddedField) {
   const string expected_stderr =
-      "ERROR: new/p/Foo.aidl:1.33-37: Number of fields in p.Foo is changed from 1 to 2. "
-      "This is an incompatible change for FixedSize types.\n";
+      "ERROR: new/p/Foo.aidl:1.33-37: Size of FixedSize parcelable p.Foo is changed from 4 to 8. "
+      "This is an incompatible change.\n";
   io_delegate_.SetFileContents("old/p/Foo.aidl",
                                "package p; @FixedSize parcelable Foo { int A = 1; }");
   io_delegate_.SetFileContents("new/p/Foo.aidl",
@@ -4862,7 +5148,7 @@ TEST_F(AidlTest, GenericStructuredParcelableWithStringConstants_Cpp) {
   string code;
   EXPECT_TRUE(io_delegate_.GetWrittenContents("out/Foo.h", &code));
   EXPECT_THAT(code, testing::HasSubstr(R"--(template <typename T, typename U>
-const ::android::String16& Foo<T,U>::s() {
+const ::android::String16& Foo<T, U>::s() {
   static const ::android::String16 value(::android::String16(""));
   return value;
 })--"));
@@ -5111,8 +5397,7 @@ TEST_F(GenericAidlTest, ImportGenericParameterTypesNDK) {
 TEST_P(AidlTest, RejectGenericStructuredParcelabelRepeatedParam) {
   io_delegate_.SetFileContents("Foo.aidl", "parcelable Foo<T,T> { int a; int A; }");
   Options options = Options::From("aidl Foo.aidl -I . --lang=" + to_string(GetLanguage()));
-  const string expected_stderr =
-      "ERROR: Foo.aidl:1.11-15: Every type parameter should be unique.\n";
+  const string expected_stderr = "ERROR: Foo.aidl:1.18-19: Type parameter 'T' is repeated.\n";
   CaptureStderr();
   EXPECT_FALSE(compile_aidl(options, io_delegate_));
   EXPECT_EQ(expected_stderr, GetCapturedStderr());
@@ -5676,14 +5961,14 @@ TEST_F(AidlTest, RustNameOf_PfdFixedArray) {
 TEST_F(AidlTest, RustNameOf_PfdDynamicArray) {
   auto pfd = typenames_.MakeResolvedType(AIDL_LOCATION_HERE, "ParcelFileDescriptor", true);
   EXPECT_EQ(rust::RustNameOf(*pfd, typenames_, rust::StorageMode::PARCELABLE_FIELD, false),
-            "Vec<binder::ParcelFileDescriptor>");
+            "alloc::vec::Vec<binder::ParcelFileDescriptor>");
   EXPECT_EQ(rust::RustNameOf(*pfd, typenames_, rust::StorageMode::DEFAULT_VALUE, false),
-            "Vec<Option<binder::ParcelFileDescriptor>>");
+            "alloc::vec::Vec<Option<binder::ParcelFileDescriptor>>");
   // we use UNSIZED_ARGUMENT mode for input argument of dynamic array
   EXPECT_EQ(rust::RustNameOf(*pfd, typenames_, rust::StorageMode::UNSIZED_ARGUMENT, false),
             "&[binder::ParcelFileDescriptor]");
   EXPECT_EQ(rust::RustNameOf(*pfd, typenames_, rust::StorageMode::VALUE, false),
-            "Vec<binder::ParcelFileDescriptor>");
+            "alloc::vec::Vec<binder::ParcelFileDescriptor>");
 }
 
 struct TypeParam {
@@ -5941,6 +6226,60 @@ TEST_P(AidlTypeParamTest, ArraySupportedTypes) {
 
 TEST_P(AidlTypeParamTest, ParcelableFieldTypes) {
   Run("{}", kFieldSupportExpectations);
+}
+
+TEST_F(AidlTest, CheckApiForFixedSizeUnion) {
+  Options options = Options::From("aidl --checkapi base new");
+  // Test case 1: Size of the union changes. Should fail.
+  io_delegate_.SetFileContents("base/p/Union.aidl", "package p; @FixedSize union Union { int a; }");
+  io_delegate_.SetFileContents("new/p/Union.aidl",
+                               "package p; @FixedSize union Union { int a; double b; }");
+
+  CaptureStderr();
+  EXPECT_FALSE(::android::aidl::check_api(options, io_delegate_));
+  EXPECT_THAT(GetCapturedStderr(), HasSubstr("Size of FixedSize parcelable p.Union is changed from "
+                                             "8 to 16. This is an incompatible change.\n"));
+
+  // Test case 2: Size of the union does not change. Should pass.
+  io_delegate_.SetFileContents("base/p/Union.aidl", "package p; @FixedSize union Union { int a; }");
+  io_delegate_.SetFileContents("new/p/Union.aidl",
+                               "package p; @FixedSize union Union { int a; byte b; int c;}");
+
+  CaptureStderr();
+  EXPECT_TRUE(::android::aidl::check_api(options, io_delegate_));
+  EXPECT_EQ("", GetCapturedStderr());
+}
+
+TEST_F(AidlTest, FixedSizeParametersNotAllowedInInputFiles) {
+  AidlError error;
+  CaptureStderr();
+  EXPECT_EQ(nullptr,
+            Parse("a/Foo.aidl", "package a; @FixedSize(size=8, align=8) parcelable Foo { int a; }",
+                  typenames_, Options::Language::NDK, &error));
+  EXPECT_THAT(GetCapturedStderr(),
+              HasSubstr("FixedSize parameters are only allowed in preprocessed files, not input "
+                        "files."));
+}
+
+TEST_F(AidlTest, FixedSizeParametersInPreprocessedFile) {
+  Options options =
+      Options::From("aidl --lang=ndk bar/Bar.aidl -I . -ppreprocessed_foo -o out -h out");
+  io_delegate_.SetFileContents(
+      "preprocessed_foo",
+      "@FixedSize(size=8, align=8) parcelable foo.Foo ndk_header \"foo/Foo.h\";\n");
+  io_delegate_.SetFileContents("bar/Bar.aidl",
+                               "package bar;\n"
+                               "import foo.Foo;\n"
+                               "@FixedSize parcelable Bar { Foo foo; }\n");
+
+  CaptureStderr();
+  EXPECT_TRUE(compile_aidl(options, io_delegate_));
+  EXPECT_EQ("", GetCapturedStderr());
+
+  string output;
+  EXPECT_TRUE(io_delegate_.GetWrittenContents("out/aidl/bar/Bar.h", &output));
+  EXPECT_THAT(output, HasSubstr("static_assert(sizeof(Bar) == 8)"));
+  EXPECT_THAT(output, HasSubstr("static_assert(alignof(Bar) == 8)"));
 }
 
 }  // namespace aidl

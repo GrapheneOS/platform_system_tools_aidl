@@ -1,6 +1,6 @@
 /*
  * This file is auto-generated.  DO NOT MODIFY.
- * Using: out/host/linux-x86/bin/aidl --lang=java -Weverything -Wno-missing-permission-annotation -Werror -t --min_sdk_version platform_apis --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-java-source/gen/android/aidl/tests/ArrayOfInterfaces.java.d -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-java-source/gen -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/ArrayOfInterfaces.aidl
+ * Using: out/host/linux-x86/bin/aidl --lang=java -Weverything -Wno-missing-permission-annotation -Werror -t --min_sdk_version platform_apis -pout/soong/.intermediates/system/tools/aidl/aidl-fixedsize-transitive_interface/preprocessed.aidl --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-java-source/gen/android/aidl/tests/ArrayOfInterfaces.java.d -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-java-source/gen -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/ArrayOfInterfaces.aidl
  *
  * DO NOT CHECK THIS FILE INTO A CODE TREE (e.g. git, etc..).
  * ALWAYS GENERATE THIS FILE FROM UPDATED AIDL COMPILER
@@ -104,11 +104,6 @@ public class ArrayOfInterfaces implements android.os.Parcelable
       }
       @Override public boolean onTransact(int code, android.os.Parcel data, android.os.Parcel reply, int flags) throws android.os.RemoteException
       {
-        java.lang.String descriptor = DESCRIPTOR;
-        if (code == INTERFACE_TRANSACTION) {
-          reply.writeString(descriptor);
-          return true;
-        }
         switch (code)
         {
           default:
@@ -117,7 +112,7 @@ public class ArrayOfInterfaces implements android.os.Parcelable
           }
         }
       }
-      private static class Proxy implements android.aidl.tests.ArrayOfInterfaces.IEmptyInterface
+      private static final class Proxy implements android.aidl.tests.ArrayOfInterfaces.IEmptyInterface
       {
         private android.os.IBinder mRemote;
         Proxy(android.os.IBinder remote)
@@ -128,15 +123,10 @@ public class ArrayOfInterfaces implements android.os.Parcelable
         {
           return mRemote;
         }
-        public java.lang.String getInterfaceDescriptor()
+        public final java.lang.String getInterfaceDescriptor()
         {
           return DESCRIPTOR;
         }
-      }
-      /** @hide */
-      public int getMaxTransactionId()
-      {
-        return 0;
       }
     }
     /** @hide */
@@ -206,13 +196,8 @@ public class ArrayOfInterfaces implements android.os.Parcelable
       }
       @Override public boolean onTransact(int code, android.os.Parcel data, android.os.Parcel reply, int flags) throws android.os.RemoteException
       {
-        java.lang.String descriptor = DESCRIPTOR;
         if (code >= android.os.IBinder.FIRST_CALL_TRANSACTION && code <= android.os.IBinder.LAST_CALL_TRANSACTION) {
-          data.enforceInterface(descriptor);
-        }
-        if (code == INTERFACE_TRANSACTION) {
-          reply.writeString(descriptor);
-          return true;
+          data.enforceInterface(DESCRIPTOR);
         }
         switch (code)
         {
@@ -265,7 +250,7 @@ public class ArrayOfInterfaces implements android.os.Parcelable
         }
         return true;
       }
-      private static class Proxy implements android.aidl.tests.ArrayOfInterfaces.IMyInterface
+      private static final class Proxy implements android.aidl.tests.ArrayOfInterfaces.IMyInterface
       {
         private android.os.IBinder mRemote;
         Proxy(android.os.IBinder remote)
@@ -276,7 +261,7 @@ public class ArrayOfInterfaces implements android.os.Parcelable
         {
           return mRemote;
         }
-        public java.lang.String getInterfaceDescriptor()
+        public final java.lang.String getInterfaceDescriptor()
         {
           return DESCRIPTOR;
         }
@@ -311,11 +296,6 @@ public class ArrayOfInterfaces implements android.os.Parcelable
         }
       }
       static final int TRANSACTION_methodWithInterfaces = (android.os.IBinder.FIRST_CALL_TRANSACTION + 0);
-      /** @hide */
-      public int getMaxTransactionId()
-      {
-        return 0;
-      }
     }
     /** @hide */
     public static final java.lang.String DESCRIPTOR = "android.aidl.tests.ArrayOfInterfaces.IMyInterface";

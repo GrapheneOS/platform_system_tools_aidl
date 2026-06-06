@@ -1,6 +1,6 @@
 /*
  * This file is auto-generated.  DO NOT MODIFY.
- * Using: out/host/linux-x86/bin/aidl --lang=rust -Weverything -Wno-missing-permission-annotation -Werror -t --min_sdk_version current --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-rust-source/gen/android/aidl/tests/FixedSize.rs.d -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-rust-source/gen -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/FixedSize.aidl
+ * Using: out/host/linux-x86/bin/aidl --lang=rust -Weverything -Wno-missing-permission-annotation -Werror -t --min_sdk_version current -pout/soong/.intermediates/system/tools/aidl/aidl-fixedsize-transitive_interface/preprocessed.aidl --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-rust-source/gen/android/aidl/tests/FixedSize.rs.d -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-rust-source/gen -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/FixedSize.aidl
  *
  * DO NOT CHECK THIS FILE INTO A CODE TREE (e.g. git, etc..).
  * ALWAYS GENERATE THIS FILE FROM UPDATED AIDL COMPILER
@@ -8,6 +8,7 @@
  */
 #![forbid(unsafe_code)]
 #![cfg_attr(rustfmt, rustfmt_skip)]
+use alloc::boxed::Box;
 #[derive(Debug)]
 pub struct r#FixedSize {
 }
@@ -18,12 +19,12 @@ impl Default for r#FixedSize {
   }
 }
 impl binder::Parcelable for r#FixedSize {
-  fn write_to_parcel(&self, parcel: &mut binder::binder_impl::BorrowedParcel) -> std::result::Result<(), binder::StatusCode> {
+  fn write_to_parcel(&self, parcel: &mut binder::binder_impl::BorrowedParcel) -> core::result::Result<(), binder::StatusCode> {
     parcel.sized_write(|subparcel| {
       Ok(())
     })
   }
-  fn read_from_parcel(&mut self, parcel: &binder::binder_impl::BorrowedParcel) -> std::result::Result<(), binder::StatusCode> {
+  fn read_from_parcel(&mut self, parcel: &binder::binder_impl::BorrowedParcel) -> core::result::Result<(), binder::StatusCode> {
     parcel.sized_read(|subparcel| {
       Ok(())
     })
@@ -35,7 +36,8 @@ impl binder::binder_impl::ParcelableMetadata for r#FixedSize {
   fn get_descriptor() -> &'static str { "android.aidl.tests.FixedSize" }
 }
 pub mod r#FixedParcelable {
-  #[derive(Debug)]
+  use alloc::boxed::Box;
+  #[derive(Debug, zerocopy::Immutable, zerocopy::TryFromBytes)]
   #[repr(C, align(8))]
   pub struct r#FixedParcelable {
     pub r#booleanValue: bool,
@@ -51,35 +53,38 @@ pub mod r#FixedParcelable {
     pub r#parcelableValue: crate::mangled::_7_android_4_aidl_5_tests_9_FixedSize_10_FixedUnion,
     pub r#parcelableArray: [crate::mangled::_7_android_4_aidl_5_tests_9_FixedSize_15_EmptyParcelable; 3],
     pub r#unionArray: [crate::mangled::_7_android_4_aidl_5_tests_9_FixedSize_10_FixedUnion; 4],
+    pub r#t: crate::mangled::_7_android_4_aidl_5_tests_10_transitive_19_FixedSizeTransitive,
   }
-  static_assertions::const_assert_eq!(std::mem::offset_of!(FixedParcelable, r#booleanValue), 0);
-  static_assertions::const_assert_eq!(std::mem::size_of::<bool>(), 1);
-  static_assertions::const_assert_eq!(std::mem::offset_of!(FixedParcelable, r#byteValue), 1);
-  static_assertions::const_assert_eq!(std::mem::size_of::<i8>(), 1);
-  static_assertions::const_assert_eq!(std::mem::offset_of!(FixedParcelable, r#charValue), 2);
-  static_assertions::const_assert_eq!(std::mem::size_of::<u16>(), 2);
-  static_assertions::const_assert_eq!(std::mem::offset_of!(FixedParcelable, r#intValue), 4);
-  static_assertions::const_assert_eq!(std::mem::size_of::<i32>(), 4);
-  static_assertions::const_assert_eq!(std::mem::offset_of!(FixedParcelable, r#longValue), 8);
-  static_assertions::const_assert_eq!(std::mem::size_of::<i64>(), 8);
-  static_assertions::const_assert_eq!(std::mem::offset_of!(FixedParcelable, r#floatValue), 16);
-  static_assertions::const_assert_eq!(std::mem::size_of::<f32>(), 4);
-  static_assertions::const_assert_eq!(std::mem::offset_of!(FixedParcelable, r#intArray), 20);
-  static_assertions::const_assert_eq!(std::mem::size_of::<[i32; 3]>(), 12);
-  static_assertions::const_assert_eq!(std::mem::offset_of!(FixedParcelable, r#multiDimensionLongArray), 32);
-  static_assertions::const_assert_eq!(std::mem::size_of::<[[i64; 2]; 3]>(), 48);
-  static_assertions::const_assert_eq!(std::mem::offset_of!(FixedParcelable, r#doubleValue), 80);
-  static_assertions::const_assert_eq!(std::mem::size_of::<f64>(), 8);
-  static_assertions::const_assert_eq!(std::mem::offset_of!(FixedParcelable, r#enumValue), 88);
-  static_assertions::const_assert_eq!(std::mem::size_of::<crate::mangled::_7_android_4_aidl_5_tests_8_LongEnum>(), 8);
-  static_assertions::const_assert_eq!(std::mem::offset_of!(FixedParcelable, r#parcelableValue), 96);
-  static_assertions::const_assert_eq!(std::mem::size_of::<crate::mangled::_7_android_4_aidl_5_tests_9_FixedSize_10_FixedUnion>(), 56);
-  static_assertions::const_assert_eq!(std::mem::offset_of!(FixedParcelable, r#parcelableArray), 152);
-  static_assertions::const_assert_eq!(std::mem::size_of::<[crate::mangled::_7_android_4_aidl_5_tests_9_FixedSize_15_EmptyParcelable; 3]>(), 3);
-  static_assertions::const_assert_eq!(std::mem::offset_of!(FixedParcelable, r#unionArray), 160);
-  static_assertions::const_assert_eq!(std::mem::size_of::<[crate::mangled::_7_android_4_aidl_5_tests_9_FixedSize_10_FixedUnion; 4]>(), 224);
-  static_assertions::const_assert_eq!(std::mem::align_of::<FixedParcelable>(), 8);
-  static_assertions::const_assert_eq!(std::mem::size_of::<FixedParcelable>(), 384);
+  static_assertions::const_assert_eq!(core::mem::offset_of!(FixedParcelable, r#booleanValue), 0);
+  static_assertions::const_assert_eq!(core::mem::size_of::<bool>(), 1);
+  static_assertions::const_assert_eq!(core::mem::offset_of!(FixedParcelable, r#byteValue), 1);
+  static_assertions::const_assert_eq!(core::mem::size_of::<i8>(), 1);
+  static_assertions::const_assert_eq!(core::mem::offset_of!(FixedParcelable, r#charValue), 2);
+  static_assertions::const_assert_eq!(core::mem::size_of::<u16>(), 2);
+  static_assertions::const_assert_eq!(core::mem::offset_of!(FixedParcelable, r#intValue), 4);
+  static_assertions::const_assert_eq!(core::mem::size_of::<i32>(), 4);
+  static_assertions::const_assert_eq!(core::mem::offset_of!(FixedParcelable, r#longValue), 8);
+  static_assertions::const_assert_eq!(core::mem::size_of::<i64>(), 8);
+  static_assertions::const_assert_eq!(core::mem::offset_of!(FixedParcelable, r#floatValue), 16);
+  static_assertions::const_assert_eq!(core::mem::size_of::<f32>(), 4);
+  static_assertions::const_assert_eq!(core::mem::offset_of!(FixedParcelable, r#intArray), 20);
+  static_assertions::const_assert_eq!(core::mem::size_of::<[i32; 3]>(), 12);
+  static_assertions::const_assert_eq!(core::mem::offset_of!(FixedParcelable, r#multiDimensionLongArray), 32);
+  static_assertions::const_assert_eq!(core::mem::size_of::<[[i64; 2]; 3]>(), 48);
+  static_assertions::const_assert_eq!(core::mem::offset_of!(FixedParcelable, r#doubleValue), 80);
+  static_assertions::const_assert_eq!(core::mem::size_of::<f64>(), 8);
+  static_assertions::const_assert_eq!(core::mem::offset_of!(FixedParcelable, r#enumValue), 88);
+  static_assertions::const_assert_eq!(core::mem::size_of::<crate::mangled::_7_android_4_aidl_5_tests_8_LongEnum>(), 8);
+  static_assertions::const_assert_eq!(core::mem::offset_of!(FixedParcelable, r#parcelableValue), 96);
+  static_assertions::const_assert_eq!(core::mem::size_of::<crate::mangled::_7_android_4_aidl_5_tests_9_FixedSize_10_FixedUnion>(), 56);
+  static_assertions::const_assert_eq!(core::mem::offset_of!(FixedParcelable, r#parcelableArray), 152);
+  static_assertions::const_assert_eq!(core::mem::size_of::<[crate::mangled::_7_android_4_aidl_5_tests_9_FixedSize_15_EmptyParcelable; 3]>(), 3);
+  static_assertions::const_assert_eq!(core::mem::offset_of!(FixedParcelable, r#unionArray), 160);
+  static_assertions::const_assert_eq!(core::mem::size_of::<[crate::mangled::_7_android_4_aidl_5_tests_9_FixedSize_10_FixedUnion; 4]>(), 224);
+  static_assertions::const_assert_eq!(core::mem::offset_of!(FixedParcelable, r#t), 384);
+  static_assertions::const_assert_eq!(core::mem::size_of::<crate::mangled::_7_android_4_aidl_5_tests_10_transitive_19_FixedSizeTransitive>(), 8);
+  static_assertions::const_assert_eq!(core::mem::align_of::<FixedParcelable>(), 8);
+  static_assertions::const_assert_eq!(core::mem::size_of::<FixedParcelable>(), 392);
   impl Default for r#FixedParcelable {
     fn default() -> Self {
       Self {
@@ -96,11 +101,12 @@ pub mod r#FixedParcelable {
         r#parcelableValue: Default::default(),
         r#parcelableArray: [Default::default(), Default::default(), Default::default()],
         r#unionArray: [Default::default(), Default::default(), Default::default(), Default::default()],
+        r#t: Default::default(),
       }
     }
   }
   impl binder::Parcelable for r#FixedParcelable {
-    fn write_to_parcel(&self, parcel: &mut binder::binder_impl::BorrowedParcel) -> std::result::Result<(), binder::StatusCode> {
+    fn write_to_parcel(&self, parcel: &mut binder::binder_impl::BorrowedParcel) -> core::result::Result<(), binder::StatusCode> {
       parcel.sized_write(|subparcel| {
         subparcel.write(&self.r#booleanValue)?;
         subparcel.write(&self.r#byteValue)?;
@@ -115,10 +121,11 @@ pub mod r#FixedParcelable {
         subparcel.write(&self.r#parcelableValue)?;
         subparcel.write(&self.r#parcelableArray)?;
         subparcel.write(&self.r#unionArray)?;
+        subparcel.write(&self.r#t)?;
         Ok(())
       })
     }
-    fn read_from_parcel(&mut self, parcel: &binder::binder_impl::BorrowedParcel) -> std::result::Result<(), binder::StatusCode> {
+    fn read_from_parcel(&mut self, parcel: &binder::binder_impl::BorrowedParcel) -> core::result::Result<(), binder::StatusCode> {
       parcel.sized_read(|subparcel| {
         if subparcel.has_more_data() {
           self.r#booleanValue = subparcel.read()?;
@@ -159,6 +166,9 @@ pub mod r#FixedParcelable {
         if subparcel.has_more_data() {
           self.r#unionArray = subparcel.read()?;
         }
+        if subparcel.has_more_data() {
+          self.r#t = subparcel.read()?;
+        }
         Ok(())
       })
     }
@@ -168,9 +178,54 @@ pub mod r#FixedParcelable {
   impl binder::binder_impl::ParcelableMetadata for r#FixedParcelable {
     fn get_descriptor() -> &'static str { "android.aidl.tests.FixedSize.FixedParcelable" }
   }
+  impl binder::WriteTo for r#FixedParcelable {
+    #[inline]
+    unsafe fn write_to(&self, _target: *mut Self) {
+      // SAFETY: We assume that `_target` points to a valid value of type `FixedParcelable`
+      // which implies that all of its fields are correctly aligned and have valid values.
+      unsafe {
+        binder::WriteTo::write_to(&self.r#booleanValue, &raw mut (*_target).r#booleanValue);
+        binder::WriteTo::write_to(&self.r#byteValue, &raw mut (*_target).r#byteValue);
+        binder::WriteTo::write_to(&self.r#charValue, &raw mut (*_target).r#charValue);
+        binder::WriteTo::write_to(&self.r#intValue, &raw mut (*_target).r#intValue);
+        binder::WriteTo::write_to(&self.r#longValue, &raw mut (*_target).r#longValue);
+        binder::WriteTo::write_to(&self.r#floatValue, &raw mut (*_target).r#floatValue);
+        binder::WriteTo::write_to(&self.r#intArray, &raw mut (*_target).r#intArray);
+        binder::WriteTo::write_to(&self.r#multiDimensionLongArray, &raw mut (*_target).r#multiDimensionLongArray);
+        binder::WriteTo::write_to(&self.r#doubleValue, &raw mut (*_target).r#doubleValue);
+        binder::WriteTo::write_to(&self.r#enumValue, &raw mut (*_target).r#enumValue);
+        binder::WriteTo::write_to(&self.r#parcelableValue, &raw mut (*_target).r#parcelableValue);
+        binder::WriteTo::write_to(&self.r#parcelableArray, &raw mut (*_target).r#parcelableArray);
+        binder::WriteTo::write_to(&self.r#unionArray, &raw mut (*_target).r#unionArray);
+        binder::WriteTo::write_to(&self.r#t, &raw mut (*_target).r#t);
+      }
+    }
+    #[inline]
+    unsafe fn write_to_volatile(&self, _target: *mut Self) {
+      // SAFETY: We assume that `_target` points to a valid value of type `FixedParcelable`
+      // which implies that all of its fields are correctly aligned and have valid values.
+      unsafe {
+        binder::WriteTo::write_to_volatile(&self.r#booleanValue, &raw mut (*_target).r#booleanValue);
+        binder::WriteTo::write_to_volatile(&self.r#byteValue, &raw mut (*_target).r#byteValue);
+        binder::WriteTo::write_to_volatile(&self.r#charValue, &raw mut (*_target).r#charValue);
+        binder::WriteTo::write_to_volatile(&self.r#intValue, &raw mut (*_target).r#intValue);
+        binder::WriteTo::write_to_volatile(&self.r#longValue, &raw mut (*_target).r#longValue);
+        binder::WriteTo::write_to_volatile(&self.r#floatValue, &raw mut (*_target).r#floatValue);
+        binder::WriteTo::write_to_volatile(&self.r#intArray, &raw mut (*_target).r#intArray);
+        binder::WriteTo::write_to_volatile(&self.r#multiDimensionLongArray, &raw mut (*_target).r#multiDimensionLongArray);
+        binder::WriteTo::write_to_volatile(&self.r#doubleValue, &raw mut (*_target).r#doubleValue);
+        binder::WriteTo::write_to_volatile(&self.r#enumValue, &raw mut (*_target).r#enumValue);
+        binder::WriteTo::write_to_volatile(&self.r#parcelableValue, &raw mut (*_target).r#parcelableValue);
+        binder::WriteTo::write_to_volatile(&self.r#parcelableArray, &raw mut (*_target).r#parcelableArray);
+        binder::WriteTo::write_to_volatile(&self.r#unionArray, &raw mut (*_target).r#unionArray);
+        binder::WriteTo::write_to_volatile(&self.r#t, &raw mut (*_target).r#t);
+      }
+    }
+  }
 }
 pub mod r#ExplicitPaddingParcelable {
-  #[derive(Debug)]
+  use alloc::boxed::Box;
+  #[derive(Debug, zerocopy::Immutable, zerocopy::TryFromBytes)]
   #[repr(C, align(8))]
   pub struct r#ExplicitPaddingParcelable {
     pub r#byteValue: i8,
@@ -182,20 +237,20 @@ pub mod r#ExplicitPaddingParcelable {
     pub r#intValue: i32,
     pub r#enumValue: crate::mangled::_7_android_4_aidl_5_tests_8_LongEnum,
   }
-  static_assertions::const_assert_eq!(std::mem::offset_of!(ExplicitPaddingParcelable, r#byteValue), 0);
-  static_assertions::const_assert_eq!(std::mem::size_of::<i8>(), 1);
-  static_assertions::const_assert_eq!(std::mem::offset_of!(ExplicitPaddingParcelable, r#longValue), 8);
-  static_assertions::const_assert_eq!(std::mem::size_of::<i64>(), 8);
-  static_assertions::const_assert_eq!(std::mem::offset_of!(ExplicitPaddingParcelable, r#charValue), 16);
-  static_assertions::const_assert_eq!(std::mem::size_of::<u16>(), 2);
-  static_assertions::const_assert_eq!(std::mem::offset_of!(ExplicitPaddingParcelable, r#doubleValue), 24);
-  static_assertions::const_assert_eq!(std::mem::size_of::<f64>(), 8);
-  static_assertions::const_assert_eq!(std::mem::offset_of!(ExplicitPaddingParcelable, r#intValue), 32);
-  static_assertions::const_assert_eq!(std::mem::size_of::<i32>(), 4);
-  static_assertions::const_assert_eq!(std::mem::offset_of!(ExplicitPaddingParcelable, r#enumValue), 40);
-  static_assertions::const_assert_eq!(std::mem::size_of::<crate::mangled::_7_android_4_aidl_5_tests_8_LongEnum>(), 8);
-  static_assertions::const_assert_eq!(std::mem::align_of::<ExplicitPaddingParcelable>(), 8);
-  static_assertions::const_assert_eq!(std::mem::size_of::<ExplicitPaddingParcelable>(), 48);
+  static_assertions::const_assert_eq!(core::mem::offset_of!(ExplicitPaddingParcelable, r#byteValue), 0);
+  static_assertions::const_assert_eq!(core::mem::size_of::<i8>(), 1);
+  static_assertions::const_assert_eq!(core::mem::offset_of!(ExplicitPaddingParcelable, r#longValue), 8);
+  static_assertions::const_assert_eq!(core::mem::size_of::<i64>(), 8);
+  static_assertions::const_assert_eq!(core::mem::offset_of!(ExplicitPaddingParcelable, r#charValue), 16);
+  static_assertions::const_assert_eq!(core::mem::size_of::<u16>(), 2);
+  static_assertions::const_assert_eq!(core::mem::offset_of!(ExplicitPaddingParcelable, r#doubleValue), 24);
+  static_assertions::const_assert_eq!(core::mem::size_of::<f64>(), 8);
+  static_assertions::const_assert_eq!(core::mem::offset_of!(ExplicitPaddingParcelable, r#intValue), 32);
+  static_assertions::const_assert_eq!(core::mem::size_of::<i32>(), 4);
+  static_assertions::const_assert_eq!(core::mem::offset_of!(ExplicitPaddingParcelable, r#enumValue), 40);
+  static_assertions::const_assert_eq!(core::mem::size_of::<crate::mangled::_7_android_4_aidl_5_tests_8_LongEnum>(), 8);
+  static_assertions::const_assert_eq!(core::mem::align_of::<ExplicitPaddingParcelable>(), 8);
+  static_assertions::const_assert_eq!(core::mem::size_of::<ExplicitPaddingParcelable>(), 48);
   impl Default for r#ExplicitPaddingParcelable {
     fn default() -> Self {
       Self {
@@ -211,7 +266,7 @@ pub mod r#ExplicitPaddingParcelable {
     }
   }
   impl binder::Parcelable for r#ExplicitPaddingParcelable {
-    fn write_to_parcel(&self, parcel: &mut binder::binder_impl::BorrowedParcel) -> std::result::Result<(), binder::StatusCode> {
+    fn write_to_parcel(&self, parcel: &mut binder::binder_impl::BorrowedParcel) -> core::result::Result<(), binder::StatusCode> {
       parcel.sized_write(|subparcel| {
         subparcel.write(&self.r#byteValue)?;
         subparcel.write(&self.r#longValue)?;
@@ -222,7 +277,7 @@ pub mod r#ExplicitPaddingParcelable {
         Ok(())
       })
     }
-    fn read_from_parcel(&mut self, parcel: &binder::binder_impl::BorrowedParcel) -> std::result::Result<(), binder::StatusCode> {
+    fn read_from_parcel(&mut self, parcel: &binder::binder_impl::BorrowedParcel) -> core::result::Result<(), binder::StatusCode> {
       parcel.sized_read(|subparcel| {
         if subparcel.has_more_data() {
           self.r#byteValue = subparcel.read()?;
@@ -251,15 +306,44 @@ pub mod r#ExplicitPaddingParcelable {
   impl binder::binder_impl::ParcelableMetadata for r#ExplicitPaddingParcelable {
     fn get_descriptor() -> &'static str { "android.aidl.tests.FixedSize.ExplicitPaddingParcelable" }
   }
+  impl binder::WriteTo for r#ExplicitPaddingParcelable {
+    #[inline]
+    unsafe fn write_to(&self, _target: *mut Self) {
+      // SAFETY: We assume that `_target` points to a valid value of type `ExplicitPaddingParcelable`
+      // which implies that all of its fields are correctly aligned and have valid values.
+      unsafe {
+        binder::WriteTo::write_to(&self.r#byteValue, &raw mut (*_target).r#byteValue);
+        binder::WriteTo::write_to(&self.r#longValue, &raw mut (*_target).r#longValue);
+        binder::WriteTo::write_to(&self.r#charValue, &raw mut (*_target).r#charValue);
+        binder::WriteTo::write_to(&self.r#doubleValue, &raw mut (*_target).r#doubleValue);
+        binder::WriteTo::write_to(&self.r#intValue, &raw mut (*_target).r#intValue);
+        binder::WriteTo::write_to(&self.r#enumValue, &raw mut (*_target).r#enumValue);
+      }
+    }
+    #[inline]
+    unsafe fn write_to_volatile(&self, _target: *mut Self) {
+      // SAFETY: We assume that `_target` points to a valid value of type `ExplicitPaddingParcelable`
+      // which implies that all of its fields are correctly aligned and have valid values.
+      unsafe {
+        binder::WriteTo::write_to_volatile(&self.r#byteValue, &raw mut (*_target).r#byteValue);
+        binder::WriteTo::write_to_volatile(&self.r#longValue, &raw mut (*_target).r#longValue);
+        binder::WriteTo::write_to_volatile(&self.r#charValue, &raw mut (*_target).r#charValue);
+        binder::WriteTo::write_to_volatile(&self.r#doubleValue, &raw mut (*_target).r#doubleValue);
+        binder::WriteTo::write_to_volatile(&self.r#intValue, &raw mut (*_target).r#intValue);
+        binder::WriteTo::write_to_volatile(&self.r#enumValue, &raw mut (*_target).r#enumValue);
+      }
+    }
+  }
 }
 pub mod r#EmptyParcelable {
-  #[derive(Debug)]
+  use alloc::boxed::Box;
+  #[derive(Debug, zerocopy::Immutable, zerocopy::TryFromBytes)]
   #[repr(C, align(1))]
   pub struct r#EmptyParcelable {
     _unused: u8,
   }
-  static_assertions::const_assert_eq!(std::mem::align_of::<EmptyParcelable>(), 1);
-  static_assertions::const_assert_eq!(std::mem::size_of::<EmptyParcelable>(), 1);
+  static_assertions::const_assert_eq!(core::mem::align_of::<EmptyParcelable>(), 1);
+  static_assertions::const_assert_eq!(core::mem::size_of::<EmptyParcelable>(), 1);
   impl Default for r#EmptyParcelable {
     fn default() -> Self {
       Self {
@@ -268,12 +352,12 @@ pub mod r#EmptyParcelable {
     }
   }
   impl binder::Parcelable for r#EmptyParcelable {
-    fn write_to_parcel(&self, parcel: &mut binder::binder_impl::BorrowedParcel) -> std::result::Result<(), binder::StatusCode> {
+    fn write_to_parcel(&self, parcel: &mut binder::binder_impl::BorrowedParcel) -> core::result::Result<(), binder::StatusCode> {
       parcel.sized_write(|subparcel| {
         Ok(())
       })
     }
-    fn read_from_parcel(&mut self, parcel: &binder::binder_impl::BorrowedParcel) -> std::result::Result<(), binder::StatusCode> {
+    fn read_from_parcel(&mut self, parcel: &binder::binder_impl::BorrowedParcel) -> core::result::Result<(), binder::StatusCode> {
       parcel.sized_read(|subparcel| {
         Ok(())
       })
@@ -284,10 +368,27 @@ pub mod r#EmptyParcelable {
   impl binder::binder_impl::ParcelableMetadata for r#EmptyParcelable {
     fn get_descriptor() -> &'static str { "android.aidl.tests.FixedSize.EmptyParcelable" }
   }
+  impl binder::WriteTo for r#EmptyParcelable {
+    #[inline]
+    unsafe fn write_to(&self, _target: *mut Self) {
+      // SAFETY: We assume that `_target` points to a valid value of type `EmptyParcelable`
+      // which implies that all of its fields are correctly aligned and have valid values.
+      unsafe {
+      }
+    }
+    #[inline]
+    unsafe fn write_to_volatile(&self, _target: *mut Self) {
+      // SAFETY: We assume that `_target` points to a valid value of type `EmptyParcelable`
+      // which implies that all of its fields are correctly aligned and have valid values.
+      unsafe {
+      }
+    }
+  }
 }
 pub mod r#FixedUnion {
-  #[derive(Debug)]
-  #[repr(C, u64, align(8))]
+  use alloc::boxed::Box;
+  #[derive(Debug, zerocopy::Immutable, zerocopy::TryFromBytes)]
+  #[repr(u64, align(8))]
   pub enum r#FixedUnion {
     BooleanValue(bool),
     ByteValue(i8),
@@ -300,25 +401,43 @@ pub mod r#FixedUnion {
     DoubleValue(f64),
     EnumValue(crate::mangled::_7_android_4_aidl_5_tests_8_LongEnum),
   }
-  static_assertions::const_assert_eq!(std::mem::size_of::<bool>(), 1);
-  static_assertions::const_assert_eq!(std::mem::size_of::<i8>(), 1);
-  static_assertions::const_assert_eq!(std::mem::size_of::<u16>(), 2);
-  static_assertions::const_assert_eq!(std::mem::size_of::<i32>(), 4);
-  static_assertions::const_assert_eq!(std::mem::size_of::<i64>(), 8);
-  static_assertions::const_assert_eq!(std::mem::size_of::<f32>(), 4);
-  static_assertions::const_assert_eq!(std::mem::size_of::<[i32; 3]>(), 12);
-  static_assertions::const_assert_eq!(std::mem::size_of::<[[i64; 2]; 3]>(), 48);
-  static_assertions::const_assert_eq!(std::mem::size_of::<f64>(), 8);
-  static_assertions::const_assert_eq!(std::mem::size_of::<crate::mangled::_7_android_4_aidl_5_tests_8_LongEnum>(), 8);
-  static_assertions::const_assert_eq!(std::mem::align_of::<FixedUnion>(), 8);
-  static_assertions::const_assert_eq!(std::mem::size_of::<FixedUnion>(), 56);
+  impl r#FixedUnion {
+    #[inline(always)]
+    pub const fn tag(&self) -> Tag::Tag {
+      // SAFETY: The first byte of a union is the tag.
+      // All bitpatterns are valid for `Tag`.
+      unsafe { core::mem::transmute_copy::<Self, Tag::Tag>(self) }
+    }
+  }
+  static_assertions::const_assert_eq!(core::mem::size_of::<bool>(), 1);
+  static_assertions::const_assert_eq!(core::mem::size_of::<i8>(), 1);
+  static_assertions::const_assert_eq!(core::mem::size_of::<u16>(), 2);
+  static_assertions::const_assert_eq!(core::mem::size_of::<i32>(), 4);
+  static_assertions::const_assert_eq!(core::mem::size_of::<i64>(), 8);
+  static_assertions::const_assert_eq!(core::mem::size_of::<f32>(), 4);
+  static_assertions::const_assert_eq!(core::mem::size_of::<[i32; 3]>(), 12);
+  static_assertions::const_assert_eq!(core::mem::size_of::<[[i64; 2]; 3]>(), 48);
+  static_assertions::const_assert_eq!(core::mem::size_of::<f64>(), 8);
+  static_assertions::const_assert_eq!(core::mem::size_of::<crate::mangled::_7_android_4_aidl_5_tests_8_LongEnum>(), 8);
+  static_assertions::const_assert_eq!(FixedUnion::BooleanValue(unsafe { core::mem::zeroed() }).tag().get(), Tag::Tag::r#booleanValue.get());
+  static_assertions::const_assert_eq!(FixedUnion::ByteValue(unsafe { core::mem::zeroed() }).tag().get(), Tag::Tag::r#byteValue.get());
+  static_assertions::const_assert_eq!(FixedUnion::CharValue(unsafe { core::mem::zeroed() }).tag().get(), Tag::Tag::r#charValue.get());
+  static_assertions::const_assert_eq!(FixedUnion::IntValue(unsafe { core::mem::zeroed() }).tag().get(), Tag::Tag::r#intValue.get());
+  static_assertions::const_assert_eq!(FixedUnion::LongValue(unsafe { core::mem::zeroed() }).tag().get(), Tag::Tag::r#longValue.get());
+  static_assertions::const_assert_eq!(FixedUnion::FloatValue(unsafe { core::mem::zeroed() }).tag().get(), Tag::Tag::r#floatValue.get());
+  static_assertions::const_assert_eq!(FixedUnion::IntArray(unsafe { core::mem::zeroed() }).tag().get(), Tag::Tag::r#intArray.get());
+  static_assertions::const_assert_eq!(FixedUnion::MultiDimensionLongArray(unsafe { core::mem::zeroed() }).tag().get(), Tag::Tag::r#multiDimensionLongArray.get());
+  static_assertions::const_assert_eq!(FixedUnion::DoubleValue(unsafe { core::mem::zeroed() }).tag().get(), Tag::Tag::r#doubleValue.get());
+  static_assertions::const_assert_eq!(FixedUnion::EnumValue(unsafe { core::mem::zeroed() }).tag().get(), Tag::Tag::r#enumValue.get());
+  static_assertions::const_assert_eq!(core::mem::align_of::<FixedUnion>(), 8);
+  static_assertions::const_assert_eq!(core::mem::size_of::<FixedUnion>(), 56);
   impl Default for r#FixedUnion {
     fn default() -> Self {
       Self::BooleanValue(false)
     }
   }
   impl binder::Parcelable for r#FixedUnion {
-    fn write_to_parcel(&self, parcel: &mut binder::binder_impl::BorrowedParcel) -> std::result::Result<(), binder::StatusCode> {
+    fn write_to_parcel(&self, parcel: &mut binder::binder_impl::BorrowedParcel) -> core::result::Result<(), binder::StatusCode> {
       match self {
         Self::BooleanValue(v) => {
           parcel.write(&0i32)?;
@@ -362,7 +481,7 @@ pub mod r#FixedUnion {
         }
       }
     }
-    fn read_from_parcel(&mut self, parcel: &binder::binder_impl::BorrowedParcel) -> std::result::Result<(), binder::StatusCode> {
+    fn read_from_parcel(&mut self, parcel: &binder::binder_impl::BorrowedParcel) -> core::result::Result<(), binder::StatusCode> {
       let tag: i32 = parcel.read()?;
       match tag {
         0 => {
@@ -426,11 +545,211 @@ pub mod r#FixedUnion {
   impl binder::binder_impl::ParcelableMetadata for r#FixedUnion {
     fn get_descriptor() -> &'static str { "android.aidl.tests.FixedSize.FixedUnion" }
   }
+  impl binder::WriteTo for r#FixedUnion {
+    #[inline]
+    unsafe fn write_to(&self, target: *mut Self) {
+      // SAFETY: Per the Rust reference, the tag is always at offset 0
+      // and matches the primitive type.
+      // We assume that `target` is a correctly aligned pointer.
+      unsafe { (i64::from(self.tag().get())).write_to(target.cast()) };
+      match self {
+        Self::r#BooleanValue(payload) => {
+          let payload_ptr: *const bool = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
+          // SAFETY: `payload` is the data inside the current variant of `self`.
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
+          // SAFETY: If `target` is correctly aligned and valid,
+          // then `payload` should be as well.
+          unsafe { binder::WriteTo::write_to(payload, target.byte_offset(offset).cast()) };
+        }
+        Self::r#ByteValue(payload) => {
+          let payload_ptr: *const i8 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
+          // SAFETY: `payload` is the data inside the current variant of `self`.
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
+          // SAFETY: If `target` is correctly aligned and valid,
+          // then `payload` should be as well.
+          unsafe { binder::WriteTo::write_to(payload, target.byte_offset(offset).cast()) };
+        }
+        Self::r#CharValue(payload) => {
+          let payload_ptr: *const u16 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
+          // SAFETY: `payload` is the data inside the current variant of `self`.
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
+          // SAFETY: If `target` is correctly aligned and valid,
+          // then `payload` should be as well.
+          unsafe { binder::WriteTo::write_to(payload, target.byte_offset(offset).cast()) };
+        }
+        Self::r#IntValue(payload) => {
+          let payload_ptr: *const i32 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
+          // SAFETY: `payload` is the data inside the current variant of `self`.
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
+          // SAFETY: If `target` is correctly aligned and valid,
+          // then `payload` should be as well.
+          unsafe { binder::WriteTo::write_to(payload, target.byte_offset(offset).cast()) };
+        }
+        Self::r#LongValue(payload) => {
+          let payload_ptr: *const i64 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
+          // SAFETY: `payload` is the data inside the current variant of `self`.
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
+          // SAFETY: If `target` is correctly aligned and valid,
+          // then `payload` should be as well.
+          unsafe { binder::WriteTo::write_to(payload, target.byte_offset(offset).cast()) };
+        }
+        Self::r#FloatValue(payload) => {
+          let payload_ptr: *const f32 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
+          // SAFETY: `payload` is the data inside the current variant of `self`.
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
+          // SAFETY: If `target` is correctly aligned and valid,
+          // then `payload` should be as well.
+          unsafe { binder::WriteTo::write_to(payload, target.byte_offset(offset).cast()) };
+        }
+        Self::r#IntArray(payload) => {
+          let payload_ptr: *const [i32; 3] = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
+          // SAFETY: `payload` is the data inside the current variant of `self`.
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
+          // SAFETY: If `target` is correctly aligned and valid,
+          // then `payload` should be as well.
+          unsafe { binder::WriteTo::write_to(payload, target.byte_offset(offset).cast()) };
+        }
+        Self::r#MultiDimensionLongArray(payload) => {
+          let payload_ptr: *const [[i64; 2]; 3] = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
+          // SAFETY: `payload` is the data inside the current variant of `self`.
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
+          // SAFETY: If `target` is correctly aligned and valid,
+          // then `payload` should be as well.
+          unsafe { binder::WriteTo::write_to(payload, target.byte_offset(offset).cast()) };
+        }
+        Self::r#DoubleValue(payload) => {
+          let payload_ptr: *const f64 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
+          // SAFETY: `payload` is the data inside the current variant of `self`.
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
+          // SAFETY: If `target` is correctly aligned and valid,
+          // then `payload` should be as well.
+          unsafe { binder::WriteTo::write_to(payload, target.byte_offset(offset).cast()) };
+        }
+        Self::r#EnumValue(payload) => {
+          let payload_ptr: *const crate::mangled::_7_android_4_aidl_5_tests_8_LongEnum = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
+          // SAFETY: `payload` is the data inside the current variant of `self`.
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
+          // SAFETY: If `target` is correctly aligned and valid,
+          // then `payload` should be as well.
+          unsafe { binder::WriteTo::write_to(payload, target.byte_offset(offset).cast()) };
+        }
+      }
+    }
+    #[inline]
+    unsafe fn write_to_volatile(&self, target: *mut Self) {
+      // SAFETY: Per the Rust reference, the tag is always at offset 0
+      // and matches the primitive type.
+      // We assume that `target` is a correctly aligned pointer.
+      unsafe { (i64::from(self.tag().get())).write_to_volatile(target.cast()) };
+      match self {
+        Self::r#BooleanValue(payload) => {
+          let payload_ptr: *const bool = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
+          // SAFETY: `payload` is the data inside the current variant of `self`.
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
+          // SAFETY: If `target` is correctly aligned and valid,
+          // then `payload` should be as well.
+          unsafe { binder::WriteTo::write_to_volatile(payload, target.byte_offset(offset).cast()) };
+        }
+        Self::r#ByteValue(payload) => {
+          let payload_ptr: *const i8 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
+          // SAFETY: `payload` is the data inside the current variant of `self`.
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
+          // SAFETY: If `target` is correctly aligned and valid,
+          // then `payload` should be as well.
+          unsafe { binder::WriteTo::write_to_volatile(payload, target.byte_offset(offset).cast()) };
+        }
+        Self::r#CharValue(payload) => {
+          let payload_ptr: *const u16 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
+          // SAFETY: `payload` is the data inside the current variant of `self`.
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
+          // SAFETY: If `target` is correctly aligned and valid,
+          // then `payload` should be as well.
+          unsafe { binder::WriteTo::write_to_volatile(payload, target.byte_offset(offset).cast()) };
+        }
+        Self::r#IntValue(payload) => {
+          let payload_ptr: *const i32 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
+          // SAFETY: `payload` is the data inside the current variant of `self`.
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
+          // SAFETY: If `target` is correctly aligned and valid,
+          // then `payload` should be as well.
+          unsafe { binder::WriteTo::write_to_volatile(payload, target.byte_offset(offset).cast()) };
+        }
+        Self::r#LongValue(payload) => {
+          let payload_ptr: *const i64 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
+          // SAFETY: `payload` is the data inside the current variant of `self`.
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
+          // SAFETY: If `target` is correctly aligned and valid,
+          // then `payload` should be as well.
+          unsafe { binder::WriteTo::write_to_volatile(payload, target.byte_offset(offset).cast()) };
+        }
+        Self::r#FloatValue(payload) => {
+          let payload_ptr: *const f32 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
+          // SAFETY: `payload` is the data inside the current variant of `self`.
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
+          // SAFETY: If `target` is correctly aligned and valid,
+          // then `payload` should be as well.
+          unsafe { binder::WriteTo::write_to_volatile(payload, target.byte_offset(offset).cast()) };
+        }
+        Self::r#IntArray(payload) => {
+          let payload_ptr: *const [i32; 3] = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
+          // SAFETY: `payload` is the data inside the current variant of `self`.
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
+          // SAFETY: If `target` is correctly aligned and valid,
+          // then `payload` should be as well.
+          unsafe { binder::WriteTo::write_to_volatile(payload, target.byte_offset(offset).cast()) };
+        }
+        Self::r#MultiDimensionLongArray(payload) => {
+          let payload_ptr: *const [[i64; 2]; 3] = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
+          // SAFETY: `payload` is the data inside the current variant of `self`.
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
+          // SAFETY: If `target` is correctly aligned and valid,
+          // then `payload` should be as well.
+          unsafe { binder::WriteTo::write_to_volatile(payload, target.byte_offset(offset).cast()) };
+        }
+        Self::r#DoubleValue(payload) => {
+          let payload_ptr: *const f64 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
+          // SAFETY: `payload` is the data inside the current variant of `self`.
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
+          // SAFETY: If `target` is correctly aligned and valid,
+          // then `payload` should be as well.
+          unsafe { binder::WriteTo::write_to_volatile(payload, target.byte_offset(offset).cast()) };
+        }
+        Self::r#EnumValue(payload) => {
+          let payload_ptr: *const crate::mangled::_7_android_4_aidl_5_tests_8_LongEnum = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
+          // SAFETY: `payload` is the data inside the current variant of `self`.
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
+          // SAFETY: If `target` is correctly aligned and valid,
+          // then `payload` should be as well.
+          unsafe { binder::WriteTo::write_to_volatile(payload, target.byte_offset(offset).cast()) };
+        }
+      }
+    }
+  }
   pub mod r#Tag {
     #![allow(non_upper_case_globals)]
     use binder::declare_binder_enum;
     declare_binder_enum! {
-      #[repr(C, align(1))]
+      #[repr(align(1))]
       r#Tag : [i8; 10] {
         r#booleanValue = 0,
         r#byteValue = 1,
@@ -447,21 +766,31 @@ pub mod r#FixedUnion {
   }
 }
 pub mod r#FixedUnionNoPadding {
-  #[derive(Debug)]
-  #[repr(C, u8, align(1))]
+  use alloc::boxed::Box;
+  #[derive(Debug, zerocopy::Immutable, zerocopy::TryFromBytes)]
+  #[repr(u8, align(1))]
   pub enum r#FixedUnionNoPadding {
     ByteValue(i8),
   }
-  static_assertions::const_assert_eq!(std::mem::size_of::<i8>(), 1);
-  static_assertions::const_assert_eq!(std::mem::align_of::<FixedUnionNoPadding>(), 1);
-  static_assertions::const_assert_eq!(std::mem::size_of::<FixedUnionNoPadding>(), 2);
+  impl r#FixedUnionNoPadding {
+    #[inline(always)]
+    pub const fn tag(&self) -> Tag::Tag {
+      // SAFETY: The first byte of a union is the tag.
+      // All bitpatterns are valid for `Tag`.
+      unsafe { core::mem::transmute_copy::<Self, Tag::Tag>(self) }
+    }
+  }
+  static_assertions::const_assert_eq!(core::mem::size_of::<i8>(), 1);
+  static_assertions::const_assert_eq!(FixedUnionNoPadding::ByteValue(unsafe { core::mem::zeroed() }).tag().get(), Tag::Tag::r#byteValue.get());
+  static_assertions::const_assert_eq!(core::mem::align_of::<FixedUnionNoPadding>(), 1);
+  static_assertions::const_assert_eq!(core::mem::size_of::<FixedUnionNoPadding>(), 2);
   impl Default for r#FixedUnionNoPadding {
     fn default() -> Self {
       Self::ByteValue(0)
     }
   }
   impl binder::Parcelable for r#FixedUnionNoPadding {
-    fn write_to_parcel(&self, parcel: &mut binder::binder_impl::BorrowedParcel) -> std::result::Result<(), binder::StatusCode> {
+    fn write_to_parcel(&self, parcel: &mut binder::binder_impl::BorrowedParcel) -> core::result::Result<(), binder::StatusCode> {
       match self {
         Self::ByteValue(v) => {
           parcel.write(&0i32)?;
@@ -469,7 +798,7 @@ pub mod r#FixedUnionNoPadding {
         }
       }
     }
-    fn read_from_parcel(&mut self, parcel: &binder::binder_impl::BorrowedParcel) -> std::result::Result<(), binder::StatusCode> {
+    fn read_from_parcel(&mut self, parcel: &binder::binder_impl::BorrowedParcel) -> core::result::Result<(), binder::StatusCode> {
       let tag: i32 = parcel.read()?;
       match tag {
         0 => {
@@ -488,11 +817,49 @@ pub mod r#FixedUnionNoPadding {
   impl binder::binder_impl::ParcelableMetadata for r#FixedUnionNoPadding {
     fn get_descriptor() -> &'static str { "android.aidl.tests.FixedSize.FixedUnionNoPadding" }
   }
+  impl binder::WriteTo for r#FixedUnionNoPadding {
+    #[inline]
+    unsafe fn write_to(&self, target: *mut Self) {
+      // SAFETY: Per the Rust reference, the tag is always at offset 0
+      // and matches the primitive type.
+      // We assume that `target` is a correctly aligned pointer.
+      unsafe { (i8::from(self.tag().get())).write_to(target.cast()) };
+      match self {
+        Self::r#ByteValue(payload) => {
+          let payload_ptr: *const i8 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
+          // SAFETY: `payload` is the data inside the current variant of `self`.
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
+          // SAFETY: If `target` is correctly aligned and valid,
+          // then `payload` should be as well.
+          unsafe { binder::WriteTo::write_to(payload, target.byte_offset(offset).cast()) };
+        }
+      }
+    }
+    #[inline]
+    unsafe fn write_to_volatile(&self, target: *mut Self) {
+      // SAFETY: Per the Rust reference, the tag is always at offset 0
+      // and matches the primitive type.
+      // We assume that `target` is a correctly aligned pointer.
+      unsafe { (i8::from(self.tag().get())).write_to_volatile(target.cast()) };
+      match self {
+        Self::r#ByteValue(payload) => {
+          let payload_ptr: *const i8 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
+          // SAFETY: `payload` is the data inside the current variant of `self`.
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
+          // SAFETY: If `target` is correctly aligned and valid,
+          // then `payload` should be as well.
+          unsafe { binder::WriteTo::write_to_volatile(payload, target.byte_offset(offset).cast()) };
+        }
+      }
+    }
+  }
   pub mod r#Tag {
     #![allow(non_upper_case_globals)]
     use binder::declare_binder_enum;
     declare_binder_enum! {
-      #[repr(C, align(1))]
+      #[repr(align(1))]
       r#Tag : [i8; 1] {
         r#byteValue = 0,
       }
@@ -500,21 +867,31 @@ pub mod r#FixedUnionNoPadding {
   }
 }
 pub mod r#FixedUnionSmallPadding {
-  #[derive(Debug)]
-  #[repr(C, u16, align(2))]
+  use alloc::boxed::Box;
+  #[derive(Debug, zerocopy::Immutable, zerocopy::TryFromBytes)]
+  #[repr(u16, align(2))]
   pub enum r#FixedUnionSmallPadding {
     CharValue(u16),
   }
-  static_assertions::const_assert_eq!(std::mem::size_of::<u16>(), 2);
-  static_assertions::const_assert_eq!(std::mem::align_of::<FixedUnionSmallPadding>(), 2);
-  static_assertions::const_assert_eq!(std::mem::size_of::<FixedUnionSmallPadding>(), 4);
+  impl r#FixedUnionSmallPadding {
+    #[inline(always)]
+    pub const fn tag(&self) -> Tag::Tag {
+      // SAFETY: The first byte of a union is the tag.
+      // All bitpatterns are valid for `Tag`.
+      unsafe { core::mem::transmute_copy::<Self, Tag::Tag>(self) }
+    }
+  }
+  static_assertions::const_assert_eq!(core::mem::size_of::<u16>(), 2);
+  static_assertions::const_assert_eq!(FixedUnionSmallPadding::CharValue(unsafe { core::mem::zeroed() }).tag().get(), Tag::Tag::r#charValue.get());
+  static_assertions::const_assert_eq!(core::mem::align_of::<FixedUnionSmallPadding>(), 2);
+  static_assertions::const_assert_eq!(core::mem::size_of::<FixedUnionSmallPadding>(), 4);
   impl Default for r#FixedUnionSmallPadding {
     fn default() -> Self {
       Self::CharValue('\0' as u16)
     }
   }
   impl binder::Parcelable for r#FixedUnionSmallPadding {
-    fn write_to_parcel(&self, parcel: &mut binder::binder_impl::BorrowedParcel) -> std::result::Result<(), binder::StatusCode> {
+    fn write_to_parcel(&self, parcel: &mut binder::binder_impl::BorrowedParcel) -> core::result::Result<(), binder::StatusCode> {
       match self {
         Self::CharValue(v) => {
           parcel.write(&0i32)?;
@@ -522,7 +899,7 @@ pub mod r#FixedUnionSmallPadding {
         }
       }
     }
-    fn read_from_parcel(&mut self, parcel: &binder::binder_impl::BorrowedParcel) -> std::result::Result<(), binder::StatusCode> {
+    fn read_from_parcel(&mut self, parcel: &binder::binder_impl::BorrowedParcel) -> core::result::Result<(), binder::StatusCode> {
       let tag: i32 = parcel.read()?;
       match tag {
         0 => {
@@ -541,11 +918,49 @@ pub mod r#FixedUnionSmallPadding {
   impl binder::binder_impl::ParcelableMetadata for r#FixedUnionSmallPadding {
     fn get_descriptor() -> &'static str { "android.aidl.tests.FixedSize.FixedUnionSmallPadding" }
   }
+  impl binder::WriteTo for r#FixedUnionSmallPadding {
+    #[inline]
+    unsafe fn write_to(&self, target: *mut Self) {
+      // SAFETY: Per the Rust reference, the tag is always at offset 0
+      // and matches the primitive type.
+      // We assume that `target` is a correctly aligned pointer.
+      unsafe { (i16::from(self.tag().get())).write_to(target.cast()) };
+      match self {
+        Self::r#CharValue(payload) => {
+          let payload_ptr: *const u16 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
+          // SAFETY: `payload` is the data inside the current variant of `self`.
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
+          // SAFETY: If `target` is correctly aligned and valid,
+          // then `payload` should be as well.
+          unsafe { binder::WriteTo::write_to(payload, target.byte_offset(offset).cast()) };
+        }
+      }
+    }
+    #[inline]
+    unsafe fn write_to_volatile(&self, target: *mut Self) {
+      // SAFETY: Per the Rust reference, the tag is always at offset 0
+      // and matches the primitive type.
+      // We assume that `target` is a correctly aligned pointer.
+      unsafe { (i16::from(self.tag().get())).write_to_volatile(target.cast()) };
+      match self {
+        Self::r#CharValue(payload) => {
+          let payload_ptr: *const u16 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
+          // SAFETY: `payload` is the data inside the current variant of `self`.
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
+          // SAFETY: If `target` is correctly aligned and valid,
+          // then `payload` should be as well.
+          unsafe { binder::WriteTo::write_to_volatile(payload, target.byte_offset(offset).cast()) };
+        }
+      }
+    }
+  }
   pub mod r#Tag {
     #![allow(non_upper_case_globals)]
     use binder::declare_binder_enum;
     declare_binder_enum! {
-      #[repr(C, align(1))]
+      #[repr(align(1))]
       r#Tag : [i8; 1] {
         r#charValue = 0,
       }
@@ -553,21 +968,31 @@ pub mod r#FixedUnionSmallPadding {
   }
 }
 pub mod r#FixedUnionLongPadding {
-  #[derive(Debug)]
-  #[repr(C, u64, align(8))]
+  use alloc::boxed::Box;
+  #[derive(Debug, zerocopy::Immutable, zerocopy::TryFromBytes)]
+  #[repr(u64, align(8))]
   pub enum r#FixedUnionLongPadding {
     LongValue(i64),
   }
-  static_assertions::const_assert_eq!(std::mem::size_of::<i64>(), 8);
-  static_assertions::const_assert_eq!(std::mem::align_of::<FixedUnionLongPadding>(), 8);
-  static_assertions::const_assert_eq!(std::mem::size_of::<FixedUnionLongPadding>(), 16);
+  impl r#FixedUnionLongPadding {
+    #[inline(always)]
+    pub const fn tag(&self) -> Tag::Tag {
+      // SAFETY: The first byte of a union is the tag.
+      // All bitpatterns are valid for `Tag`.
+      unsafe { core::mem::transmute_copy::<Self, Tag::Tag>(self) }
+    }
+  }
+  static_assertions::const_assert_eq!(core::mem::size_of::<i64>(), 8);
+  static_assertions::const_assert_eq!(FixedUnionLongPadding::LongValue(unsafe { core::mem::zeroed() }).tag().get(), Tag::Tag::r#longValue.get());
+  static_assertions::const_assert_eq!(core::mem::align_of::<FixedUnionLongPadding>(), 8);
+  static_assertions::const_assert_eq!(core::mem::size_of::<FixedUnionLongPadding>(), 16);
   impl Default for r#FixedUnionLongPadding {
     fn default() -> Self {
       Self::LongValue(0)
     }
   }
   impl binder::Parcelable for r#FixedUnionLongPadding {
-    fn write_to_parcel(&self, parcel: &mut binder::binder_impl::BorrowedParcel) -> std::result::Result<(), binder::StatusCode> {
+    fn write_to_parcel(&self, parcel: &mut binder::binder_impl::BorrowedParcel) -> core::result::Result<(), binder::StatusCode> {
       match self {
         Self::LongValue(v) => {
           parcel.write(&0i32)?;
@@ -575,7 +1000,7 @@ pub mod r#FixedUnionLongPadding {
         }
       }
     }
-    fn read_from_parcel(&mut self, parcel: &binder::binder_impl::BorrowedParcel) -> std::result::Result<(), binder::StatusCode> {
+    fn read_from_parcel(&mut self, parcel: &binder::binder_impl::BorrowedParcel) -> core::result::Result<(), binder::StatusCode> {
       let tag: i32 = parcel.read()?;
       match tag {
         0 => {
@@ -594,11 +1019,49 @@ pub mod r#FixedUnionLongPadding {
   impl binder::binder_impl::ParcelableMetadata for r#FixedUnionLongPadding {
     fn get_descriptor() -> &'static str { "android.aidl.tests.FixedSize.FixedUnionLongPadding" }
   }
+  impl binder::WriteTo for r#FixedUnionLongPadding {
+    #[inline]
+    unsafe fn write_to(&self, target: *mut Self) {
+      // SAFETY: Per the Rust reference, the tag is always at offset 0
+      // and matches the primitive type.
+      // We assume that `target` is a correctly aligned pointer.
+      unsafe { (i64::from(self.tag().get())).write_to(target.cast()) };
+      match self {
+        Self::r#LongValue(payload) => {
+          let payload_ptr: *const i64 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
+          // SAFETY: `payload` is the data inside the current variant of `self`.
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
+          // SAFETY: If `target` is correctly aligned and valid,
+          // then `payload` should be as well.
+          unsafe { binder::WriteTo::write_to(payload, target.byte_offset(offset).cast()) };
+        }
+      }
+    }
+    #[inline]
+    unsafe fn write_to_volatile(&self, target: *mut Self) {
+      // SAFETY: Per the Rust reference, the tag is always at offset 0
+      // and matches the primitive type.
+      // We assume that `target` is a correctly aligned pointer.
+      unsafe { (i64::from(self.tag().get())).write_to_volatile(target.cast()) };
+      match self {
+        Self::r#LongValue(payload) => {
+          let payload_ptr: *const i64 = core::ptr::from_ref(payload);
+          let self_ptr: *const Self = core::ptr::from_ref(self);
+          // SAFETY: `payload` is the data inside the current variant of `self`.
+          let offset = unsafe { payload_ptr.byte_offset_from(self_ptr) };
+          // SAFETY: If `target` is correctly aligned and valid,
+          // then `payload` should be as well.
+          unsafe { binder::WriteTo::write_to_volatile(payload, target.byte_offset(offset).cast()) };
+        }
+      }
+    }
+  }
   pub mod r#Tag {
     #![allow(non_upper_case_globals)]
     use binder::declare_binder_enum;
     declare_binder_enum! {
-      #[repr(C, align(1))]
+      #[repr(align(1))]
       r#Tag : [i8; 1] {
         r#longValue = 0,
       }

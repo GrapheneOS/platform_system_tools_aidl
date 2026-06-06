@@ -16,6 +16,7 @@
 
 package {
     default_applicable_licenses: ["system_tools_aidl_license"],
+    default_team: "trendy_team_android_kernel",
 }
 
 // Added automatically by a large-scale-change
@@ -38,7 +39,9 @@ cc_defaults {
         "-Werror",
         "-Wextra",
     ],
-    tidy: true,
+    // clang-tidy, to avoid reverts:
+    // disable while in postsubmit, enable if in presubmit
+    tidy: false,
     tidy_checks: [
         "-bugprone-argument-comment",
         "-bugprone-branch-clone",
@@ -136,6 +139,7 @@ cc_library_static {
         gen_location_hh: true,
         gen_position_hh: true,
     },
+    has_no_aidl_srcs: true,
     visibility: [":__subpackages__"],
 }
 
@@ -162,6 +166,7 @@ cc_binary_host {
         "libbase",
         "liblog",
     ],
+    has_no_aidl_srcs: true,
 }
 
 // Unit tests
@@ -237,7 +242,7 @@ cc_fuzz {
         cc: [
             "aidl-bugs@google.com",
         ],
-        triage_assignee: "smoreland@google.com",
+        triage_assignee: "devinmoore@google.com",
         use_for_presubmit: true,
     },
 
@@ -283,7 +288,9 @@ python_test_host {
         "aidl_test_client_ndk",
         "aidl_test_service_ndk",
         "aidl_test_rust_client",
+        "aidl_test_rust_client_with_nostd_deps",
         "aidl_test_rust_service",
+        "aidl_test_rust_service_with_nostd_deps",
         "aidl_test_rust_service_async",
     ],
     test_suites: ["general-tests"],
@@ -394,6 +401,9 @@ rust_library {
     rustlibs: [
         "libbinder_rs",
     ],
+    no_std: {
+        enabled: true,
+    },
 }
 
 aidl_interface {
@@ -429,6 +439,9 @@ aidl_interface {
         "tests/android/aidl/tests/nested/*.aidl",
         "tests/android/aidl/tests/unions/*.aidl",
     ],
+    imports: [
+        "aidl-fixedsize-transitive",
+    ],
     local_include_dir: "tests",
     backend: {
         cpp: {
@@ -447,6 +460,7 @@ aidl_interface {
             additional_rustlibs: [
                 "libsimple_parcelable_rust",
             ],
+            enable_no_std: true,
         },
         ndk: {
             apps_enabled: false,
@@ -455,6 +469,22 @@ aidl_interface {
             ],
         },
     },
+}
+
+aidl_interface {
+    name: "aidl-fixedsize-transitive",
+    local_include_dir: "tests",
+    backend: {
+        rust: {
+            enabled: true,
+            enable_no_std: true,
+        },
+    },
+    unstable: true,
+    flags: ["-Werror"],
+    srcs: [
+        "tests/android/aidl/tests/transitive/FixedSizeTransitive.aidl",
+    ],
 }
 
 aidl_interface {
@@ -531,6 +561,7 @@ aidl_interface {
         },
         rust: {
             enabled: true,
+            enable_no_std: true,
         },
     },
     versions_with_info: [
@@ -712,6 +743,7 @@ aidl_interface {
         },
         rust: {
             enabled: true,
+            enable_no_std: true,
         },
     },
 }
@@ -923,37 +955,57 @@ genrule {
     srcs: [
         // warning: keep this list up to date with tests/golden_test.sh
         ":aidl-test-interface-cpp-source",
+        ":aidl-test-interface-cpp-source{headers}",
         ":aidl-test-interface-java-source",
         ":aidl-test-interface-ndk-source",
+        ":aidl-test-interface-ndk-source{headers}",
         ":aidl-test-interface-rust-source",
         ":aidl-test-extras-java-source",
         ":aidl-cpp-java-test-interface-cpp-source",
+        ":aidl-cpp-java-test-interface-cpp-source{headers}",
         ":aidl-cpp-java-test-interface-java-source",
         ":aidl-test-versioned-interface-V1-cpp-source",
+        ":aidl-test-versioned-interface-V1-cpp-source{headers}",
         ":aidl-test-versioned-interface-V1-java-source",
         ":aidl-test-versioned-interface-V1-ndk-source",
+        ":aidl-test-versioned-interface-V1-ndk-source{headers}",
         ":aidl-test-versioned-interface-V1-rust-source",
         ":aidl-test-versioned-interface-V2-cpp-source",
+        ":aidl-test-versioned-interface-V2-cpp-source{headers}",
         ":aidl-test-versioned-interface-V2-java-source",
         ":aidl-test-versioned-interface-V2-ndk-source",
+        ":aidl-test-versioned-interface-V2-ndk-source{headers}",
         ":aidl-test-versioned-interface-V2-rust-source",
         ":aidl-test-versioned-interface-V3-cpp-source",
+        ":aidl-test-versioned-interface-V3-cpp-source{headers}",
         ":aidl-test-versioned-interface-V3-java-source",
         ":aidl-test-versioned-interface-V3-ndk-source",
+        ":aidl-test-versioned-interface-V3-ndk-source{headers}",
         ":aidl-test-versioned-interface-V3-rust-source",
         ":aidl_test_loggable_interface-cpp-source",
+        ":aidl_test_loggable_interface-cpp-source{headers}",
         ":aidl_test_loggable_interface-java-source",
         ":aidl_test_loggable_interface-ndk-source",
+        ":aidl_test_loggable_interface-ndk-source{headers}",
+        ":aidl_test_loggable_interface-cpp-analyzer-source",
+        ":aidl_test_loggable_interface-cpp-analyzer-source{headers}",
         ":aidl-test-interface-permission-java-source",
         ":aidl-test-fixedsizearray-cpp-source",
+        ":aidl-test-fixedsizearray-cpp-source{headers}",
         ":aidl-test-fixedsizearray-java-source",
         ":aidl-test-fixedsizearray-ndk-source",
+        ":aidl-test-fixedsizearray-ndk-source{headers}",
         ":aidl-test-fixedsizearray-rust-source",
-        ":aidl-test-interface-cpp-analyzer-source",
+        ":aidl-fixedsize-transitive-cpp-source",
+        ":aidl-fixedsize-transitive-cpp-source{headers}",
         ":android.aidl.test.trunk-V1-cpp-source",
+        ":android.aidl.test.trunk-V1-cpp-source{headers}",
         ":android.aidl.test.trunk-V2-cpp-source",
+        ":android.aidl.test.trunk-V2-cpp-source{headers}",
         ":android.aidl.test.trunk-V1-ndk-source",
+        ":android.aidl.test.trunk-V1-ndk-source{headers}",
         ":android.aidl.test.trunk-V2-ndk-source",
+        ":android.aidl.test.trunk-V2-ndk-source{headers}",
         ":android.aidl.test.trunk-V1-java-source",
         ":android.aidl.test.trunk-V2-java-source",
         ":android.aidl.test.trunk-V1-rust-source",
@@ -1026,25 +1078,70 @@ aidl_interface {
 // Rust tests
 //
 
-rust_test {
-    name: "aidl_test_rust_client",
+RUST_CLIENT_RLIBS = [
+    "aidl-test-interface-rust",
+    "aidl-test-versioned-interface-V2-rust",
+    "aidl_test_nonvintf_parcelable-V1-rust",
+    "aidl_test_unstable_parcelable-rust",
+    "aidl_test_vintf_parcelable-V1-rust",
+    "aidl-test-fixedsizearray-rust",
+    "android.aidl.test.trunk-V2-rust",
+    "liblibc",
+    // We need to import binder_rs directly
+    // for a few internal types like Parcel
+    // and traits like Parcelable
+    "libbinder_rs",
+    "libsimple_parcelable_rust",
+]
+
+rust_defaults {
+    name: "aidl_test_rust_client_defaults",
     srcs: [
         "tests/rust/test_client.rs",
     ],
-    rustlibs: [
-        "aidl-test-interface-rust",
-        "aidl-test-versioned-interface-V2-rust",
-        "aidl_test_nonvintf_parcelable-V1-rust",
-        "aidl_test_unstable_parcelable-rust",
-        "aidl_test_vintf_parcelable-V1-rust",
-        "aidl-test-fixedsizearray-rust",
-        "android.aidl.test.trunk-V2-rust",
-        "liblibc",
-        // We need to import binder_rs directly
-        // for a few internal types like Parcel
-        // and traits like Parcelable
-        "libbinder_rs",
-        "libsimple_parcelable_rust",
+    prefer_rlib: true,
+    compile_multilib: "both",
+    multilib: {
+        lib32: {
+            suffix: "32",
+        },
+        lib64: {
+            suffix: "64",
+        },
+    },
+    test_suites: ["general-tests"],
+}
+
+rust_test {
+    name: "aidl_test_rust_client",
+    defaults: ["aidl_test_rust_client_defaults"],
+    rustlibs: RUST_CLIENT_RLIBS,
+}
+
+rust_test {
+    name: "aidl_test_rust_client_with_nostd_deps",
+    defaults: ["aidl_test_rust_client_defaults"],
+    no_std_rlibs: RUST_CLIENT_RLIBS,
+    features: [
+        "use_nostd_binder",
+    ],
+}
+
+RUST_SERVICE_RLIBS = [
+    "aidl-test-interface-rust",
+    "aidl-test-versioned-interface-V1-rust",
+    "aidl-test-fixedsizearray-rust",
+    "aidl_test_vintf_parcelable-V1-rust",
+    "android.aidl.test.trunk-V2-rust",
+    "liblibc",
+    "libsimple_parcelable_rust",
+]
+
+rust_defaults {
+    name: "aidl_test_rust_service_defaults",
+    test_harness: false,
+    srcs: [
+        "tests/rust/test_service.rs",
     ],
     prefer_rlib: true,
     compile_multilib: "both",
@@ -1061,30 +1158,17 @@ rust_test {
 
 rust_test {
     name: "aidl_test_rust_service",
-    test_harness: false,
-    srcs: [
-        "tests/rust/test_service.rs",
+    defaults: ["aidl_test_rust_service_defaults"],
+    rustlibs: RUST_SERVICE_RLIBS,
+}
+
+rust_test {
+    name: "aidl_test_rust_service_with_nostd_deps",
+    defaults: ["aidl_test_rust_service_defaults"],
+    no_std_rlibs: RUST_SERVICE_RLIBS,
+    features: [
+        "use_nostd_binder",
     ],
-    rustlibs: [
-        "aidl-test-interface-rust",
-        "aidl-test-versioned-interface-V1-rust",
-        "aidl-test-fixedsizearray-rust",
-        "aidl_test_vintf_parcelable-V1-rust",
-        "android.aidl.test.trunk-V2-rust",
-        "liblibc",
-        "libsimple_parcelable_rust",
-    ],
-    prefer_rlib: true,
-    compile_multilib: "both",
-    multilib: {
-        lib32: {
-            suffix: "32",
-        },
-        lib64: {
-            suffix: "64",
-        },
-    },
-    test_suites: ["general-tests"],
 }
 
 rust_test {

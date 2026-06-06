@@ -15,6 +15,7 @@
 package aidl
 
 import (
+	"fmt"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -27,62 +28,76 @@ import (
 	"android/soong/genrule"
 )
 
+//go:generate go run ../../../../build/blueprint/gobtools/codegen
+
 var (
+	mkdir       = android.Mkdir
+	rm          = android.Rm
+	sed         = android.Sed
+	tail        = android.Tail
+	touch       = android.Touch
+	cpIfChanged = android.CpIfChanged
+
 	aidlDirPrepareRule = pctx.StaticRule("aidlDirPrepareRule", blueprint.RuleParams{
-		Command:     `mkdir -p "${outDir}" && touch ${out} # ${in}`,
+		Command2: blueprint.NewCommand(
+			mkdir, ` -p "${outDir}" && `,
+			touch, ` ${out} # ${in}`,
+		),
 		Description: "create ${out}",
 	}, "outDir")
 
 	aidlCppRule = pctx.StaticRule("aidlCppRule", blueprint.RuleParams{
-		Command: `mkdir -p "${headerDir}" && ` +
-			`mkdir -p "${outDir}/staging" && ` +
-			`mkdir -p "${headerDir}/staging" && ` +
-			`${aidlCmd} --lang=${lang} ${optionalFlags} --ninja -d ${outStagingFile}.d ` +
-			`-h ${headerDir}/staging -o ${outDir}/staging ${imports} ${nextImports} ${in} && ` +
-			`rsync --checksum ${outStagingFile}.d ${out}.d && ` +
-			`rsync --checksum ${outStagingFile} ${out} && ` +
-			`( [ -z "${stagingHeaders}" ] || rsync --checksum ${stagingHeaders} ${fullHeaderDir} ) && ` +
-			`sed -i 's/\/gen\/staging\//\/gen\//g' ${out}.d && ` +
-			`rm ${outStagingFile} ${outStagingFile}.d ${stagingHeaders}`,
-		Depfile:     "${out}.d",
-		Deps:        blueprint.DepsGCC,
-		CommandDeps: []string{"${aidlCmd}"},
-		Restat:      true,
-		Description: "AIDL ${lang} ${in}",
+		Command2: blueprint.NewCommand(
+			mkdir, ` -p "${headerDir}" && `,
+			mkdir, ` -p "${outDir}/staging" && `,
+			mkdir, ` -p "${headerDir}/staging" && `,
+			aidlCmd, ` --lang=${lang} ${optionalFlags} --ninja -d ${outStagingFile}.d `,
+			`-h ${headerDir}/staging -o ${outDir}/staging ${imports} ${nextImports} ${in} && `,
+			cpIfChanged, ` ${outStagingFile}.d ${out}.d && `,
+			cpIfChanged, ` ${outStagingFile} ${out} && `,
+			`( [ -z "${stagingHeaders}" ] || `, cpIfChanged, ` ${stagingHeaders} ${fullHeaderDir} ) && `,
+			sed, ` -i 's/\/gen\/staging\//\/gen\//g' ${out}.d && `,
+			rm, ` ${outStagingFile} ${outStagingFile}.d ${stagingHeaders}`,
+		),
+		CommandDepsTools: []blueprint.HostTool{tail},
+		Restat:           true,
+		Description:      "AIDL ${lang} ${in}",
 	}, "imports", "nextImports", "lang", "headerDir", "outDir", "optionalFlags", "stagingHeaders", "outStagingFile",
 		"fullHeaderDir")
 
 	aidlJavaRule = pctx.StaticRule("aidlJavaRule", blueprint.RuleParams{
-		Command: `${aidlCmd} --lang=java ${optionalFlags} --ninja -d ${out}.d ` +
+		Command2: blueprint.NewCommand(
+			aidlCmd, ` --lang=java ${optionalFlags} --ninja -d ${out}.d `,
 			`-o ${outDir} ${imports} ${nextImports} ${in}`,
-		Depfile:     "${out}.d",
-		Deps:        blueprint.DepsGCC,
-		CommandDeps: []string{"${aidlCmd}"},
-		Restat:      true,
-		Description: "AIDL Java ${in}",
+		),
+		CommandDepsTools: []blueprint.HostTool{tail},
+		Restat:           true,
+		Description:      "AIDL Java ${in}",
 	}, "imports", "nextImports", "outDir", "optionalFlags")
 
 	aidlRustRule = pctx.StaticRule("aidlRustRule", blueprint.RuleParams{
-		Command: `${aidlCmd} --lang=rust ${optionalFlags} --ninja -d ${out}.d ` +
+		Command2: blueprint.NewCommand(
+			aidlCmd, ` --lang=rust ${optionalFlags} --ninja -d ${out}.d `,
 			`-o ${outDir} ${imports} ${nextImports} ${in}`,
-		Depfile:     "${out}.d",
-		Deps:        blueprint.DepsGCC,
-		CommandDeps: []string{"${aidlCmd}"},
-		Restat:      true,
-		Description: "AIDL Rust ${in}",
+		),
+		CommandDepsTools: []blueprint.HostTool{tail},
+		Restat:           true,
+		Description:      "AIDL Rust ${in}",
 	}, "imports", "nextImports", "outDir", "optionalFlags")
 
 	aidlPhonyRule = pctx.StaticRule("aidlPhonyRule", blueprint.RuleParams{
-		Command:     `touch ${out}`,
+		Command2:    blueprint.NewCommand(touch, ` ${out}`),
 		Description: "create ${out}",
 	})
 )
 
+// @auto-generate: gob
 type AidlGenruleInfo struct {
 	BaseName string
 	HashFile android.Path
 	OutDir   android.Path
 	Outputs  android.Paths
+	Srcs     android.Paths
 }
 
 var AidlGenruleInfoProvider = blueprint.NewProvider[AidlGenruleInfo]()
@@ -129,7 +144,6 @@ type aidlGenRule struct {
 	genOutputs    android.WritablePaths
 }
 
-var _ android.SourceFileProducer = (*aidlGenRule)(nil)
 var _ genrule.SourceFileGenerator = (*aidlGenRule)(nil)
 
 func (g *aidlGenRule) aidlInterface(ctx android.BaseModuleContext) AidlInterfaceInfo {
@@ -153,10 +167,24 @@ func (g *aidlGenRule) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 		return
 	}
 
+	// This phony saves 1.8GB of ninja file size
+	allSrcsPhony := android.PathForPhony(ctx, fmt.Sprintf(
+		"%s_%s_%s_all_srcs",
+		strings.ReplaceAll(ctx.ModuleDir(), "/", "_"),
+		ctx.ModuleName(),
+		ctx.ModuleSubDir()))
+	ctx.Build(pctx, android.BuildParams{
+		Rule:   blueprint.Phony,
+		Output: allSrcsPhony,
+		Inputs: srcs,
+	})
+
 	genDirTimestamp := android.PathForModuleGen(ctx, "timestamp") // $out/gen/timestamp
 	g.implicitInputs = append(g.implicitInputs, genDirTimestamp)
 	g.implicitInputs = append(g.implicitInputs, g.deps.implicits...)
 	g.implicitInputs = append(g.implicitInputs, g.deps.preprocessed...)
+	// Even though we generate one action per aidl file, the aidl files may depend on each other.
+	g.implicitInputs = append(g.implicitInputs, allSrcsPhony)
 
 	g.nextImportFlags = strings.Join(wrap("-N", nextImports, ""), " ")
 	g.importFlags = strings.Join(wrap("-I", g.deps.imports, ""), " ")
@@ -169,7 +197,13 @@ func (g *aidlGenRule) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 		g.genHeaderDeps = append(g.genHeaderDeps, headers...)
 	}
 
-	// This is to clean genOutDir before generating any file
+	ctx.SetOutputFiles(g.genOutputs.Paths(), "")
+	// This is for the genrule aidl-golden-test-build-hook-gen to
+	// be able to check the generated header files for changes
+	ctx.SetOutputFiles(g.genHeaderDeps, "headers")
+
+	// This is to clean genOutDir before generating any file. Not necessary in action sandboxed
+	// builds, as those will always see clean input directories, but kept for non-sandboxed builds.
 	ctx.Build(pctx, android.BuildParams{
 		Rule:   aidlDirPrepareRule,
 		Inputs: srcs,
@@ -179,7 +213,7 @@ func (g *aidlGenRule) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 		},
 	})
 
-	// This is to trigger genrule alone
+	// This is to trigger genrule alone. Used by golden_test.sh
 	ctx.Build(pctx, android.BuildParams{
 		Rule:   aidlPhonyRule,
 		Output: android.PathForModuleOut(ctx, "timestamp"), // $out/timestamp
@@ -191,6 +225,7 @@ func (g *aidlGenRule) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 		HashFile: g.hashFile,
 		OutDir:   g.genOutDir,
 		Outputs:  g.genOutputs.Paths(),
+		Srcs:     srcs,
 	})
 }
 
@@ -207,6 +242,7 @@ func (g *aidlGenRule) generateBuildActionsForSingleAidl(ctx android.ModuleContex
 		ext = "cpp"
 	}
 	outFile := android.PathForModuleGen(ctx, pathtools.ReplaceExtension(relPath, ext))
+	outDepfile := android.PathForModuleGen(ctx, pathtools.ReplaceExtension(relPath, ext+".d"))
 	outStagingFile := android.PathForModuleGen(ctx, pathtools.ReplaceExtension("staging/"+relPath, ext))
 	implicits := g.implicitInputs
 
@@ -233,7 +269,11 @@ func (g *aidlGenRule) generateBuildActionsForSingleAidl(ctx android.ModuleContex
 		if !strings.HasPrefix(baseDir, ctx.Config().SoongOutDir()) {
 			hashFile := android.ExistentPathForSource(ctx, baseDir, ".hash")
 			if hashFile.Valid() {
-				hash = "$$(tail -1 '" + hashFile.Path().String() + "')"
+				tail, _, _, err := tail.GetValueAndDeps(ctx.Config())
+				if err != nil {
+					ctx.ModuleErrorf("%s", err)
+				}
+				hash = "$$(" + tail + " -1 '" + hashFile.Path().String() + "')"
 				implicits = append(implicits, hashFile.Path())
 
 				g.hashFile = hashFile.Path()
@@ -256,8 +296,19 @@ func (g *aidlGenRule) generateBuildActionsForSingleAidl(ctx android.ModuleContex
 	if g.properties.Platform_apis {
 		optionalFlags = append(optionalFlags, "--min_sdk_version platform_apis")
 	} else {
-		minSdkVer := proptools.StringDefault(g.properties.Min_sdk_version, "current")
-		optionalFlags = append(optionalFlags, "--min_sdk_version "+minSdkVer)
+		minSdkVerStr := proptools.StringDefault(g.properties.Min_sdk_version, "current")
+		minSdkVer, err := android.ApiLevelFromUser(ctx, minSdkVerStr)
+		if err != nil {
+			ctx.PropertyErrorf("min_sdk_version", "%s", err)
+		}
+
+		if ctx.InstallInVendor() {
+			vendorCap := android.ApiLevelFrom(ctx, "34")
+			if vendorCap.LessThan(minSdkVer) {
+				minSdkVer = vendorCap
+			}
+		}
+		optionalFlags = append(optionalFlags, "--min_sdk_version "+minSdkVer.String())
 	}
 	optionalFlags = append(optionalFlags, wrap("-p", g.deps.preprocessed.Strings(), "")...)
 
@@ -274,7 +325,11 @@ func (g *aidlGenRule) generateBuildActionsForSingleAidl(ctx android.ModuleContex
 		}
 		hashFile := android.ExistentPathForSource(ctx, previousApiDir, ".hash")
 		if hashFile.Valid() {
-			previousHash := "$$(tail -1 '" + hashFile.Path().String() + "')"
+			tail, _, _, err := tail.GetValueAndDeps(ctx.Config())
+			if err != nil {
+				ctx.ModuleErrorf("%s", err)
+			}
+			previousHash := "$$(" + tail + " -1 '" + hashFile.Path().String() + "')"
 			implicits = append(implicits, hashFile.Path())
 			optionalFlags = append(optionalFlags, "--previous_hash "+previousHash)
 		} else {
@@ -285,10 +340,11 @@ func (g *aidlGenRule) generateBuildActionsForSingleAidl(ctx android.ModuleContex
 	var headers android.WritablePaths
 	if g.properties.Lang == langJava {
 		ctx.Build(pctx, android.BuildParams{
-			Rule:      aidlJavaRule,
-			Input:     src,
-			Implicits: implicits,
-			Output:    outFile,
+			Rule:           aidlJavaRule,
+			Input:          src,
+			Implicits:      implicits,
+			Output:         outFile,
+			ImplicitOutput: outDepfile,
 			Args: map[string]string{
 				"imports":       g.importFlags,
 				"nextImports":   g.nextImportFlags,
@@ -298,10 +354,11 @@ func (g *aidlGenRule) generateBuildActionsForSingleAidl(ctx android.ModuleContex
 		})
 	} else if g.properties.Lang == langRust {
 		ctx.Build(pctx, android.BuildParams{
-			Rule:      aidlRustRule,
-			Input:     src,
-			Implicits: implicits,
-			Output:    outFile,
+			Rule:           aidlRustRule,
+			Input:          src,
+			Implicits:      implicits,
+			Output:         outFile,
+			ImplicitOutput: outDepfile,
 			Args: map[string]string{
 				"imports":       g.importFlags,
 				"nextImports":   g.nextImportFlags,
@@ -351,6 +408,7 @@ func (g *aidlGenRule) generateBuildActionsForSingleAidl(ctx android.ModuleContex
 			Input:           src,
 			Implicits:       implicits,
 			Output:          outFile,
+			ImplicitOutput:  outDepfile,
 			ImplicitOutputs: headers,
 			Args: map[string]string{
 				"imports":        g.importFlags,
@@ -370,10 +428,6 @@ func (g *aidlGenRule) generateBuildActionsForSingleAidl(ctx android.ModuleContex
 }
 
 func (g *aidlGenRule) GeneratedSourceFiles() android.Paths {
-	return g.genOutputs.Paths()
-}
-
-func (g *aidlGenRule) Srcs() android.Paths {
 	return g.genOutputs.Paths()
 }
 

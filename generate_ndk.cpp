@@ -305,6 +305,9 @@ void GenerateHeaderIncludes(CodeWriter& out, const AidlTypenames& types,
     void Visit(const AidlInterface& interface) override {
       AddCommonHeaders(interface);
       includes.insert("android/binder_interface_utils.h");
+      if (!options.Hash().empty()) {
+        includes.insert("string_view");
+      }
       if (options.GenLog()) {
         includes.insert("functional");
         includes.insert("chrono");
@@ -329,7 +332,7 @@ void GenerateHeaderIncludes(CodeWriter& out, const AidlTypenames& types,
       includes.insert("android/binder_interface_utils.h");
       includes.insert("android/binder_parcelable_utils.h");
       includes.insert("android/binder_to_string.h");  // used by toString()
-      auto union_headers = cpp::UnionWriter::GetHeaders(union_decl);
+      auto union_headers = cpp::UnionWriter::GetHeaders(union_decl, Options::Language::NDK);
       includes.insert(std::begin(union_headers), std::end(union_headers));
     }
 
@@ -498,7 +501,8 @@ static void GenerateClientMethodDefinition(CodeWriter& out, const AidlTypenames&
         << "return _aidl_status;\n";
     out.Dedent();
     out << "}\n";
-  } else if (method.GetName() == kGetInterfaceVersion && options.Version() > 0) {
+  } else if (method.GetName() == kGetInterfaceVersion &&
+             (defined_type.Version(options).has_value())) {
     out << "if (" << kCachedVersion << " != -1) {\n";
     out.Indent();
     out << "*_aidl_return = " << kCachedVersion << ";\n"
@@ -566,15 +570,6 @@ static void GenerateClientMethodDefinition(CodeWriter& out, const AidlTypenames&
   // If the method is not implmented in the server side but the client has
   // provided the default implementation, call it instead of failing hard.
   const std::string iface = ClassName(defined_type, ClassNames::INTERFACE);
-  out << "if (_aidl_ret_status == STATUS_UNKNOWN_TRANSACTION && ";
-  out << iface << "::getDefaultImpl()) {\n";
-  out.Indent();
-  out << "_aidl_status = " << iface << "::getDefaultImpl()->" << method.GetName() << "(";
-  out << NdkArgList(types, method, FormatArgNameOnly) << ");\n";
-  out << "goto _aidl_status_return;\n";
-  out.Dedent();
-  out << "}\n";
-
   StatusCheckGoto(out);
 
   if (!method.IsOneway()) {
@@ -591,7 +586,8 @@ static void GenerateClientMethodDefinition(CodeWriter& out, const AidlTypenames&
     StatusCheckGoto(out);
     if (method.GetName() == kGetInterfaceHash && !options.Hash().empty()) {
       out << kCachedHash << " = *_aidl_return;\n";
-    } else if (method.GetName() == kGetInterfaceVersion && options.Version() > 0) {
+    } else if (method.GetName() == kGetInterfaceVersion &&
+               (defined_type.Version(options).has_value())) {
       out << kCachedVersion << " = *_aidl_return;\n";
     }
   }
@@ -604,7 +600,9 @@ static void GenerateClientMethodDefinition(CodeWriter& out, const AidlTypenames&
 
   out << "_aidl_error:\n";
   out << "_aidl_status.set(AStatus_fromStatus(_aidl_ret_status));\n";
-  out << "_aidl_status_return:\n";
+  if (!method.IsOneway()) {
+    out << "_aidl_status_return:\n";
+  }
   if (options.GenLog()) {
     out << cpp::GenLogAfterExecute(q_name, defined_type, method, "_aidl_status", "_aidl_return",
                                    false /* isServer */, true /* isNdk */);
@@ -697,10 +695,10 @@ static string OnTransactFuncName(const AidlInterface& interface) {
   return "_aidl_" + name + "_onTransact";
 }
 
-static string GlobalClassVarName(const AidlInterface& interface) {
+static string GlobalClassVarGetterName(const AidlInterface& interface) {
   string name = interface.GetCanonicalName();
   std::replace(name.begin(), name.end(), '.', '_');
-  return "_g_aidl_" + name + "_clazz";
+  return "get_g_aidl_" + name + "_clazz";
 }
 
 void GenerateClassSource(CodeWriter& out, const AidlTypenames& types,
@@ -748,12 +746,15 @@ void GenerateClassSource(CodeWriter& out, const AidlTypenames& types,
     functionNames = GetFunctionNames(defined_type);
   }
 
+  out << "static AIBinder_Class* " << GlobalClassVarGetterName(defined_type) << "() {\n";
+  out.Indent();
+
   std::string codeToFunction;
   // Function name array is empty, pass nullptr to avoid zero sized symbols
   if (functionNames.size() == 0) {
     codeToFunction = "nullptr";
   } else {
-    codeToFunction = GlobalClassVarName(defined_type) + "_" + kFunctionNames;
+    codeToFunction = GlobalClassVarGetterName(defined_type) + "_" + kFunctionNames;
     out << "static const char* " << codeToFunction << "[] = {\n";
     out.Indent();
     for (const auto& method : functionNames) {
@@ -763,10 +764,12 @@ void GenerateClassSource(CodeWriter& out, const AidlTypenames& types,
     out << "};\n";
   }
 
-  out << "static AIBinder_Class* " << GlobalClassVarName(defined_type)
-      << " = ::ndk::ICInterface::defineClass(" << i_name << "::" << kDescriptor << ", "
-      << on_transact << ", " << codeToFunction << ", " << std::to_string(functionNames.size())
-      << ");\n\n";
+  out << "static AIBinder_Class* clazz" << " = ::ndk::ICInterface::defineClass(" << i_name
+      << "::" << kDescriptor << ", " << on_transact << ", " << codeToFunction << ", "
+      << std::to_string(functionNames.size()) << ");\n";
+  out << "return clazz;\n";
+  out.Dedent();
+  out << "}\n\n";
   if (deprecated) {
     out << "#pragma clang diagnostic pop\n";
   }
@@ -780,8 +783,8 @@ void GenerateClientSource(CodeWriter& out, const AidlTypenames& types,
   out << q_name << "::" << clazz << "(const ::ndk::SpAIBinder& binder) : BpCInterface(binder) {}\n";
   out << q_name << "::~" << clazz << "() {}\n";
   if (options.GenLog()) {
-    out << "std::function<void(const " << q_name << "::TransactionLog&)> " << q_name
-        << "::logFunc;\n";
+    out << "[[clang::no_destroy]] std::function<void(const " << q_name << "::TransactionLog&)> "
+        << q_name << "::logFunc;\n";
   }
   out << "\n";
   for (const auto& method : defined_type.GetMethods()) {
@@ -799,13 +802,13 @@ void GenerateServerSource(CodeWriter& out, const AidlTypenames& types,
   out << q_name << "::" << clazz << "() {}\n";
   out << q_name << "::~" << clazz << "() {}\n";
   if (options.GenLog()) {
-    out << "std::function<void(const " << q_name << "::TransactionLog&)> " << q_name
-        << "::logFunc;\n";
+    out << "[[clang::no_destroy]] std::function<void(const " << q_name << "::TransactionLog&)> "
+        << q_name << "::logFunc;\n";
   }
   out << "::ndk::SpAIBinder " << q_name << "::createBinder() {\n";
   out.Indent();
-  out << "AIBinder* binder = AIBinder_new(" << GlobalClassVarName(defined_type)
-      << ", static_cast<void*>(this));\n";
+  out << "AIBinder* binder = AIBinder_new(" << GlobalClassVarGetterName(defined_type)
+      << "(), static_cast<void*>(this));\n";
 
   out << "#ifdef BINDER_STABILITY_SUPPORT\n";
   if (defined_type.IsVintfStability()) {
@@ -824,7 +827,7 @@ void GenerateServerSource(CodeWriter& out, const AidlTypenames& types,
     if (method->IsUserDefined()) {
       continue;
     }
-    if (method->GetName() == kGetInterfaceVersion && options.Version() > 0) {
+    if (method->GetName() == kGetInterfaceVersion && (defined_type.Version(options).has_value())) {
       out << NdkMethodDecl(types, *method, q_name) << " {\n";
       out.Indent();
       out << "*_aidl_return = " << iface << "::" << kVersion << ";\n";
@@ -860,8 +863,8 @@ void GenerateInterfaceSource(CodeWriter& out, const AidlTypenames& types,
   out << "std::shared_ptr<" << q_name << "> " << q_name
       << "::fromBinder(const ::ndk::SpAIBinder& binder) {\n";
   out.Indent();
-  out << "if (!AIBinder_associateClass(binder.get(), " << GlobalClassVarName(defined_type)
-      << ")) {\n";
+  out << "if (!AIBinder_associateClass(binder.get(), " << GlobalClassVarGetterName(defined_type)
+      << "())) {\n";
   out.Indent();
   // since NDK users don't use weak symbol support, we don't check builtin available. We could
   // optionally check it if __ANDROID_UNAVAILABLE_SYMBOLS_ARE_WEAK__ is defined, but this would
@@ -913,33 +916,6 @@ void GenerateInterfaceSource(CodeWriter& out, const AidlTypenames& types,
   out.Dedent();
   out << "}\n";
 
-  // defintion for static member setDefaultImpl
-  out << "bool " << q_name << "::setDefaultImpl(const std::shared_ptr<" << clazz << ">& impl) {\n";
-  out.Indent();
-  out << "// Only one user of this interface can use this function\n";
-  out << "// at a time. This is a heuristic to detect if two different\n";
-  out << "// users in the same process use this function.\n";
-  out << "assert(!" << clazz << "::default_impl);\n";
-  out << "if (impl) {\n";
-  out.Indent();
-  out << clazz << "::default_impl = impl;\n";
-  out << "return true;\n";
-  out.Dedent();
-  out << "}\n";
-  out << "return false;\n";
-  out.Dedent();
-  out << "}\n";
-
-  // definition for static member getDefaultImpl
-  out << "const std::shared_ptr<" << q_name << ">& " << q_name << "::getDefaultImpl() {\n";
-  out.Indent();
-  out << "return " << clazz << "::default_impl;\n";
-  out.Dedent();
-  out << "}\n";
-
-  // definition for the static field default_impl
-  out << "std::shared_ptr<" << q_name << "> " << q_name << "::default_impl = nullptr;\n";
-
   // default implementation for the <Name>Default class members
   const std::string defaultClazz = q_name + "Default";
   for (const auto& method : defined_type.GetMethods()) {
@@ -953,7 +929,8 @@ void GenerateInterfaceSource(CodeWriter& out, const AidlTypenames& types,
       out.Dedent();
       out << "}\n";
     } else {
-      if (method->GetName() == kGetInterfaceVersion && options.Version() > 0) {
+      if (method->GetName() == kGetInterfaceVersion &&
+          (defined_type.Version(options).has_value())) {
         out << "::ndk::ScopedAStatus " << defaultClazz << "::" << method->GetName() << "("
             << "int32_t* _aidl_return) {\n";
         out.Indent();
@@ -1006,7 +983,7 @@ void GenerateClientClassDecl(CodeWriter& out, const AidlTypenames& types,
     out << ";\n";
   }
 
-  if (options.Version() > 0) {
+  if (defined_type.Version(options).has_value()) {
     out << "int32_t " << kCachedVersion << " = -1;\n";
   }
 
@@ -1016,7 +993,7 @@ void GenerateClientClassDecl(CodeWriter& out, const AidlTypenames& types,
   }
   if (options.GenLog()) {
     out << cpp::kTransactionLogStruct;
-    out << "static std::function<void(const TransactionLog&)> logFunc;\n";
+    out << "[[clang::no_destroy]] static std::function<void(const TransactionLog&)> logFunc;\n";
   }
   out.Dedent();
   out << "};\n";
@@ -1055,11 +1032,9 @@ void GenerateDelegatorClassDecl(CodeWriter& out, const AidlTypenames& types,
   out.Indent();
   out << "explicit " << clazz << "(const std::shared_ptr<" << iface << "> &impl)"
       << " : " << kDelegateImplVarName << "(impl) {\n";
-  if (options.Version() > 0) {
-    // TODO(b/222347502) If we need to support mismatched versions of delegator and
-    // impl, this check will be removed. The NDK backend can't override the
-    // getInterface* meta methods because they are marked "final". Removing
-    // "final" changes the ABI and breaks prebuilts.
+  if (defined_type.Version(options).has_value()) {
+    // Mismatched versions of delegator and implementation are not supported because getInterface*
+    // methods are final and changing them would break ABI. See b/222347502 for context.
     out << "   int32_t _impl_ver = 0;\n";
     out << "   if (!impl->" << kGetInterfaceVersion << "(&_impl_ver).isOk()) {;\n";
     out << "      __assert2(__FILE__, __LINE__, __PRETTY_FUNCTION__, \"Delegator failed to get "
@@ -1111,7 +1086,7 @@ void GenerateServerClassDecl(CodeWriter& out, const AidlTypenames& types,
     if (method->IsUserDefined()) {
       continue;
     }
-    if (method->GetName() == kGetInterfaceVersion && options.Version() > 0) {
+    if (method->GetName() == kGetInterfaceVersion && (defined_type.Version(options).has_value())) {
       out << NdkMethodDecl(types, *method) << " final;\n";
     } else if (method->GetName() == kGetInterfaceHash && !options.Hash().empty()) {
       out << NdkMethodDecl(types, *method) << " final;\n";
@@ -1121,7 +1096,7 @@ void GenerateServerClassDecl(CodeWriter& out, const AidlTypenames& types,
   }
   if (options.GenLog()) {
     out << cpp::kTransactionLogStruct;
-    out << "static std::function<void(const TransactionLog&)> logFunc;\n";
+    out << "[[clang::no_destroy]] static std::function<void(const TransactionLog&)> logFunc;\n";
   }
   out.Dedent();
   out << "protected:\n";
@@ -1143,8 +1118,7 @@ void GenerateServerHeader(CodeWriter& out, const AidlTypenames& types,
   out << "#include <android/binder_ibinder.h>\n";
   // Needed for *Delegator classes while delegator version is required to be
   // the same as the implementation version
-  // TODO(b/222347502) If we ever need to support mismatched versions of delegator and
-  // impl, this include can be removed.
+  // See b/222347502 for context.
   out << "#include <cassert>\n\n";
   // TODO(b/31559095) bionic on host should define __assert2
   out << "#ifndef __BIONIC__\n#ifndef __assert2\n#define __assert2(a,b,c,d) "
@@ -1173,23 +1147,24 @@ void GenerateInterfaceClassDecl(CodeWriter& out, const AidlTypenames& types,
   out << "\n";
   GenerateNestedTypeDecls(out, types, defined_type, options);
   GenerateConstantDeclarations(out, types, defined_type);
-  if (options.Version() > 0) {
+  if (auto ver = defined_type.Version(options); ver.has_value()) {
+    std::string version = std::to_string(ver.value());
     if (options.IsLatestUnfrozenVersion()) {
       out << kDowngradeComment;
       out << "static inline const int32_t " << kVersion << " = true ? "
-          << std::to_string(options.PreviousVersion()) << " : " << std::to_string(options.Version())
-          << ";\n";
+          << std::to_string(options.PreviousVersion()) << " : " << version << ";\n";
     } else {
-      out << "static inline const int32_t " << kVersion << " = "
-          << std::to_string(options.Version()) << ";\n";
+      out << "static inline const int32_t " << kVersion << " = " << version << ";\n";
     }
   }
   if (!options.Hash().empty()) {
     if (options.IsLatestUnfrozenVersion()) {
-      out << "static inline const std::string " << kHash << " = true ? \"" << options.PreviousHash()
-          << "\" : \"" << options.Hash() << "\";\n";
+      out << "__attribute__((visibility(\"hidden\"))) static inline constexpr std::string_view "
+          << kHash << " = true ? \"" << options.PreviousHash() << "\" : \"" << options.Hash()
+          << "\";\n";
     } else {
-      out << "static inline const std::string " << kHash << " = \"" << options.Hash() << "\";\n";
+      out << "__attribute__((visibility(\"hidden\"))) static inline constexpr std::string_view "
+          << kHash << " = \"" << options.Hash() << "\";\n";
     }
   }
   for (const auto& method : defined_type.GetMethods()) {
@@ -1207,19 +1182,11 @@ void GenerateInterfaceClassDecl(CodeWriter& out, const AidlTypenames& types,
   out << "static binder_status_t readFromParcel(const AParcel* parcel, std::shared_ptr<" << clazz
       << ">* instance);";
   out << "\n";
-  out << "static bool setDefaultImpl(const std::shared_ptr<" << clazz << ">& impl);";
-  out << "\n";
-  out << "static const std::shared_ptr<" << clazz << ">& getDefaultImpl();";
-  out << "\n";
   for (const auto& method : defined_type.GetMethods()) {
     out << "virtual " << NdkMethodDecl(types, *method);
     cpp::GenerateDeprecated(out, *method);
     out << " = 0;\n";
   }
-  out.Dedent();
-  out << "private:\n";
-  out.Indent();
-  out << "static std::shared_ptr<" << clazz << "> default_impl;\n";
   out.Dedent();
   out << "};\n";
 
@@ -1234,7 +1201,8 @@ void GenerateInterfaceClassDecl(CodeWriter& out, const AidlTypenames& types,
       out << NdkMethodDecl(types, *method) << " override";
       cpp::GenerateDeprecated(out, *method);
       out << ";\n";
-    } else if (method->GetName() == kGetInterfaceVersion && options.Version() > 0) {
+    } else if (method->GetName() == kGetInterfaceVersion &&
+               (defined_type.Version(options).has_value())) {
       out << NdkMethodDecl(types, *method) << " override;\n";
     } else if (method->GetName() == kGetInterfaceHash && !options.Hash().empty()) {
       out << NdkMethodDecl(types, *method) << " override;\n";
@@ -1280,7 +1248,7 @@ void GenerateParcelClassDecl(CodeWriter& out, const AidlTypenames& types,
     cpp::GenerateDeprecated(out, *variable);
     out << " " << variable->GetName();
     if (defined_type.IsFixedSize()) {
-      auto alignment = cpp::AlignmentOf(type, types);
+      auto alignment = cpp::AlignmentOf(type, types, options.TargetLanguage());
       if (alignment) {
         out << " __attribute__((aligned (" << std::to_string(*alignment) << ")))";
       }
@@ -1311,7 +1279,7 @@ void GenerateParcelClassDecl(CodeWriter& out, const AidlTypenames& types,
   out << "binder_status_t writeToParcel(AParcel* parcel) const;\n";
   out << "\n";
 
-  cpp::GenerateParcelableComparisonOperators(out, defined_type);
+  cpp::GenerateParcelableComparisonOperators(out, defined_type, options.TargetLanguage());
 
   out << "static const ::ndk::parcelable_stability_t _aidl_stability = ::ndk::"
       << (defined_type.IsVintfStability() ? "STABILITY_VINTF" : "STABILITY_LOCAL") << ";\n";
@@ -1327,7 +1295,7 @@ void GenerateParcelClassDecl(CodeWriter& out, const AidlTypenames& types,
     for (const auto& variable : defined_type.GetFields()) {
       const auto& var_type = variable->GetType();
       // Assert the offset of each field within the struct
-      auto alignment = cpp::AlignmentOf(var_type, types);
+      auto alignment = cpp::AlignmentOf(var_type, types, options.TargetLanguage());
       AIDL_FATAL_IF(alignment == std::nullopt, var_type);
       variable_offset = cpp::AlignTo(variable_offset, *alignment);
       out << "static_assert(offsetof(" << defined_type.GetName() << ", " << variable->GetName()
@@ -1335,21 +1303,22 @@ void GenerateParcelClassDecl(CodeWriter& out, const AidlTypenames& types,
 
       // Assert the size of each field
       std::string cpp_type = NdkNameOf(types, var_type, StorageMode::STACK);
-      auto variable_size = cpp::SizeOf(var_type, types);
+      auto variable_size = cpp::SizeOf(var_type, types, options.TargetLanguage());
       AIDL_FATAL_IF(variable_size == std::nullopt, var_type);
       out << "static_assert(sizeof(" << cpp_type << ") == " << std::to_string(*variable_size)
           << ");\n";
 
       variable_offset += *variable_size;
     }
-    auto parcelable_alignment = cpp::AlignmentOfDefinedType(defined_type, types);
+    auto parcelable_alignment =
+        cpp::AlignmentOfDefinedType(defined_type, types, options.TargetLanguage());
     AIDL_FATAL_IF(parcelable_alignment == std::nullopt, defined_type);
     // Assert the alignment of the struct. Since we asserted the field offsets, this also ensures
     // fields have the right alignment
     out << "static_assert(alignof(" << defined_type.GetName()
         << ") == " << std::to_string(*parcelable_alignment) << ");\n";
 
-    auto parcelable_size = cpp::SizeOfDefinedType(defined_type, types);
+    auto parcelable_size = cpp::SizeOfDefinedType(defined_type, types, options.TargetLanguage());
     AIDL_FATAL_IF(parcelable_size == std::nullopt, defined_type);
     // Assert the size of the struct
     out << "static_assert(sizeof(" << defined_type.GetName()
@@ -1363,7 +1332,7 @@ void GenerateParcelSource(CodeWriter& out, const AidlTypenames& types,
   if (defined_type.IsGeneric()) {
     std::vector<std::string> template_params;
     for (const auto& parameter : defined_type.GetTypeParameters()) {
-      template_params.push_back(parameter);
+      template_params.push_back(parameter->GetName());
     }
     clazz += base::StringPrintf("<%s>", base::Join(template_params, ", ").c_str());
   }
@@ -1477,13 +1446,13 @@ void GenerateParcelClassDecl(CodeWriter& out, const AidlTypenames& types,
   out << "static const char* descriptor;\n";
   out << "\n";
   GenerateNestedTypeDecls(out, types, defined_type, options);
-  uw.PublicFields(out);
+  uw.PublicFields(out, options.TargetLanguage());
 
   out << "binder_status_t readFromParcel(const AParcel* _parcel);\n";
   out << "binder_status_t writeToParcel(AParcel* _parcel) const;\n";
   out << "\n";
 
-  cpp::GenerateParcelableComparisonOperators(out, defined_type);
+  cpp::GenerateParcelableComparisonOperators(out, defined_type, options.TargetLanguage());
 
   out << "static const ::ndk::parcelable_stability_t _aidl_stability = ::ndk::"
       << (defined_type.IsVintfStability() ? "STABILITY_VINTF" : "STABILITY_LOCAL") << ";\n";
@@ -1492,17 +1461,17 @@ void GenerateParcelClassDecl(CodeWriter& out, const AidlTypenames& types,
   out.Dedent();
   out << "private:\n";
   out.Indent();
-  uw.PrivateFields(out);
+  uw.PrivateFields(out, options.TargetLanguage());
   out.Dedent();
   out << "};\n";
   if (defined_type.IsFixedSize()) {
-    auto alignment = cpp::AlignmentOfDefinedType(defined_type, types);
+    auto alignment = cpp::AlignmentOfDefinedType(defined_type, types, options.TargetLanguage());
     AIDL_FATAL_IF(alignment == std::nullopt, defined_type);
     for (const auto& variable : defined_type.GetFields()) {
       // Assert the size of each union variant
       const auto& var_type = variable->GetType();
       std::string cpp_type = NdkNameOf(types, var_type, StorageMode::STACK);
-      auto variable_size = cpp::SizeOf(var_type, types);
+      auto variable_size = cpp::SizeOf(var_type, types, options.TargetLanguage());
       AIDL_FATAL_IF(variable_size == std::nullopt, var_type);
       out << "static_assert(sizeof(" << cpp_type << ") == " << std::to_string(*variable_size)
           << ");\n";
@@ -1511,7 +1480,7 @@ void GenerateParcelClassDecl(CodeWriter& out, const AidlTypenames& types,
     out << "static_assert(alignof(" << clazz << ") == " << std::to_string(*alignment) << ");\n";
 
     // Assert the size of the tagged union, taking the tag and its padding into account
-    auto union_size = cpp::SizeOfDefinedType(defined_type, types);
+    auto union_size = cpp::SizeOfDefinedType(defined_type, types, options.TargetLanguage());
     AIDL_FATAL_IF(union_size == std::nullopt, defined_type);
     out << "static_assert(sizeof(" << clazz << ") == " << std::to_string(*union_size) << ");\n";
   }
@@ -1523,7 +1492,7 @@ void GenerateParcelSource(CodeWriter& out, const AidlTypenames& types,
   if (defined_type.IsGeneric()) {
     std::vector<std::string> template_params;
     for (const auto& parameter : defined_type.GetTypeParameters()) {
-      template_params.push_back(parameter);
+      template_params.push_back(parameter->GetName());
     }
     clazz += base::StringPrintf("<%s>", base::Join(template_params, ", ").c_str());
   }

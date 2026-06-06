@@ -220,9 +220,9 @@ class ScopedVisitor : public AidlVisitor {
   std::vector<const AidlDefinedType*> scope_ = {};
 };
 
-class TypeReferenceResolver : public ScopedVisitor {
+class ReferenceResolver : public ScopedVisitor {
  public:
-  TypeReferenceResolver(TypeResolver& resolver) : resolver_(resolver) {}
+  ReferenceResolver(TypeResolver& resolver) : resolver_(resolver) {}
 
   void Visit(const AidlTypeSpecifier& t) override {
     // We're visiting the same node again. This can happen when two constant references
@@ -244,35 +244,18 @@ class TypeReferenceResolver : public ScopedVisitor {
     }
   }
 
-  bool Resolve(const AidlDocument& document) {
-    queue_.push(&document);
-    while (!queue_.empty()) {
-      auto doc = queue_.front();
-      queue_.pop();
-      // Skip the doc if it's visited already.
-      if (!visited_.insert(doc).second) {
-        continue;
-      }
-      VisitScopedTopDown(*doc);
-    }
-    return success_;
-  }
-
- private:
-  TypeResolver& resolver_;
-  bool success_ = true;
-  std::queue<const AidlDocument*> queue_ = {};
-  std::set<const AidlDocument*> visited_ = {};
-};
-
-class ConstantReferenceResolver : public ScopedVisitor {
- public:
-  ConstantReferenceResolver() = default;
-
   void Visit(const AidlConstantReference& v) override {
     if (IsCircularReference(&v)) {
       success_ = false;
       return;
+    }
+
+    // Resolve the ref-type first before resolving the const-ref
+    if (auto& ref = v.GetRefType()) {
+      Visit(*ref);
+      if (!success_) {
+        return;
+      }
     }
 
     const AidlConstantValue* resolved = v.Resolve(Scope());
@@ -293,7 +276,16 @@ class ConstantReferenceResolver : public ScopedVisitor {
   }
 
   bool Resolve(const AidlDocument& document) {
-    VisitScopedTopDown(document);
+    queue_.push(&document);
+    while (!queue_.empty()) {
+      auto doc = queue_.front();
+      queue_.pop();
+      // Skip the doc if it's visited already.
+      if (!visited_.insert(doc).second) {
+        continue;
+      }
+      VisitScopedTopDown(*doc);
+    }
     return success_;
   }
 
@@ -328,18 +320,16 @@ class ConstantReferenceResolver : public ScopedVisitor {
     return true;
   }
 
+  TypeResolver& resolver_;
   bool success_ = true;
+  std::queue<const AidlDocument*> queue_ = {};
+  std::set<const AidlDocument*> visited_ = {};
   std::vector<const AidlConstantReference*> stack_ = {};
 };
 
 // Resolve references(types/constants) in the "main" document.
 bool ResolveReferences(const AidlDocument& document, TypeResolver& type_resolver) {
-  // Types are resolved first before resolving constant references so that every referenced document
-  // gets imported.
-  if (!TypeReferenceResolver(type_resolver).Resolve(document)) {
-    return false;
-  }
-  if (!ConstantReferenceResolver().Resolve(document)) {
+  if (!ReferenceResolver(type_resolver).Resolve(document)) {
     return false;
   }
   if (!CheckNoRecursiveDefinition(document)) {

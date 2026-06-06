@@ -53,11 +53,7 @@ public:
     static std::shared_ptr<ISub> fromBinder(const ::ndk::SpAIBinder& binder);
     static binder_status_t writeToParcel(AParcel* parcel, const std::shared_ptr<ISub>& instance);
     static binder_status_t readFromParcel(const AParcel* parcel, std::shared_ptr<ISub>* instance);
-    static bool setDefaultImpl(const std::shared_ptr<ISub>& impl);
-    static const std::shared_ptr<ISub>& getDefaultImpl();
     virtual ::ndk::ScopedAStatus Log(int32_t in_value) = 0;
-  private:
-    static std::shared_ptr<ISub> default_impl;
   };
   class ISubDefault : public ISub {
   public:
@@ -85,7 +81,7 @@ public:
       int32_t transaction_error;
       int32_t service_specific_error_code;
     };
-    static std::function<void(const TransactionLog&)> logFunc;
+    [[clang::no_destroy]] static std::function<void(const TransactionLog&)> logFunc;
   };
   class BnSub : public ::ndk::BnCInterface<ISub> {
   public:
@@ -105,7 +101,7 @@ public:
       int32_t transaction_error;
       int32_t service_specific_error_code;
     };
-    static std::function<void(const TransactionLog&)> logFunc;
+    [[clang::no_destroy]] static std::function<void(const TransactionLog&)> logFunc;
   protected:
     ::ndk::SpAIBinder createBinder() override;
   private:
@@ -115,11 +111,7 @@ public:
   static std::shared_ptr<ILoggableInterface> fromBinder(const ::ndk::SpAIBinder& binder);
   static binder_status_t writeToParcel(AParcel* parcel, const std::shared_ptr<ILoggableInterface>& instance);
   static binder_status_t readFromParcel(const AParcel* parcel, std::shared_ptr<ILoggableInterface>* instance);
-  static bool setDefaultImpl(const std::shared_ptr<ILoggableInterface>& impl);
-  static const std::shared_ptr<ILoggableInterface>& getDefaultImpl();
   virtual ::ndk::ScopedAStatus LogThis(bool in_boolValue, std::vector<bool>* in_boolArray, int8_t in_byteValue, std::vector<uint8_t>* in_byteArray, char16_t in_charValue, std::vector<char16_t>* in_charArray, int32_t in_intValue, std::vector<int32_t>* in_intArray, int64_t in_longValue, std::vector<int64_t>* in_longArray, float in_floatValue, std::vector<float>* in_floatArray, double in_doubleValue, std::vector<double>* in_doubleArray, const std::string& in_stringValue, std::vector<std::string>* in_stringArray, std::vector<std::string>* in_listValue, const ::aidl::android::aidl::loggable::Data& in_dataValue, const ::ndk::SpAIBinder& in_binderValue, ::ndk::ScopedFileDescriptor* in_pfdValue, std::vector<::ndk::ScopedFileDescriptor>* in_pfdArray, std::vector<std::string>* _aidl_return) = 0;
-private:
-  static std::shared_ptr<ILoggableInterface> default_impl;
 };
 class ILoggableInterfaceDefault : public ILoggableInterface {
 public:
