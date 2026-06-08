@@ -58,7 +58,7 @@ public interface IProtected extends android.os.IInterface
     {
       return this;
     }
-    /** @hide */
+    @android.annotation.Hide
     public static java.lang.String getDefaultTransactionName(int transactionCode)
     {
       switch (transactionCode)
@@ -73,7 +73,7 @@ public interface IProtected extends android.os.IInterface
         }
       }
     }
-    /** @hide */
+    @android.annotation.Hide
     public java.lang.String getTransactionName(int transactionCode)
     {
       return this.getDefaultTransactionName(transactionCode);
@@ -139,7 +139,7 @@ public interface IProtected extends android.os.IInterface
       mEnforcer.enforcePermissionAllOf(PERMISSIONS_ProtectedWithSourceAttribution, getCallingPid(), getCallingUid());
     }
   }
-  /** @hide */
+  @android.annotation.Hide
   public static final java.lang.String DESCRIPTOR = "android.aidl.tests.permission.platform.IProtected";
   @android.annotation.EnforcePermission(allOf = {android.Manifest.permission.INTERNET, android.Manifest.permission.VIBRATE})
   public void ProtectedWithSourceAttribution(android.content.AttributionSource source) throws android.os.RemoteException;

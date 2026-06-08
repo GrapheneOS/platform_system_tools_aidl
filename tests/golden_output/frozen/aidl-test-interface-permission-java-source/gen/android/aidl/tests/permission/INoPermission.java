@@ -48,7 +48,7 @@ public interface INoPermission extends android.os.IInterface
     {
       return this;
     }
-    /** @hide */
+    @android.annotation.Hide
     public static java.lang.String getDefaultTransactionName(int transactionCode)
     {
       switch (transactionCode)
@@ -63,7 +63,7 @@ public interface INoPermission extends android.os.IInterface
         }
       }
     }
-    /** @hide */
+    @android.annotation.Hide
     public java.lang.String getTransactionName(int transactionCode)
     {
       return this.getDefaultTransactionName(transactionCode);
@@ -120,7 +120,7 @@ public interface INoPermission extends android.os.IInterface
     }
     static final int TRANSACTION_foo = (android.os.IBinder.FIRST_CALL_TRANSACTION + 0);
   }
-  /** @hide */
+  @android.annotation.Hide
   public static final java.lang.String DESCRIPTOR = "android.aidl.tests.permission.INoPermission";
   @android.annotation.RequiresNoPermission
   public void foo() throws android.os.RemoteException;

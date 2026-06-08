@@ -57,7 +57,7 @@ public interface IFaz extends android.os.IInterface
     {
       return this;
     }
-    /** @hide */
+    @android.annotation.Hide
     public static java.lang.String getDefaultTransactionName(int transactionCode)
     {
       switch (transactionCode)
@@ -80,7 +80,7 @@ public interface IFaz extends android.os.IInterface
         }
       }
     }
-    /** @hide */
+    @android.annotation.Hide
     public java.lang.String getTransactionName(int transactionCode)
     {
       return this.getDefaultTransactionName(transactionCode);
@@ -191,7 +191,7 @@ public interface IFaz extends android.os.IInterface
     static final int TRANSACTION_getPair2 = (android.os.IBinder.FIRST_CALL_TRANSACTION + 1);
     static final int TRANSACTION_getPair3 = (android.os.IBinder.FIRST_CALL_TRANSACTION + 2);
   }
-  /** @hide */
+  @android.annotation.Hide
   public static final java.lang.String DESCRIPTOR = "android.aidl.tests.generic.IFaz";
   public android.aidl.tests.generic.Pair<Integer,java.lang.String> getPair() throws android.os.RemoteException;
   public android.aidl.tests.generic.Pair<android.aidl.tests.generic.Baz,android.aidl.tests.generic.Baz> getPair2() throws android.os.RemoteException;

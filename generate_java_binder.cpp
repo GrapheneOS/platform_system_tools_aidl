@@ -148,7 +148,7 @@ StubClass::StubClass(const AidlInterface* interfaceType, const Options& options)
   if (options_.GenTransactionNames() || options_.GenTraces()) {
     // getDefaultTransactionName
     auto getDefaultTransactionName = std::make_shared<Method>();
-    getDefaultTransactionName->comment = "/** @hide */";
+    getDefaultTransactionName->annotations.push_back("@android.annotation.Hide");
     getDefaultTransactionName->modifiers = PUBLIC | STATIC;
     getDefaultTransactionName->returnType = "java.lang.String";
     getDefaultTransactionName->name = "getDefaultTransactionName";
@@ -161,7 +161,7 @@ StubClass::StubClass(const AidlInterface* interfaceType, const Options& options)
 
     // getTransactionName
     auto getTransactionName = std::make_shared<Method>();
-    getTransactionName->comment = "/** @hide */";
+    getTransactionName->annotations.push_back("@android.annotation.Hide");
     getTransactionName->modifiers = PUBLIC;
     getTransactionName->returnType = "java.lang.String";
     getTransactionName->name = "getTransactionName";
@@ -1039,7 +1039,7 @@ static void GenerateInterfaceDescriptors(const Options& options, const AidlInter
   }
   auto descriptor = std::make_shared<Field>(
       STATIC | FINAL | PUBLIC, std::make_shared<Variable>("java.lang.String", "DESCRIPTOR"));
-  descriptor->comment = "/** @hide */";
+  descriptor->annotations.push_back("@android.annotation.Hide");
   std::string name = iface->GetDescriptor();
 
   // TODO(b/242862858): avoid differentiating behahavior. This is currently blocked

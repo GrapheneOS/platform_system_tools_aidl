@@ -326,6 +326,7 @@ func addJavaLibrary(mctx android.DefaultableHookContext, i *aidlInterface, versi
 		Srcs:            []string{":" + javaSourceGen},
 		Apex_available:  i.properties.Backend.Java.Apex_available,
 		Min_sdk_version: i.minSdkVersion(langJava),
+		Libs:            []string{"framework-annotations-lib"},
 		Static_libs:     i.properties.Backend.Java.Additional_libs,
 		Is_stubs_module: proptools.BoolPtr(true),
 	},

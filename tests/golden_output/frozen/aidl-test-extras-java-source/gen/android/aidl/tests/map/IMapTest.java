@@ -77,7 +77,7 @@ public interface IMapTest extends android.os.IInterface
     {
       return this;
     }
-    /** @hide */
+    @android.annotation.Hide
     public static java.lang.String getDefaultTransactionName(int transactionCode)
     {
       switch (transactionCode)
@@ -120,7 +120,7 @@ public interface IMapTest extends android.os.IInterface
         }
       }
     }
-    /** @hide */
+    @android.annotation.Hide
     public java.lang.String getTransactionName(int transactionCode)
     {
       return this.getDefaultTransactionName(transactionCode);
@@ -804,7 +804,7 @@ public interface IMapTest extends android.os.IInterface
     static final int TRANSACTION_repeatInterfaceMap = (android.os.IBinder.FIRST_CALL_TRANSACTION + 6);
     static final int TRANSACTION_repeatIbinderMap = (android.os.IBinder.FIRST_CALL_TRANSACTION + 7);
   }
-  /** @hide */
+  @android.annotation.Hide
   public static final java.lang.String DESCRIPTOR = "android.aidl.tests.map.IMapTest";
   public java.util.Map<java.lang.String,int[]> repeatIntEnumArrayMap(java.util.Map<java.lang.String,int[]> input, java.util.Map<java.lang.String,int[]> output) throws android.os.RemoteException;
   public java.util.Map<java.lang.String,int[]> repeatIntArrayMap(java.util.Map<java.lang.String,int[]> input, java.util.Map<java.lang.String,int[]> output) throws android.os.RemoteException;

@@ -86,7 +86,7 @@ public class ListOfInterfaces implements android.os.Parcelable
       {
         return this;
       }
-      /** @hide */
+      @android.annotation.Hide
       public static java.lang.String getDefaultTransactionName(int transactionCode)
       {
         switch (transactionCode)
@@ -97,7 +97,7 @@ public class ListOfInterfaces implements android.os.Parcelable
           }
         }
       }
-      /** @hide */
+      @android.annotation.Hide
       public java.lang.String getTransactionName(int transactionCode)
       {
         return this.getDefaultTransactionName(transactionCode);
@@ -129,7 +129,7 @@ public class ListOfInterfaces implements android.os.Parcelable
         }
       }
     }
-    /** @hide */
+    @android.annotation.Hide
     public static final java.lang.String DESCRIPTOR = "android.aidl.tests.ListOfInterfaces.IEmptyInterface";
   }
   public interface IMyInterface extends android.os.IInterface
@@ -174,7 +174,7 @@ public class ListOfInterfaces implements android.os.Parcelable
       {
         return this;
       }
-      /** @hide */
+      @android.annotation.Hide
       public static java.lang.String getDefaultTransactionName(int transactionCode)
       {
         switch (transactionCode)
@@ -189,7 +189,7 @@ public class ListOfInterfaces implements android.os.Parcelable
           }
         }
       }
-      /** @hide */
+      @android.annotation.Hide
       public java.lang.String getTransactionName(int transactionCode)
       {
         return this.getDefaultTransactionName(transactionCode);
@@ -281,7 +281,7 @@ public class ListOfInterfaces implements android.os.Parcelable
       }
       static final int TRANSACTION_methodWithInterfaces = (android.os.IBinder.FIRST_CALL_TRANSACTION + 0);
     }
-    /** @hide */
+    @android.annotation.Hide
     public static final java.lang.String DESCRIPTOR = "android.aidl.tests.ListOfInterfaces.IMyInterface";
     public java.util.List<android.aidl.tests.ListOfInterfaces.IEmptyInterface> methodWithInterfaces(android.aidl.tests.ListOfInterfaces.IEmptyInterface iface, android.aidl.tests.ListOfInterfaces.IEmptyInterface nullable_iface, java.util.List<android.aidl.tests.ListOfInterfaces.IEmptyInterface> iface_list_in, java.util.List<android.aidl.tests.ListOfInterfaces.IEmptyInterface> iface_list_out, java.util.List<android.aidl.tests.ListOfInterfaces.IEmptyInterface> iface_list_inout, java.util.List<android.aidl.tests.ListOfInterfaces.IEmptyInterface> nullable_iface_list_in, java.util.List<android.aidl.tests.ListOfInterfaces.IEmptyInterface> nullable_iface_list_out, java.util.List<android.aidl.tests.ListOfInterfaces.IEmptyInterface> nullable_iface_list_inout) throws android.os.RemoteException;
   }

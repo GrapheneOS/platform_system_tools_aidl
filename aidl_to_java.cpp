@@ -322,9 +322,9 @@ void GenerateParcelHelpers(CodeWriter& out, const AidlDefinedType& defined_type,
   if (!v.helpers.empty()) {
     // Nested class (_Parcel) is used to contain static helper methods because some targets are
     // still using Java 7 which doesn't allow interfaces to have static methods.
-    // Helpers shouldn't bother API checks, but in case where AIDL types are not marked `@hide`
-    // explicitly marks the helper class as @hide.
-    out << "/** @hide */\n";
+    // Helpers shouldn't bother API checks, but in case where AIDL types are not annotated with
+    // `@android.annotation.Hide` explicitly marks the helper class as `@android.annotation.Hide`.
+    out << "@android.annotation.Hide\n";
     out << "static class _Parcel {\n";
     out.Indent();
     for (const auto& helper : v.helpers) {

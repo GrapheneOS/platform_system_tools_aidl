@@ -49,7 +49,7 @@ public interface IBaz extends android.os.IInterface
     {
       return this;
     }
-    /** @hide */
+    @android.annotation.Hide
     public static java.lang.String getDefaultTransactionName(int transactionCode)
     {
       switch (transactionCode)
@@ -64,7 +64,7 @@ public interface IBaz extends android.os.IInterface
         }
       }
     }
-    /** @hide */
+    @android.annotation.Hide
     public java.lang.String getTransactionName(int transactionCode)
     {
       return this.getDefaultTransactionName(transactionCode);
@@ -129,7 +129,7 @@ public interface IBaz extends android.os.IInterface
     }
     static final int TRANSACTION_RepeatFoo = (android.os.IBinder.FIRST_CALL_TRANSACTION + 0);
   }
-  /** @hide */
+  @android.annotation.Hide
   public static final java.lang.String DESCRIPTOR = "android.aidl.tests.immutable.IBaz";
   public android.aidl.tests.immutable.Foo RepeatFoo(android.aidl.tests.immutable.Foo a) throws android.os.RemoteException;
 }
