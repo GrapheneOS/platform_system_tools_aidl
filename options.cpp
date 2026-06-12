@@ -16,6 +16,7 @@
 
 #include "options.h"
 
+#include <android-base/file.h>
 #include <android-base/logging.h>
 #include <android-base/parseint.h>
 #include <android-base/result.h>
@@ -276,7 +277,9 @@ Options Options::From(const vector<string>& args) {
 
 static std::string ComputeRawArgs(int argc, const char* const raw_argv[]) {
   std::vector<std::string> args;
-  for (int i = 0; i < argc; i++) {
+  // Remove the path from the executable to avoid differences between hosts.
+  args.push_back(android::base::Basename(raw_argv[0]));
+  for (int i = 1; i < argc; i++) {
     // First pass. This is mostly for devs to understand where files come from, and
     // there may be more complicated rules, but we can at least do better than the
     // typical paste that would break args with spaces in them.
