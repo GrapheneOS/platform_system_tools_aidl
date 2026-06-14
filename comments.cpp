@@ -219,15 +219,43 @@ std::string FormatCommentsForJava(const Comments& comments) {
         out << kLineCommentBegin << line;
       }
     } else {
+      // Generated Java classes use @android.annotation.Hide instead of the javadoc @hide tag.
+      // Strip any '@hide' or '{@hide}' patterns from javadoc block comments.
+      std::vector<std::string> clean_lines;
+      for (const auto& line : lines) {
+        std::string clean = std::regex_replace(line, std::regex(R"(\{?@hide\}?)"), "");
+        // Trim trailing spaces only
+        while (!clean.empty() && isspace(clean.back())) {
+          clean.pop_back();
+        }
+        clean_lines.push_back(clean);
+      }
+
+      // If the comment block is now empty (or contains only whitespace) after removing @hide,
+      // skip emitting it entirely.
+      bool all_empty = true;
+      for (const auto& l : clean_lines) {
+        std::string test = l;
+        test.erase(std::remove_if(test.begin(), test.end(), ::isspace), test.end());
+        if (!test.empty()) {
+          all_empty = false;
+          break;
+        }
+      }
+
+      if (all_empty) {
+        continue;
+      }
+
       if (last || StartsWith(it->body, kDocCommentBegin)) {
         out << kDocCommentBegin;
       } else {
         out << kBlockCommentBegin;
       }
-      bool multiline = lines.size() > 1;
+      bool multiline = clean_lines.size() > 1;
 
       if (multiline) out << "\n";
-      for (const auto& line : lines) {
+      for (const auto& line : clean_lines) {
         if (multiline) out << kBlockCommentMid;
         out << " " << line;
         if (multiline) out << "\n";

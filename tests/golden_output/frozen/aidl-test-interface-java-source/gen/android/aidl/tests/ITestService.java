@@ -691,7 +691,7 @@ public interface ITestService extends android.os.IInterface
     {
       return this;
     }
-    /** @hide */
+    @android.annotation.Hide
     public static java.lang.String getDefaultTransactionName(int transactionCode)
     {
       switch (transactionCode)
@@ -990,7 +990,7 @@ public interface ITestService extends android.os.IInterface
         }
       }
     }
-    /** @hide */
+    @android.annotation.Hide
     public java.lang.String getTransactionName(int transactionCode)
     {
       return this.getDefaultTransactionName(transactionCode);
@@ -3608,7 +3608,7 @@ public interface ITestService extends android.os.IInterface
     static final int TRANSACTION_GetCircular = (android.os.IBinder.FIRST_CALL_TRANSACTION + 70);
     static final int TRANSACTION_getInterfaceVersion = (android.os.IBinder.FIRST_CALL_TRANSACTION + 16777214);
   }
-  /** @hide */
+  @android.annotation.Hide
   public static final java.lang.String DESCRIPTOR = "android.aidl.tests.ITestService";
   // Test that constants are accessible
   /** extra doc comment */
@@ -4054,7 +4054,7 @@ public interface ITestService extends android.os.IInterface
         {
           return this;
         }
-        /** @hide */
+        @android.annotation.Hide
         public static java.lang.String getDefaultTransactionName(int transactionCode)
         {
           switch (transactionCode)
@@ -4065,7 +4065,7 @@ public interface ITestService extends android.os.IInterface
             }
           }
         }
-        /** @hide */
+        @android.annotation.Hide
         public java.lang.String getTransactionName(int transactionCode)
         {
           return this.getDefaultTransactionName(transactionCode);
@@ -4097,7 +4097,7 @@ public interface ITestService extends android.os.IInterface
           }
         }
       }
-      /** @hide */
+      @android.annotation.Hide
       public static final java.lang.String DESCRIPTOR = "android.aidl.tests.ITestService.CompilerChecks.Foo";
     }
     public static class HasDeprecated implements android.os.Parcelable
@@ -4329,7 +4329,7 @@ public interface ITestService extends android.os.IInterface
         {
           return this;
         }
-        /** @hide */
+        @android.annotation.Hide
         public static java.lang.String getDefaultTransactionName(int transactionCode)
         {
           switch (transactionCode)
@@ -4344,7 +4344,7 @@ public interface ITestService extends android.os.IInterface
             }
           }
         }
-        /** @hide */
+        @android.annotation.Hide
         public java.lang.String getTransactionName(int transactionCode)
         {
           return this.getDefaultTransactionName(transactionCode);
@@ -4401,7 +4401,7 @@ public interface ITestService extends android.os.IInterface
         }
         static final int TRANSACTION_foo = (android.os.IBinder.FIRST_CALL_TRANSACTION + 0);
       }
-      /** @hide */
+      @android.annotation.Hide
       public static final java.lang.String DESCRIPTOR = "android.aidl.tests.ITestService.CompilerChecks.NoPrefixInterface";
       public void foo() throws android.os.RemoteException;
       public static class Nested implements android.os.Parcelable
@@ -4487,7 +4487,7 @@ public interface ITestService extends android.os.IInterface
           {
             return this;
           }
-          /** @hide */
+          @android.annotation.Hide
           public static java.lang.String getDefaultTransactionName(int transactionCode)
           {
             switch (transactionCode)
@@ -4502,7 +4502,7 @@ public interface ITestService extends android.os.IInterface
               }
             }
           }
-          /** @hide */
+          @android.annotation.Hide
           public java.lang.String getTransactionName(int transactionCode)
           {
             return this.getDefaultTransactionName(transactionCode);
@@ -4559,7 +4559,7 @@ public interface ITestService extends android.os.IInterface
           }
           static final int TRANSACTION_foo = (android.os.IBinder.FIRST_CALL_TRANSACTION + 0);
         }
-        /** @hide */
+        @android.annotation.Hide
         public static final java.lang.String DESCRIPTOR = "android.aidl.tests.ITestService.CompilerChecks.NoPrefixInterface.NestedNoPrefixInterface";
         public void foo() throws android.os.RemoteException;
       }

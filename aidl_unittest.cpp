@@ -5883,12 +5883,12 @@ TEST_F(AidlTest, FormatCommentsForJava) {
          " * Hello, world!\n"
          " */"}},
        "/** Hello, world! */\n"},
-      {{{"/* @hide */"}}, "/** @hide */\n"},
+      {{{"/* @hide */"}}, ""},
       {{{"/**\n"
          "   @param foo ...\n"
          "*/"}},
        "/** @param foo ... */\n"},
-      {{{"/* @hide */"}, {"/* @hide */"}}, "/* @hide */\n/** @hide */\n"},
+      {{{"/* @hide */"}, {"/* @hide */"}}, ""},
       {{{"/* @deprecated first */"}, {"/* @deprecated second */"}},
        "/* @deprecated first */\n/** @deprecated second */\n"},
       {{{"/* @deprecated */"}, {"/** @param foo */"}}, "/* @deprecated */\n/** @param foo */\n"},

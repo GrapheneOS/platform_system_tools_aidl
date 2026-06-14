@@ -77,7 +77,7 @@ public interface IProtected extends android.os.IInterface
     {
       return this;
     }
-    /** @hide */
+    @android.annotation.Hide
     public static java.lang.String getDefaultTransactionName(int transactionCode)
     {
       switch (transactionCode)
@@ -116,7 +116,7 @@ public interface IProtected extends android.os.IInterface
         }
       }
     }
-    /** @hide */
+    @android.annotation.Hide
     public java.lang.String getTransactionName(int transactionCode)
     {
       return this.getDefaultTransactionName(transactionCode);
@@ -326,7 +326,7 @@ public interface IProtected extends android.os.IInterface
     static final int TRANSACTION_Revoke = (android.os.IBinder.FIRST_CALL_TRANSACTION + 5);
     static final int TRANSACTION_RevokeAll = (android.os.IBinder.FIRST_CALL_TRANSACTION + 6);
   }
-  /** @hide */
+  @android.annotation.Hide
   public static final java.lang.String DESCRIPTOR = "android.aidl.tests.permission.IProtected";
   @android.annotation.EnforcePermission(android.Manifest.permission.READ_PHONE_STATE)
   public void PermissionProtected() throws android.os.RemoteException;

@@ -76,7 +76,7 @@ public interface ITrunkStableTest extends android.os.IInterface
     {
       return this;
     }
-    /** @hide */
+    @android.annotation.Hide
     public static java.lang.String getDefaultTransactionName(int transactionCode)
     {
       switch (transactionCode)
@@ -111,7 +111,7 @@ public interface ITrunkStableTest extends android.os.IInterface
         }
       }
     }
-    /** @hide */
+    @android.annotation.Hide
     public java.lang.String getTransactionName(int transactionCode)
     {
       return this.getDefaultTransactionName(transactionCode);
@@ -319,7 +319,7 @@ public interface ITrunkStableTest extends android.os.IInterface
     static final int TRANSACTION_getInterfaceVersion = (android.os.IBinder.FIRST_CALL_TRANSACTION + 16777214);
     static final int TRANSACTION_getInterfaceHash = (android.os.IBinder.FIRST_CALL_TRANSACTION + 16777213);
   }
-  /** @hide */
+  @android.annotation.Hide
   public static final java.lang.String DESCRIPTOR = "android$aidl$test$trunk$ITrunkStableTest".replace('$', '.');
   public android.aidl.test.trunk.ITrunkStableTest.MyParcelable repeatParcelable(android.aidl.test.trunk.ITrunkStableTest.MyParcelable input) throws android.os.RemoteException;
   public byte repeatEnum(byte input) throws android.os.RemoteException;
@@ -578,7 +578,7 @@ public interface ITrunkStableTest extends android.os.IInterface
       {
         return this;
       }
-      /** @hide */
+      @android.annotation.Hide
       public static java.lang.String getDefaultTransactionName(int transactionCode)
       {
         switch (transactionCode)
@@ -609,7 +609,7 @@ public interface ITrunkStableTest extends android.os.IInterface
           }
         }
       }
-      /** @hide */
+      @android.annotation.Hide
       public java.lang.String getTransactionName(int transactionCode)
       {
         return this.getDefaultTransactionName(transactionCode);
@@ -789,7 +789,7 @@ public interface ITrunkStableTest extends android.os.IInterface
       static final int TRANSACTION_getInterfaceVersion = (android.os.IBinder.FIRST_CALL_TRANSACTION + 16777214);
       static final int TRANSACTION_getInterfaceHash = (android.os.IBinder.FIRST_CALL_TRANSACTION + 16777213);
     }
-    /** @hide */
+    @android.annotation.Hide
     public static final java.lang.String DESCRIPTOR = "android$aidl$test$trunk$ITrunkStableTest$IMyCallback".replace('$', '.');
     public android.aidl.test.trunk.ITrunkStableTest.MyParcelable repeatParcelable(android.aidl.test.trunk.ITrunkStableTest.MyParcelable input) throws android.os.RemoteException;
     public byte repeatEnum(byte input) throws android.os.RemoteException;
