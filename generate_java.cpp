@@ -1043,6 +1043,11 @@ struct JavaAnnotationsVisitor : AidlVisitor {
     if (t.IsDeprecated()) {
       result.push_back("@Deprecated");
     }
+    // If the AIDL type is marked as @hide, we add the @android.annotation.Hide annotation
+    // to the generated Java class so that Metalava/Javadoc treats it as hidden.
+    if (t.IsHidden()) {
+      result.push_back("@android.annotation.Hide");
+    }
   }
   template <typename Member>
   void ForMember(const Member& t) {
@@ -1070,6 +1075,7 @@ std::vector<std::string> JavaAnnotationsFor(const AidlNode& a, AnnotationPlaceme
 
 void GenerateClass(CodeWriter& out, const AidlDefinedType& defined_type, const AidlTypenames& types,
                    const Options& options) {
+
   if (const AidlStructuredParcelable* parcelable = defined_type.AsStructuredParcelable();
       parcelable != nullptr) {
     GenerateParcelableClass(parcelable, types, options)->Write(&out);
