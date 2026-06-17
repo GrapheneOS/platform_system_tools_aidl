@@ -23,6 +23,7 @@ import (
 	"strings"
 
 	"github.com/google/blueprint"
+	"github.com/google/blueprint/pathtools"
 	"github.com/google/blueprint/proptools"
 
 	"android/soong/aidl_library"
@@ -611,7 +612,7 @@ func (m *aidlInterface) generateApiBuildActions(ctx android.ModuleContext) {
 		currentApiDump = apiDump{
 			version:  nextVersion(m.getVersions()),
 			dir:      currentApiDir.Path(),
-			files:    ctx.Glob(filepath.Join(currentApiDir.Path().String(), "**/*.aidl"), nil),
+			files:    ctx.GlobPaths(pathtools.GlobArgs{Pattern: filepath.Join(currentApiDir.Path().String(), "**/*.aidl")}),
 			hashFile: android.ExistentPathForSource(ctx, ctx.ModuleDir(), m.apiDir(), currentVersion, ".hash"),
 		}
 		checked := m.checkEquality(ctx, currentApiDump, totApiDump)
@@ -641,7 +642,7 @@ func (m *aidlInterface) generateApiBuildActions(ctx android.ModuleContext) {
 			dump := apiDump{
 				version:  ver,
 				dir:      apiDirPath.Path(),
-				files:    ctx.Glob(filepath.Join(apiDirPath.String(), "**/*.aidl"), nil),
+				files:    ctx.GlobPaths(pathtools.GlobArgs{Pattern: filepath.Join(apiDirPath.String(), "**/*.aidl")}),
 				hashFile: android.ExistentPathForSource(ctx, hashFilePath),
 			}
 			if !dump.hashFile.Valid() {

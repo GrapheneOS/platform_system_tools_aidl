@@ -19,6 +19,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/google/blueprint/pathtools"
 	"github.com/google/blueprint/proptools"
 
 	"android/soong/android"
@@ -427,7 +428,7 @@ func (i *aidlInterface) srcsForVersion(mctx android.EarlyModuleContext, version 
 		return i.properties.Srcs, i.properties.Local_include_dir
 	} else {
 		aidlRoot = filepath.Join(aidlApiDir, i.ModuleBase.Name(), version)
-		full_paths, err := mctx.GlobWithDeps(filepath.Join(mctx.ModuleDir(), aidlRoot, "**/*.aidl"), nil)
+		full_paths, err := mctx.Glob(pathtools.GlobArgs{Pattern: filepath.Join(mctx.ModuleDir(), aidlRoot, "**/*.aidl")})
 		if err != nil {
 			panic(err)
 		}
