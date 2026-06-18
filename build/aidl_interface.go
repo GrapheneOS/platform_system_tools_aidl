@@ -1384,7 +1384,10 @@ func AidlInterfaceFactory() android.Module {
 }
 
 func createAidlIncludeDirPhony(ctx android.ModuleContext, dir string) android.Path {
-	return ctx.CreateNinjaPhonyOnce(fmt.Sprintf("aidl_include_dir_%s", strings.ReplaceAll(dir, "/", "_")), []string{
-		filepath.Join(dir, "**/*.aidl"),
+	return ctx.CreateNinjaPhonyOnce(android.CNPOArgs{
+		Name: fmt.Sprintf("aidl_include_dir_%s", strings.ReplaceAll(dir, "/", "_")),
+		Globs: []string{
+			filepath.Join(dir, "**/*.aidl"),
+		},
 	})
 }
