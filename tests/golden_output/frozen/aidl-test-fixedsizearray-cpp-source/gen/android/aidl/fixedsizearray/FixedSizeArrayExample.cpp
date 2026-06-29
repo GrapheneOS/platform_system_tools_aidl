@@ -1,6 +1,6 @@
 /*
  * This file is auto-generated.  DO NOT MODIFY.
- * Using: aidl --lang=cpp -Weverything -Wno-missing-permission-annotation --min_sdk_version current --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-fixedsizearray-cpp-source/gen/staging/android/aidl/fixedsizearray/FixedSizeArrayExample.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl-test-fixedsizearray-cpp-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl-test-fixedsizearray-cpp-source/gen/staging -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/fixedsizearray/FixedSizeArrayExample.aidl
+ * Using: aidl --lang=cpp -Weverything -Wno-missing-permission-annotation --enable_binder_inspect --min_sdk_version current --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-fixedsizearray-cpp-source/gen/staging/android/aidl/fixedsizearray/FixedSizeArrayExample.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl-test-fixedsizearray-cpp-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl-test-fixedsizearray-cpp-source/gen/staging -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/fixedsizearray/FixedSizeArrayExample.aidl
  *
  * DO NOT CHECK THIS FILE INTO A CODE TREE (e.g. git, etc..).
  * ALWAYS GENERATE THIS FILE FROM UPDATED AIDL COMPILER
@@ -1041,11 +1041,23 @@ static const char* IRepeatFixedSizeArray_names[] = {
   "Repeat2dParcelables",
 };
 
+static const char* IRepeatFixedSizeArray_schemas[] = {
+  "[B:[B[B",
+  "[I:[I[I",
+  "[@:[@[@",
+  "[P{I}:[P{I}[P{I}",
+  "[B:[B[B",
+  "[I:[I[I",
+  "[@:[@[@",
+  "[P{I}:[P{I}[P{I}",
+};
+
 alignas(16) static const ::android::TransactionCodeData IRepeatFixedSizeArray_data = {
   .totalSize = sizeof(::android::TransactionCodeData),
   .backendType = "cpp",
   .names = IRepeatFixedSizeArray_names,
   .count = 8,
+  .schemas = IRepeatFixedSizeArray_schemas,
 };
 
 namespace android {

@@ -1,6 +1,6 @@
 /*
  * This file is auto-generated.  DO NOT MODIFY.
- * Using: aidl --lang=cpp --structured --version 1 --hash c294a8f61da748b69ce6a09db92094e68c67614a --min_sdk_version current --log --ninja -d out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V1-cpp-source/gen/staging/android/aidl/test/trunk/ITrunkStableTest.cpp.d -h out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V1-cpp-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V1-cpp-source/gen/staging -Nsystem/tools/aidl/tests/trunk_stable_test/aidl_api/android.aidl.test.trunk/1 system/tools/aidl/tests/trunk_stable_test/aidl_api/android.aidl.test.trunk/1/android/aidl/test/trunk/ITrunkStableTest.aidl
+ * Using: aidl --lang=cpp --structured --version 1 --hash c294a8f61da748b69ce6a09db92094e68c67614a --enable_binder_inspect --min_sdk_version current --log --ninja -d out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V1-cpp-source/gen/staging/android/aidl/test/trunk/ITrunkStableTest.cpp.d -h out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V1-cpp-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V1-cpp-source/gen/staging -Nsystem/tools/aidl/tests/trunk_stable_test/aidl_api/android.aidl.test.trunk/1 system/tools/aidl/tests/trunk_stable_test/aidl_api/android.aidl.test.trunk/1/android/aidl/test/trunk/ITrunkStableTest.aidl
  *
  * DO NOT CHECK THIS FILE INTO A CODE TREE (e.g. git, etc..).
  * ALWAYS GENERATE THIS FILE FROM UPDATED AIDL COMPILER
@@ -292,11 +292,19 @@ static const char* ITrunkStableTest_names[] = {
   "callMyCallback",
 };
 
+static const char* ITrunkStableTest_schemas[] = {
+  "P{II}:P{II}",
+  "EB:EB",
+  "",
+  "*:V",
+};
+
 alignas(16) static const ::android::TransactionCodeData ITrunkStableTest_data = {
   .totalSize = sizeof(::android::TransactionCodeData),
   .backendType = "cpp",
   .names = ITrunkStableTest_names,
   .count = 4,
+  .schemas = ITrunkStableTest_schemas,
 };
 
 namespace android {
@@ -882,11 +890,18 @@ static const char* IMyCallback_names[] = {
   "repeatUnion",
 };
 
+static const char* IMyCallback_schemas[] = {
+  "P{II}:P{II}",
+  "EB:EB",
+  "",
+};
+
 alignas(16) static const ::android::TransactionCodeData IMyCallback_data = {
   .totalSize = sizeof(::android::TransactionCodeData),
   .backendType = "cpp",
   .names = IMyCallback_names,
   .count = 3,
+  .schemas = IMyCallback_schemas,
 };
 
 namespace android {

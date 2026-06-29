@@ -116,6 +116,7 @@ type aidlGenProperties struct {
 	Version             string
 	GenRpc              bool
 	GenTrace            bool
+	GenBinderInspect    bool
 	GenMockall          bool
 	Unstable            *bool
 	NotFrozen           bool
@@ -286,6 +287,9 @@ func (g *aidlGenRule) generateBuildActionsForSingleAidl(ctx android.ModuleContex
 	}
 	if g.properties.GenTrace {
 		optionalFlags = append(optionalFlags, "-t")
+	}
+	if g.properties.GenBinderInspect {
+		optionalFlags = append(optionalFlags, "--enable_binder_inspect")
 	}
 	if g.properties.GenMockall {
 		optionalFlags = append(optionalFlags, "--mockall")
