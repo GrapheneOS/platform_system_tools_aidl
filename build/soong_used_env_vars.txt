@@ -1,0 +1,7 @@
+# This file is automatically discovered by soong_ui and used to predeclare
+# all the environment variables this soong plugin depends on.
+AIDL_FROZEN_REL
+AIDL_TRANSITIVE_FREEZE
+AIDL_USE_UNFROZEN_OVERRIDE
+AIDL_FROZEN_OWNERS
+AIDL_FREEZE_OWNERS
