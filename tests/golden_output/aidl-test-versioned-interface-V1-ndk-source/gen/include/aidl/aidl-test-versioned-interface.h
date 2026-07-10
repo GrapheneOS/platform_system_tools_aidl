@@ -1,0 +1,3 @@
+#pragma once
+#define AIDL_VERSION_AIDL_TEST_VERSIONED_INTERFACE 1
+

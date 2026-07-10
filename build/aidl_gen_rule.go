@@ -197,6 +197,24 @@ func (g *aidlGenRule) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 		g.genHeaderDeps = append(g.genHeaderDeps, headers...)
 	}
 
+	// Generate module-level 1:1 synthetic header for stable C++/NDK modules.
+	if (g.properties.Lang == langCpp || g.properties.Lang == langNdk || g.properties.Lang == langNdkPlatform) &&
+		g.properties.Version != "" && !proptools.Bool(g.properties.Unstable) {
+
+		headerName := g.properties.BaseName + ".h"
+		prefix := ""
+		if g.properties.Lang == langNdk || g.properties.Lang == langNdkPlatform {
+			prefix = "aidl"
+		}
+		moduleHeaderPath := g.genHeaderDir.Join(ctx, prefix, headerName)
+
+		macroName := "AIDL_VERSION_" + strings.ToUpper(strings.NewReplacer(".", "_", "-", "_").Replace(g.properties.BaseName))
+		content := fmt.Sprintf("#pragma once\n#define %s %s\n", macroName, g.properties.Version)
+
+		android.WriteFileRule(ctx, moduleHeaderPath, content)
+		g.genHeaderDeps = append(g.genHeaderDeps, moduleHeaderPath)
+	}
+
 	ctx.SetOutputFiles(g.genOutputs.Paths(), "")
 	// This is for the genrule aidl-golden-test-build-hook-gen to
 	// be able to check the generated header files for changes
@@ -217,7 +235,7 @@ func (g *aidlGenRule) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 	ctx.Build(pctx, android.BuildParams{
 		Rule:   aidlPhonyRule,
 		Output: android.PathForModuleOut(ctx, "timestamp"), // $out/timestamp
-		Inputs: g.genOutputs.Paths(),
+		Inputs: append(g.genOutputs.Paths(), g.genHeaderDeps...),
 	})
 
 	android.SetProvider(ctx, AidlGenruleInfoProvider, AidlGenruleInfo{
