@@ -85,7 +85,7 @@ func _testAidl(t *testing.T, bp string, customizers ...android.FixturePreparer) 
 		java.PrepareForTestWithJavaDefaultModules,
 		genrule.PrepareForTestWithGenRuleBuildComponents,
 		android.PrepareForTestWithNamespace,
-		android.PrepareForTestWithHostTools("aidl", "bpmodify"),
+		android.PrepareForTestWithHostTools("aidl"),
 	)
 
 	bp = bp + `
