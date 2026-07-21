@@ -1368,7 +1368,7 @@ func (i *aidlInterface) buildPreprocessed(ctx android.ModuleContext, version str
 
 func (i *aidlInterface) DepsMutator(ctx android.BottomUpMutatorContext) {
 	ctx.AddReverseDependency(ctx.Module(), nil, aidlMetadataSingletonName)
-	ctx.AddHostToolDependencies("aidl", "bpmodify")
+	ctx.AddHostToolDependencies("aidl")
 }
 
 func AidlInterfaceFactory() android.Module {
