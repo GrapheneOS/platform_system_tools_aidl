@@ -1,0 +1,3 @@
+#pragma once
+#define AIDL_VERSION_ANDROID_AIDL_TEST_TRUNK 2
+
