@@ -79,6 +79,7 @@ func registerPostDepsMutators(ctx android.RegisterMutatorsContext) {
 // A marker struct for AIDL-generated library modules
 type AidlGeneratedModuleProperties struct {
 	Stability *string
+	Unstable  *bool
 }
 
 func (p *AidlGeneratedModuleProperties) PopulateIdeInfo(ctx android.BaseModuleContext, ideInfo *android.IdeInfo) {
@@ -94,14 +95,16 @@ func (p *AidlGeneratedModuleProperties) PopulateIdeInfo(ctx android.BaseModuleCo
 	if p.Stability != nil {
 		ideInfo.Aidl.Stability = *p.Stability
 	}
+	ideInfo.Aidl.Unstable = p.Unstable
 }
 
-func wrapLibraryFactory(factory func() android.Module, stability *string) func() android.Module {
+func wrapLibraryFactory(factory func() android.Module, stability *string, unstable *bool) func() android.Module {
 	return func() android.Module {
 		m := factory()
 		// put a marker struct for AIDL-generated modules
 		m.AddProperties(&AidlGeneratedModuleProperties{
 			Stability: stability,
+			Unstable:  unstable,
 		})
 		return m
 	}
@@ -1368,7 +1371,7 @@ func (i *aidlInterface) buildPreprocessed(ctx android.ModuleContext, version str
 
 func (i *aidlInterface) DepsMutator(ctx android.BottomUpMutatorContext) {
 	ctx.AddReverseDependency(ctx.Module(), nil, aidlMetadataSingletonName)
-	ctx.AddHostToolDependencies("aidl")
+	ctx.AddHostToolDependencies("aidl", "bpmodify")
 }
 
 func AidlInterfaceFactory() android.Module {

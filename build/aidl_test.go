@@ -85,7 +85,7 @@ func _testAidl(t *testing.T, bp string, customizers ...android.FixturePreparer) 
 		java.PrepareForTestWithJavaDefaultModules,
 		genrule.PrepareForTestWithGenRuleBuildComponents,
 		android.PrepareForTestWithNamespace,
-		android.PrepareForTestWithHostTools("aidl"),
+		android.PrepareForTestWithHostTools("aidl", "bpmodify"),
 	)
 
 	bp = bp + `
@@ -2466,6 +2466,21 @@ func TestAidlInterfaceIdeInfoAidlStability(t *testing.T) {
 	module := ctx.ModuleForTests(t, "foo-V1-java", "android_common").Module()
 	ideInfo := getIdeInfo(ctx, module)
 	android.AssertStringEquals(t, "IdeInfo.Aidl.Stability should be equal to", "vintf", ideInfo.Aidl.Stability)
+}
+
+func TestAidlInterfaceIdeInfoAidlUnstable(t *testing.T) {
+	t.Parallel()
+	bp := `
+	aidl_interface {
+		name: "foo",
+		srcs: ["IFoo.aidl", "IBar.aidl"],
+		unstable: true,
+		backend: { java: { enabled: true } },
+	}`
+	ctx, _ := testAidl(t, bp, setReleaseEnv())
+	module := ctx.ModuleForTests(t, "foo-java", "android_common").Module()
+	ideInfo := getIdeInfo(ctx, module)
+	android.AssertBoolEquals(t, "IdeInfo.Aidl.Unstable should be equal to", true, proptools.Bool(ideInfo.Aidl.Unstable))
 }
 
 func getIdeInfo(ctx android.OtherModuleProviderContext, module android.Module) android.IdeInfo {

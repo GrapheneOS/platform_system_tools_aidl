@@ -149,7 +149,7 @@ func addCppLibrary(mctx android.DefaultableHookContext, i *aidlInterface, versio
 	langProps.Aidl_internal_props.Version = version
 	langProps.Aidl_internal_props.Imports = i.getImportsForVersion(version)
 
-	mctx.CreateModule(wrapLibraryFactory(aidlCcModuleFactory, stability), langProps, &ccProperties{
+	mctx.CreateModule(wrapLibraryFactory(aidlCcModuleFactory, stability, i.properties.Unstable), langProps, &ccProperties{
 		Name: proptools.StringPtr(cppModuleGen),
 		Enabled: android.CreateSelectOsToBool(map[string]*bool{
 			"":       nil,
@@ -265,7 +265,7 @@ func addCppAnalyzerLibrary(mctx android.DefaultableHookContext, i *aidlInterface
 		Target:                    targetProp,
 	}
 
-	mctx.CreateModule(wrapLibraryFactory(cc.BinaryFactory, stability), props)
+	mctx.CreateModule(wrapLibraryFactory(cc.BinaryFactory, stability, i.properties.Unstable), props)
 	return cppAnalyzerModuleGen
 }
 
@@ -319,7 +319,7 @@ func addJavaLibrary(mctx android.DefaultableHookContext, i *aidlInterface, versi
 	langProps.Aidl_internal_props.Version = version
 	langProps.Aidl_internal_props.Imports = i.getImportsForVersion(version)
 
-	mctx.CreateModule(wrapLibraryFactory(aidlJavaModuleFactory, stability), &javaProperties{
+	mctx.CreateModule(wrapLibraryFactory(aidlJavaModuleFactory, stability, i.properties.Unstable), &javaProperties{
 		Name:            proptools.StringPtr(javaModuleGen),
 		Installable:     proptools.BoolPtr(true),
 		Defaults:        []string{"aidl-java-module-defaults"},
@@ -374,7 +374,7 @@ func addRustLibrary(mctx android.DefaultableHookContext, i *aidlInterface, versi
 	versionedRustName := fixRustName(i.versionedName(version))
 	rustCrateName := fixRustName(i.ModuleBase.Name())
 
-	mctx.CreateModule(wrapLibraryFactory(aidlRustLibraryFactory, stability), &rustProperties{
+	mctx.CreateModule(wrapLibraryFactory(aidlRustLibraryFactory, stability, i.properties.Unstable), &rustProperties{
 		Name: proptools.StringPtr(rustModuleGen),
 		Enabled: android.CreateSelectOsToBool(map[string]*bool{
 			"darwin": proptools.BoolPtr(false),
