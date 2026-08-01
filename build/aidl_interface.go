@@ -62,8 +62,13 @@ func init() {
 	pctx.HostBinToolVariable("aidlCmd", "aidl")
 	pctx.SourcePathVariable("aidlToJniCmd", "system/tools/aidl/build/aidl_to_jni.py")
 	android.RegisterModuleType("aidl_interface", AidlInterfaceFactory)
+	android.PrePartialMutators(registerPrePartialMutators)
 	android.PreArchMutators(registerPreArchMutators)
 	android.PostDepsMutators(registerPostDepsMutators)
+}
+
+func registerPrePartialMutators(ctx android.RegisterMutatorsContext) {
+	ctx.BottomUp("aidlReverseDeps", aidlReverseDeps).UsesReverseDependencies()
 }
 
 func registerPreArchMutators(ctx android.RegisterMutatorsContext) {
@@ -741,6 +746,20 @@ func addImportedInterfaceDeps(ctx android.BottomUpMutatorContext, imports []stri
 	}
 }
 
+func aidlReverseDeps(ctx android.BottomUpMutatorContext) {
+	if _, ok := ctx.Module().(*aidlInterface); ok {
+		ctx.AddReverseDependency(ctx.Module(), nil, aidlMetadataSingletonName)
+	}
+	if _, ok := ctx.Module().(*aidlGenRule); ok {
+		ctx.AddReverseDependency(ctx.Module(), nil, aidlMetadataSingletonName)
+	}
+	if ctx.ModuleName() == "aidl_metadata_json" {
+		// Necessary for building droid with partial analysis.
+		ctx.AddReverseDependency(ctx.Module(), nil, "droid")
+	}
+
+}
+
 // Run custom "Deps" mutator between AIDL modules created at LoadHook stage.
 // We can't use the "DepsMutator" for these dependencies because we want to add libraries
 // to the language modules (cc/java/...) by appending to their properties, and those properties
@@ -1370,7 +1389,6 @@ func (i *aidlInterface) buildPreprocessed(ctx android.ModuleContext, version str
 }
 
 func (i *aidlInterface) DepsMutator(ctx android.BottomUpMutatorContext) {
-	ctx.AddReverseDependency(ctx.Module(), nil, aidlMetadataSingletonName)
 	ctx.AddHostToolDependencies("aidl", "bpmodify")
 }
 
