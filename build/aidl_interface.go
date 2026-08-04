@@ -748,10 +748,14 @@ func addImportedInterfaceDeps(ctx android.BottomUpMutatorContext, imports []stri
 
 func aidlReverseDeps(ctx android.BottomUpMutatorContext) {
 	if _, ok := ctx.Module().(*aidlInterface); ok {
-		ctx.AddReverseDependency(ctx.Module(), nil, aidlMetadataSingletonName)
+		if ctx.Module().Enabled(ctx) {
+			ctx.AddReverseDependency(ctx.Module(), nil, aidlMetadataSingletonName)
+		}
 	}
 	if _, ok := ctx.Module().(*aidlGenRule); ok {
-		ctx.AddReverseDependency(ctx.Module(), nil, aidlMetadataSingletonName)
+		if ctx.Module().Enabled(ctx) {
+			ctx.AddReverseDependency(ctx.Module(), nil, aidlMetadataSingletonName)
+		}
 	}
 	if ctx.ModuleName() == "aidl_metadata_json" {
 		// Necessary for building droid with partial analysis.
