@@ -59,7 +59,10 @@ bootstrap_go_package {
 
 aidl_interfaces_metadata {
     name: "aidl_metadata_json",
-    visibility: ["//system/tools/aidl:__subpackages__"],
+    visibility: [
+        "//system/tools/aidl:__subpackages__",
+        "//build/soong",
+    ],
 }
 
 // These configurations are inherited by all aidl-gen modules
