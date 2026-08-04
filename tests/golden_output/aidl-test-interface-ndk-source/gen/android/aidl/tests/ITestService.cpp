@@ -1,6 +1,6 @@
 /*
  * This file is auto-generated.  DO NOT MODIFY.
- * Using: aidl --lang=ndk -Weverything -Wno-missing-permission-annotation -Werror -t --min_sdk_version current -pout/soong/.intermediates/system/tools/aidl/aidl-fixedsize-transitive_interface/preprocessed.aidl --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging/android/aidl/tests/ITestService.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/ITestService.aidl
+ * Using: aidl --lang=ndk -Weverything -Wno-missing-permission-annotation -Werror -t --enable_binder_inspect --min_sdk_version current -pout/soong/.intermediates/system/tools/aidl/aidl-fixedsize-transitive_interface/preprocessed.aidl --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging/android/aidl/tests/ITestService.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/ITestService.aidl
  *
  * DO NOT CHECK THIS FILE INTO A CODE TREE (e.g. git, etc..).
  * ALWAYS GENERATE THIS FILE FROM UPDATED AIDL COMPILER
@@ -1503,7 +1503,80 @@ static AIBinder_Class* get_g_aidl_android_aidl_tests_ITestService_clazz() {
     "getBackendType",
     "GetCircular",
   };
-  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(ITestService::descriptor, _aidl_android_aidl_tests_ITestService_onTransact, get_g_aidl_android_aidl_tests_ITestService_clazz_names, 71);
+  static const char* get_g_aidl_android_aidl_tests_ITestService_clazz_schemas[] = {
+    "I:I",
+    ":V",
+    "!",
+    "Z:Z",
+    "B:B",
+    "C:C",
+    "I:I",
+    "J:J",
+    "F:F",
+    "D:D",
+    "S:S",
+    "EB:EB",
+    "EI:EI",
+    "EJ:EJ",
+    "[Z:[Z[Z",
+    "[B:[B[B",
+    "[C:[C[C",
+    "[I:[I[I",
+    "[J:[J[J",
+    "[F:[F[F",
+    "[D:[D[D",
+    "[S:[S[S",
+    "[EB:[EB[EB",
+    "[EI:[EI[EI",
+    "[EJ:[EJ[EJ",
+    "S:*",
+    "S*:Z",
+    "*S:Z",
+    "[S:[*",
+    "[*[S:Z",
+    "?[S:?[*",
+    "?[*?[S:Z",
+    "?[S:?[*",
+    "?[*?[S:Z",
+    "[S:[S[S",
+    "&:&",
+    "[&:[&[&",
+    "I:V",
+    "?[I:?[I",
+    "?[EB:?[EB",
+    "?[EI:?[EI",
+    "?[EJ:?[EJ",
+    "?S:?S",
+    "?[S:?[S",
+    "?P{}:?P{}",
+    "?[P{}:?[P{}",
+    "?[P{}:?[P{}",
+    "@:V",
+    "?@:V",
+    "[@:V",
+    "?[@:V",
+    "S:S",
+    "?S:?S",
+    "[S:[S[S",
+    "?[S:?[S?[S",
+    "?[S:?[S?[S",
+    "Z:?*",
+    "",
+    "",
+    "",
+    "",
+    "[@:[@[@",
+    "?[@:?[@?[@",
+    "",
+    "",
+    ":*",
+    ":*",
+    "",
+    ":?@",
+    ":EB",
+    ":*P{?*}",
+  };
+  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(ITestService::descriptor, _aidl_android_aidl_tests_ITestService_onTransact, get_g_aidl_android_aidl_tests_ITestService_clazz_names, get_g_aidl_android_aidl_tests_ITestService_clazz_schemas,71);
   return clazz;
 }
 
@@ -4944,7 +5017,7 @@ static binder_status_t _aidl_android_aidl_tests_ITestService_CompilerChecks_Foo_
 }
 
 static AIBinder_Class* get_g_aidl_android_aidl_tests_ITestService_CompilerChecks_Foo_clazz() {
-  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(ITestService::CompilerChecks::IFoo::descriptor, _aidl_android_aidl_tests_ITestService_CompilerChecks_Foo_onTransact, nullptr, 0);
+  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(ITestService::CompilerChecks::IFoo::descriptor, _aidl_android_aidl_tests_ITestService_CompilerChecks_Foo_onTransact, nullptr, nullptr,0);
   return clazz;
 }
 
@@ -5129,7 +5202,10 @@ static AIBinder_Class* get_g_aidl_android_aidl_tests_ITestService_CompilerChecks
   static const char* get_g_aidl_android_aidl_tests_ITestService_CompilerChecks_NoPrefixInterface_clazz_names[] = {
     "foo",
   };
-  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(ITestService::CompilerChecks::INoPrefixInterface::descriptor, _aidl_android_aidl_tests_ITestService_CompilerChecks_NoPrefixInterface_onTransact, get_g_aidl_android_aidl_tests_ITestService_CompilerChecks_NoPrefixInterface_clazz_names, 1);
+  static const char* get_g_aidl_android_aidl_tests_ITestService_CompilerChecks_NoPrefixInterface_clazz_schemas[] = {
+    ":V",
+  };
+  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(ITestService::CompilerChecks::INoPrefixInterface::descriptor, _aidl_android_aidl_tests_ITestService_CompilerChecks_NoPrefixInterface_onTransact, get_g_aidl_android_aidl_tests_ITestService_CompilerChecks_NoPrefixInterface_clazz_names, get_g_aidl_android_aidl_tests_ITestService_CompilerChecks_NoPrefixInterface_clazz_schemas,1);
   return clazz;
 }
 
@@ -5288,7 +5364,10 @@ static AIBinder_Class* get_g_aidl_android_aidl_tests_ITestService_CompilerChecks
   static const char* get_g_aidl_android_aidl_tests_ITestService_CompilerChecks_NoPrefixInterface_NestedNoPrefixInterface_clazz_names[] = {
     "foo",
   };
-  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(ITestService::CompilerChecks::INoPrefixInterface::INestedNoPrefixInterface::descriptor, _aidl_android_aidl_tests_ITestService_CompilerChecks_NoPrefixInterface_NestedNoPrefixInterface_onTransact, get_g_aidl_android_aidl_tests_ITestService_CompilerChecks_NoPrefixInterface_NestedNoPrefixInterface_clazz_names, 1);
+  static const char* get_g_aidl_android_aidl_tests_ITestService_CompilerChecks_NoPrefixInterface_NestedNoPrefixInterface_clazz_schemas[] = {
+    ":V",
+  };
+  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(ITestService::CompilerChecks::INoPrefixInterface::INestedNoPrefixInterface::descriptor, _aidl_android_aidl_tests_ITestService_CompilerChecks_NoPrefixInterface_NestedNoPrefixInterface_onTransact, get_g_aidl_android_aidl_tests_ITestService_CompilerChecks_NoPrefixInterface_NestedNoPrefixInterface_clazz_names, get_g_aidl_android_aidl_tests_ITestService_CompilerChecks_NoPrefixInterface_NestedNoPrefixInterface_clazz_schemas,1);
   return clazz;
 }
 

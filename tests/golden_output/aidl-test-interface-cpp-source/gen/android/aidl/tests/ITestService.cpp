@@ -1,6 +1,6 @@
 /*
  * This file is auto-generated.  DO NOT MODIFY.
- * Using: aidl --lang=cpp -Weverything -Wno-missing-permission-annotation -Werror --min_sdk_version current -pout/soong/.intermediates/system/tools/aidl/aidl-fixedsize-transitive_interface/preprocessed.aidl --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-cpp-source/gen/staging/android/aidl/tests/ITestService.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl-test-interface-cpp-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-cpp-source/gen/staging -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/ITestService.aidl
+ * Using: aidl --lang=cpp -Weverything -Wno-missing-permission-annotation -Werror --enable_binder_inspect --min_sdk_version current -pout/soong/.intermediates/system/tools/aidl/aidl-fixedsize-transitive_interface/preprocessed.aidl --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-cpp-source/gen/staging/android/aidl/tests/ITestService.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl-test-interface-cpp-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-cpp-source/gen/staging -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/ITestService.aidl
  *
  * DO NOT CHECK THIS FILE INTO A CODE TREE (e.g. git, etc..).
  * ALWAYS GENERATE THIS FILE FROM UPDATED AIDL COMPILER
@@ -2731,11 +2731,86 @@ static const char* ITestService_names[] = {
   "GetCircular",
 };
 
+static const char* ITestService_schemas[] = {
+  "I:I",
+  ":V",
+  "!",
+  "Z:Z",
+  "B:B",
+  "C:C",
+  "I:I",
+  "J:J",
+  "F:F",
+  "D:D",
+  "S:S",
+  "EB:EB",
+  "EI:EI",
+  "EJ:EJ",
+  "[Z:[Z[Z",
+  "[B:[B[B",
+  "[C:[C[C",
+  "[I:[I[I",
+  "[J:[J[J",
+  "[F:[F[F",
+  "[D:[D[D",
+  "[S:[S[S",
+  "[EB:[EB[EB",
+  "[EI:[EI[EI",
+  "[EJ:[EJ[EJ",
+  "S:*",
+  "S*:Z",
+  "*S:Z",
+  "[S:[*",
+  "[*[S:Z",
+  "?[S:?[*",
+  "?[*?[S:Z",
+  "?[S:?[*",
+  "?[*?[S:Z",
+  "[S:[S[S",
+  "&:&",
+  "[&:[&[&",
+  "I:V",
+  "?[I:?[I",
+  "?[EB:?[EB",
+  "?[EI:?[EI",
+  "?[EJ:?[EJ",
+  "?S:?S",
+  "?[S:?[S",
+  "?P{}:?P{}",
+  "?[P{}:?[P{}",
+  "?[P{}:?[P{}",
+  "@:V",
+  "?@:V",
+  "[@:V",
+  "?[@:V",
+  "S:S",
+  "?S:?S",
+  "[S:[S[S",
+  "?[S:?[S?[S",
+  "?[S:?[S?[S",
+  "Z:?*",
+  "",
+  "",
+  "",
+  "",
+  "[@:[@[@",
+  "?[@:?[@?[@",
+  "",
+  "",
+  ":*",
+  ":*",
+  "",
+  ":?@",
+  ":EB",
+  ":*P{?*}",
+};
+
 alignas(16) static const ::android::TransactionCodeData ITestService_data = {
   .totalSize = sizeof(::android::TransactionCodeData),
   .backendType = "cpp",
   .names = ITestService_names,
   .count = 71,
+  .schemas = ITestService_schemas,
 };
 
 namespace android {
@@ -5492,11 +5567,16 @@ static const char* INoPrefixInterface_names[] = {
   "foo",
 };
 
+static const char* INoPrefixInterface_schemas[] = {
+  ":V",
+};
+
 alignas(16) static const ::android::TransactionCodeData INoPrefixInterface_data = {
   .totalSize = sizeof(::android::TransactionCodeData),
   .backendType = "cpp",
   .names = INoPrefixInterface_names,
   .count = 1,
+  .schemas = INoPrefixInterface_schemas,
 };
 
 namespace android {
@@ -5633,11 +5713,16 @@ static const char* INestedNoPrefixInterface_names[] = {
   "foo",
 };
 
+static const char* INestedNoPrefixInterface_schemas[] = {
+  ":V",
+};
+
 alignas(16) static const ::android::TransactionCodeData INestedNoPrefixInterface_data = {
   .totalSize = sizeof(::android::TransactionCodeData),
   .backendType = "cpp",
   .names = INestedNoPrefixInterface_names,
   .count = 1,
+  .schemas = INestedNoPrefixInterface_schemas,
 };
 
 namespace android {

@@ -1,6 +1,6 @@
 /*
  * This file is auto-generated.  DO NOT MODIFY.
- * Using: aidl --lang=cpp -Weverything -Wno-missing-permission-annotation -Werror --structured --version 2 --hash notfrozen --min_sdk_version current --log --ninja -d out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V2-cpp-source/gen/staging/android/aidl/test/trunk/ITrunkStableTest.cpp.d -h out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V2-cpp-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V2-cpp-source/gen/staging -Nsystem/tools/aidl/tests/trunk_stable_test system/tools/aidl/tests/trunk_stable_test/android/aidl/test/trunk/ITrunkStableTest.aidl
+ * Using: aidl --lang=cpp -Weverything -Wno-missing-permission-annotation -Werror --structured --version 2 --hash notfrozen --enable_binder_inspect --min_sdk_version current --log --ninja -d out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V2-cpp-source/gen/staging/android/aidl/test/trunk/ITrunkStableTest.cpp.d -h out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V2-cpp-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V2-cpp-source/gen/staging -Nsystem/tools/aidl/tests/trunk_stable_test system/tools/aidl/tests/trunk_stable_test/android/aidl/test/trunk/ITrunkStableTest.aidl
  *
  * DO NOT CHECK THIS FILE INTO A CODE TREE (e.g. git, etc..).
  * ALWAYS GENERATE THIS FILE FROM UPDATED AIDL COMPILER
@@ -346,11 +346,20 @@ static const char* ITrunkStableTest_names[] = {
   "repeatOtherParcelable",
 };
 
+static const char* ITrunkStableTest_schemas[] = {
+  "P{III}:P{III}",
+  "EB:EB",
+  "",
+  "*:V",
+  "P{II}:P{II}",
+};
+
 alignas(16) static const ::android::TransactionCodeData ITrunkStableTest_data = {
   .totalSize = sizeof(::android::TransactionCodeData),
   .backendType = "cpp",
   .names = ITrunkStableTest_names,
   .count = 5,
+  .schemas = ITrunkStableTest_schemas,
 };
 
 namespace android {
@@ -1062,11 +1071,19 @@ static const char* IMyCallback_names[] = {
   "repeatOtherParcelable",
 };
 
+static const char* IMyCallback_schemas[] = {
+  "P{III}:P{III}",
+  "EB:EB",
+  "",
+  "P{II}:P{II}",
+};
+
 alignas(16) static const ::android::TransactionCodeData IMyCallback_data = {
   .totalSize = sizeof(::android::TransactionCodeData),
   .backendType = "cpp",
   .names = IMyCallback_names,
   .count = 4,
+  .schemas = IMyCallback_schemas,
 };
 
 namespace android {
