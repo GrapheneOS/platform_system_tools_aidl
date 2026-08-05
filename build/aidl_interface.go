@@ -759,7 +759,8 @@ func aidlReverseDeps(ctx android.BottomUpMutatorContext) {
 	}
 	if ctx.ModuleName() == "aidl_metadata_json" {
 		// Necessary for building droid with partial analysis.
-		ctx.AddReverseDependency(ctx.Module(), nil, "droid")
+		// TODO(b/538270594): re-enable this
+		// ctx.AddReverseDependency(ctx.Module(), nil, "droid")
 	}
 
 }

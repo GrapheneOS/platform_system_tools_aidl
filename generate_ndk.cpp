@@ -25,6 +25,7 @@
 
 #include "aidl_typenames.h"
 #include "code_writer.h"
+#include "generate_parcel_schema.h"
 #include "io_delegate.h"
 #include "options.h"
 
@@ -746,6 +747,22 @@ void GenerateClassSource(CodeWriter& out, const AidlTypenames& types,
     functionNames = GetFunctionNames(defined_type);
   }
 
+  vector<std::string> schemas;
+  if (options.EnableBinderInspect()) {
+    int maxId = GetMaxId(defined_type);
+    if (maxId != -1) {
+      int functionCount = maxId + 1;
+      schemas.resize(functionCount);
+      for (const auto& method : defined_type.GetMethods()) {
+        if (method->GetId() >= functionCount) {
+          continue;
+        }
+        auto schema = GenerateMethodSchema(*method, types);
+        schemas[method->GetId()] = schema ? *schema : "";
+      }
+    }
+  }
+
   out << "static AIBinder_Class* " << GlobalClassVarGetterName(defined_type) << "() {\n";
   out.Indent();
 
@@ -764,9 +781,25 @@ void GenerateClassSource(CodeWriter& out, const AidlTypenames& types,
     out << "};\n";
   }
 
+  std::string codeToSchemas;
+  if (schemas.empty() || !options.EnableBinderInspect()) {
+    codeToSchemas = "nullptr";
+  } else {
+    codeToSchemas = GlobalClassVarGetterName(defined_type) + "_schemas";
+    out << "static const char* " << codeToSchemas << "[] = {\n";
+    out.Indent();
+    for (const auto& schema : schemas) {
+      out << "\"" << schema << "\",\n";
+    }
+    out.Dedent();
+    out << "};\n";
+  }
+
+  size_t count = std::max(functionNames.size(), schemas.size());
+
   out << "static AIBinder_Class* clazz" << " = ::ndk::ICInterface::defineClass(" << i_name
       << "::" << kDescriptor << ", " << on_transact << ", " << codeToFunction << ", "
-      << std::to_string(functionNames.size()) << ");\n";
+      << codeToSchemas << "," << std::to_string(count) << ");\n";
   out << "return clazz;\n";
   out.Dedent();
   out << "}\n\n";
