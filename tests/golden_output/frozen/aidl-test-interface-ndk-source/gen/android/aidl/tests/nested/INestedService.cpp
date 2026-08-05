@@ -1,6 +1,6 @@
 /*
  * This file is auto-generated.  DO NOT MODIFY.
- * Using: aidl --lang=ndk -Weverything -Wno-missing-permission-annotation -Werror -t --enable_binder_inspect --min_sdk_version current -pout/soong/.intermediates/system/tools/aidl/aidl-fixedsize-transitive_interface/preprocessed.aidl --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging/android/aidl/tests/nested/INestedService.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/nested/INestedService.aidl
+ * Using: aidl --lang=ndk -Weverything -Wno-missing-permission-annotation -Werror -t --min_sdk_version current -pout/soong/.intermediates/system/tools/aidl/aidl-fixedsize-transitive_interface/preprocessed.aidl --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging/android/aidl/tests/nested/INestedService.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/nested/INestedService.aidl
  *
  * DO NOT CHECK THIS FILE INTO A CODE TREE (e.g. git, etc..).
  * ALWAYS GENERATE THIS FILE FROM UPDATED AIDL COMPILER
@@ -71,11 +71,7 @@ static AIBinder_Class* get_g_aidl_android_aidl_tests_nested_INestedService_clazz
     "flipStatus",
     "flipStatusWithCallback",
   };
-  static const char* get_g_aidl_android_aidl_tests_nested_INestedService_clazz_schemas[] = {
-    "P{EB}:P{EB}",
-    "EB*:V",
-  };
-  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(INestedService::descriptor, _aidl_android_aidl_tests_nested_INestedService_onTransact, get_g_aidl_android_aidl_tests_nested_INestedService_clazz_names, get_g_aidl_android_aidl_tests_nested_INestedService_clazz_schemas,2);
+  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(INestedService::descriptor, _aidl_android_aidl_tests_nested_INestedService_onTransact, get_g_aidl_android_aidl_tests_nested_INestedService_clazz_names, 2);
   return clazz;
 }
 
@@ -299,10 +295,7 @@ static AIBinder_Class* get_g_aidl_android_aidl_tests_nested_INestedService_ICall
   static const char* get_g_aidl_android_aidl_tests_nested_INestedService_ICallback_clazz_names[] = {
     "done",
   };
-  static const char* get_g_aidl_android_aidl_tests_nested_INestedService_ICallback_clazz_schemas[] = {
-    "EB:V",
-  };
-  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(INestedService::ICallback::descriptor, _aidl_android_aidl_tests_nested_INestedService_ICallback_onTransact, get_g_aidl_android_aidl_tests_nested_INestedService_ICallback_clazz_names, get_g_aidl_android_aidl_tests_nested_INestedService_ICallback_clazz_schemas,1);
+  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(INestedService::ICallback::descriptor, _aidl_android_aidl_tests_nested_INestedService_ICallback_onTransact, get_g_aidl_android_aidl_tests_nested_INestedService_ICallback_clazz_names, 1);
   return clazz;
 }
 

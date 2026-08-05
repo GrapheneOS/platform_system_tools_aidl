@@ -1,6 +1,6 @@
 /*
  * This file is auto-generated.  DO NOT MODIFY.
- * Using: aidl --lang=ndk -Weverything -Wno-missing-permission-annotation -Werror -t --enable_binder_inspect --min_sdk_version current --log --ninja -d out/soong/.intermediates/system/tools/aidl/aidl_test_loggable_interface-ndk-source/gen/staging/android/aidl/loggable/ILoggableInterface.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl_test_loggable_interface-ndk-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl_test_loggable_interface-ndk-source/gen/staging -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/loggable/ILoggableInterface.aidl
+ * Using: aidl --lang=ndk -Weverything -Wno-missing-permission-annotation -Werror -t --min_sdk_version current --log --ninja -d out/soong/.intermediates/system/tools/aidl/aidl_test_loggable_interface-ndk-source/gen/staging/android/aidl/loggable/ILoggableInterface.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl_test_loggable_interface-ndk-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl_test_loggable_interface-ndk-source/gen/staging -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/loggable/ILoggableInterface.aidl
  *
  * DO NOT CHECK THIS FILE INTO A CODE TREE (e.g. git, etc..).
  * ALWAYS GENERATE THIS FILE FROM UPDATED AIDL COMPILER
@@ -215,10 +215,7 @@ static AIBinder_Class* get_g_aidl_android_aidl_loggable_ILoggableInterface_clazz
   static const char* get_g_aidl_android_aidl_loggable_ILoggableInterface_clazz_names[] = {
     "LogThis",
   };
-  static const char* get_g_aidl_android_aidl_loggable_ILoggableInterface_clazz_schemas[] = {
-    "",
-  };
-  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(ILoggableInterface::descriptor, _aidl_android_aidl_loggable_ILoggableInterface_onTransact, get_g_aidl_android_aidl_loggable_ILoggableInterface_clazz_names, get_g_aidl_android_aidl_loggable_ILoggableInterface_clazz_schemas,1);
+  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(ILoggableInterface::descriptor, _aidl_android_aidl_loggable_ILoggableInterface_onTransact, get_g_aidl_android_aidl_loggable_ILoggableInterface_clazz_names, 1);
   return clazz;
 }
 
@@ -515,10 +512,7 @@ static AIBinder_Class* get_g_aidl_android_aidl_loggable_ILoggableInterface_ISub_
   static const char* get_g_aidl_android_aidl_loggable_ILoggableInterface_ISub_clazz_names[] = {
     "Log",
   };
-  static const char* get_g_aidl_android_aidl_loggable_ILoggableInterface_ISub_clazz_schemas[] = {
-    "I:V",
-  };
-  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(ILoggableInterface::ISub::descriptor, _aidl_android_aidl_loggable_ILoggableInterface_ISub_onTransact, get_g_aidl_android_aidl_loggable_ILoggableInterface_ISub_clazz_names, get_g_aidl_android_aidl_loggable_ILoggableInterface_ISub_clazz_schemas,1);
+  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(ILoggableInterface::ISub::descriptor, _aidl_android_aidl_loggable_ILoggableInterface_ISub_onTransact, get_g_aidl_android_aidl_loggable_ILoggableInterface_ISub_clazz_names, 1);
   return clazz;
 }
 

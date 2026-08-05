@@ -53,9 +53,6 @@ bool ShouldForceDowngradeFor(CommunicationSide e);
 // could take a comment type argument in the future
 void GenerateAutoGenHeader(CodeWriter& out, const Options& options);
 
-// Get max transaction ID from given aidl interface.
-int GetMaxId(const AidlInterface& defined_type);
-
 // Get function names from given aidl interface.
 std::vector<std::string> GetFunctionNames(const AidlInterface& defined_type);
 

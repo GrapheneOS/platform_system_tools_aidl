@@ -1,6 +1,6 @@
 /*
  * This file is auto-generated.  DO NOT MODIFY.
- * Using: aidl --lang=cpp -Weverything -Wno-missing-permission-annotation -Werror --enable_binder_inspect --min_sdk_version current --log --ninja -d out/soong/.intermediates/system/tools/aidl/aidl_test_loggable_interface-cpp-source/gen/staging/android/aidl/loggable/ILoggableInterface.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl_test_loggable_interface-cpp-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl_test_loggable_interface-cpp-source/gen/staging -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/loggable/ILoggableInterface.aidl
+ * Using: aidl --lang=cpp -Weverything -Wno-missing-permission-annotation -Werror --min_sdk_version current --log --ninja -d out/soong/.intermediates/system/tools/aidl/aidl_test_loggable_interface-cpp-source/gen/staging/android/aidl/loggable/ILoggableInterface.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl_test_loggable_interface-cpp-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl_test_loggable_interface-cpp-source/gen/staging -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/loggable/ILoggableInterface.aidl
  *
  * DO NOT CHECK THIS FILE INTO A CODE TREE (e.g. git, etc..).
  * ALWAYS GENERATE THIS FILE FROM UPDATED AIDL COMPILER
@@ -252,16 +252,11 @@ static const char* ILoggableInterface_names[] = {
   "LogThis",
 };
 
-static const char* ILoggableInterface_schemas[] = {
-  "",
-};
-
 alignas(16) static const ::android::TransactionCodeData ILoggableInterface_data = {
   .totalSize = sizeof(::android::TransactionCodeData),
   .backendType = "cpp",
   .names = ILoggableInterface_names,
   .count = 1,
-  .schemas = ILoggableInterface_schemas,
 };
 
 namespace android {
@@ -603,16 +598,11 @@ static const char* ISub_names[] = {
   "Log",
 };
 
-static const char* ISub_schemas[] = {
-  "I:V",
-};
-
 alignas(16) static const ::android::TransactionCodeData ISub_data = {
   .totalSize = sizeof(::android::TransactionCodeData),
   .backendType = "cpp",
   .names = ISub_names,
   .count = 1,
-  .schemas = ISub_schemas,
 };
 
 namespace android {

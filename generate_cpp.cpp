@@ -41,8 +41,6 @@
 #include "logging.h"
 #include "options.h"
 
-#include "generate_parcel_schema.h"
-
 using android::base::Join;
 using android::base::StringPrintf;
 using std::set;
@@ -681,34 +679,6 @@ void GenerateServerSource(CodeWriter& out, const AidlInterface& interface,
     out.Dedent();
     out << "};\n\n";
 
-    std::string codeToSchemas = "nullptr";
-    vector<std::string> schemas;
-    if (options.EnableBinderInspect()) {
-      int maxId = GetMaxId(interface);
-      if (maxId != -1) {
-        int functionCount = maxId + 1;
-        schemas.resize(functionCount);
-        for (const auto& method : interface.GetMethods()) {
-          if (method->GetId() >= functionCount) {
-            continue;
-          }
-          auto schema = GenerateMethodSchema(*method, typenames);
-          schemas[method->GetId()] = schema ? *schema : "";
-        }
-      }
-
-      codeToSchemas = ClassName(interface, ClassNames::INTERFACE) + "_schemas";
-      out << "static const char* " << codeToSchemas << "[] = {\n";
-      out.Indent();
-      for (const auto& schema : schemas) {
-        out << "\"" << schema << "\",\n";
-      }
-      out.Dedent();
-      out << "};\n\n";
-    }
-
-    size_t count = std::max(functionNames.size(), schemas.size());
-
     transactionCodeData = ClassName(interface, ClassNames::INTERFACE) + "_" + kTransactionData;
     out << "alignas(16) static const ::android::TransactionCodeData " << transactionCodeData
         << " = {\n";
@@ -716,8 +686,7 @@ void GenerateServerSource(CodeWriter& out, const AidlInterface& interface,
     out << ".totalSize = sizeof(::android::TransactionCodeData),\n";
     out << ".backendType = \"cpp\",\n";
     out << ".names = " << codeToFunction << ",\n";
-    out << ".count = " << std::to_string(count) << ",\n";
-    out << ".schemas = " << codeToSchemas << ",\n";
+    out << ".count = " << std::to_string(functionNames.size()) << ",\n";
     out.Dedent();
     out << "};\n\n";
   }
