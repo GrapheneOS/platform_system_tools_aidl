@@ -80,6 +80,7 @@ func addCppLibrary(mctx android.DefaultableHookContext, i *aidlInterface, versio
 		GenLog:              genLog,
 		Version:             i.versionForInitVersionCompat(version),
 		GenTrace:            genTrace,
+		GenBinderInspect:    mctx.Config().Debuggable(),
 		Unstable:            i.properties.Unstable,
 		NotFrozen:           notFrozen,
 		RequireFrozenReason: requireFrozenReason,

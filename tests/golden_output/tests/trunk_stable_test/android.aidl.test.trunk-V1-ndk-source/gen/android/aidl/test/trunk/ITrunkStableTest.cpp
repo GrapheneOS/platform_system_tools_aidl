@@ -1,6 +1,6 @@
 /*
  * This file is auto-generated.  DO NOT MODIFY.
- * Using: aidl --lang=ndk --structured --version 1 --hash c294a8f61da748b69ce6a09db92094e68c67614a -t --min_sdk_version current --log --ninja -d out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V1-ndk-source/gen/staging/android/aidl/test/trunk/ITrunkStableTest.cpp.d -h out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V1-ndk-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V1-ndk-source/gen/staging -Nsystem/tools/aidl/tests/trunk_stable_test/aidl_api/android.aidl.test.trunk/1 system/tools/aidl/tests/trunk_stable_test/aidl_api/android.aidl.test.trunk/1/android/aidl/test/trunk/ITrunkStableTest.aidl
+ * Using: aidl --lang=ndk --structured --version 1 --hash c294a8f61da748b69ce6a09db92094e68c67614a -t --enable_binder_inspect --min_sdk_version current --log --ninja -d out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V1-ndk-source/gen/staging/android/aidl/test/trunk/ITrunkStableTest.cpp.d -h out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V1-ndk-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/tests/trunk_stable_test/android.aidl.test.trunk-V1-ndk-source/gen/staging -Nsystem/tools/aidl/tests/trunk_stable_test/aidl_api/android.aidl.test.trunk/1 system/tools/aidl/tests/trunk_stable_test/aidl_api/android.aidl.test.trunk/1/android/aidl/test/trunk/ITrunkStableTest.aidl
  *
  * DO NOT CHECK THIS FILE INTO A CODE TREE (e.g. git, etc..).
  * ALWAYS GENERATE THIS FILE FROM UPDATED AIDL COMPILER
@@ -245,7 +245,13 @@ static AIBinder_Class* get_g_aidl_android_aidl_test_trunk_ITrunkStableTest_clazz
     "repeatUnion",
     "callMyCallback",
   };
-  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(ITrunkStableTest::descriptor, _aidl_android_aidl_test_trunk_ITrunkStableTest_onTransact, get_g_aidl_android_aidl_test_trunk_ITrunkStableTest_clazz_names, 4);
+  static const char* get_g_aidl_android_aidl_test_trunk_ITrunkStableTest_clazz_schemas[] = {
+    "P{II}:P{II}",
+    "EB:EB",
+    "",
+    "*:V",
+  };
+  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(ITrunkStableTest::descriptor, _aidl_android_aidl_test_trunk_ITrunkStableTest_onTransact, get_g_aidl_android_aidl_test_trunk_ITrunkStableTest_clazz_names, get_g_aidl_android_aidl_test_trunk_ITrunkStableTest_clazz_schemas,4);
   return clazz;
 }
 
@@ -979,7 +985,12 @@ static AIBinder_Class* get_g_aidl_android_aidl_test_trunk_ITrunkStableTest_IMyCa
     "repeatEnum",
     "repeatUnion",
   };
-  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(ITrunkStableTest::IMyCallback::descriptor, _aidl_android_aidl_test_trunk_ITrunkStableTest_IMyCallback_onTransact, get_g_aidl_android_aidl_test_trunk_ITrunkStableTest_IMyCallback_clazz_names, 3);
+  static const char* get_g_aidl_android_aidl_test_trunk_ITrunkStableTest_IMyCallback_clazz_schemas[] = {
+    "P{II}:P{II}",
+    "EB:EB",
+    "",
+  };
+  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(ITrunkStableTest::IMyCallback::descriptor, _aidl_android_aidl_test_trunk_ITrunkStableTest_IMyCallback_onTransact, get_g_aidl_android_aidl_test_trunk_ITrunkStableTest_IMyCallback_clazz_names, get_g_aidl_android_aidl_test_trunk_ITrunkStableTest_IMyCallback_clazz_schemas,3);
   return clazz;
 }
 
