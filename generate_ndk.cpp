@@ -366,7 +366,8 @@ void GenerateHeaderIncludes(CodeWriter& out, const AidlTypenames& types,
   out << "\n";
 
   if (v.includes.count("cassert")) {
-    // TODO(b/31559095) bionic on host should define __assert2
+    // Fallback for non-Bionic host platforms (e.g., glibc) that do not define
+    // __assert2. See b/31559095 for context.
     out << "#ifndef __BIONIC__\n#define __assert2(a,b,c,d) ((void)0)\n#endif\n\n";
   }
 }
@@ -1153,7 +1154,8 @@ void GenerateServerHeader(CodeWriter& out, const AidlTypenames& types,
   // the same as the implementation version
   // See b/222347502 for context.
   out << "#include <cassert>\n\n";
-  // TODO(b/31559095) bionic on host should define __assert2
+  // Fallback for non-Bionic host platforms (e.g., glibc) that do not define
+  // __assert2. See b/31559095 for context.
   out << "#ifndef __BIONIC__\n#ifndef __assert2\n#define __assert2(a,b,c,d) "
          "((void)0)\n#endif\n#endif\n";
   out << "\n";
