@@ -52,9 +52,9 @@ class AidlNdkTrunkStableTest : public testing::Test {
 };
 
 TEST_F(AidlNdkTrunkStableTest, GetInterfaceVersion) {
-  // TODO(b/292539129) this should be done with an annotation instead of ifdefs
-  // We have to match on a single char with #if, even though it is
-  // really "enabled"/"disabled"
+  // This is implemented using ifdefs instead of annotations, requiring matching
+  // on a single character with #if even though it represents an enabled/disabled
+  // state. See b/292539129 for context.
   int32_t ver = 0;
   auto status = service_->getInterfaceVersion(&ver);
   ASSERT_TRUE(status.isOk());
