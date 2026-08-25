@@ -183,8 +183,6 @@ class Options final {
 
   bool GenMockall() const { return gen_mockall_; }
 
-  bool EnableBinderInspect() const { return enable_binder_inspect_; }
-
   bool DependencyFileNinja() const { return dependency_file_ninja_; }
 
   const string& PreviousApiDir() const { return previous_api_dir_; }
@@ -258,7 +256,6 @@ class Options final {
   bool gen_traces_ = false;
   bool gen_transaction_names_ = false;
   bool gen_mockall_ = false;
-  bool enable_binder_inspect_ = false;
   bool dependency_file_ninja_ = false;
   string previous_api_dir_;
   bool structured_ = false;

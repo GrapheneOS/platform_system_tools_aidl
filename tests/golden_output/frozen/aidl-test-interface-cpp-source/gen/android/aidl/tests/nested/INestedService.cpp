@@ -1,6 +1,6 @@
 /*
  * This file is auto-generated.  DO NOT MODIFY.
- * Using: aidl --lang=cpp -Weverything -Wno-missing-permission-annotation -Werror --enable_binder_inspect --min_sdk_version current -pout/soong/.intermediates/system/tools/aidl/aidl-fixedsize-transitive_interface/preprocessed.aidl --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-cpp-source/gen/staging/android/aidl/tests/nested/INestedService.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl-test-interface-cpp-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-cpp-source/gen/staging -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/nested/INestedService.aidl
+ * Using: aidl --lang=cpp -Weverything -Wno-missing-permission-annotation -Werror --min_sdk_version current -pout/soong/.intermediates/system/tools/aidl/aidl-fixedsize-transitive_interface/preprocessed.aidl --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-cpp-source/gen/staging/android/aidl/tests/nested/INestedService.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl-test-interface-cpp-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-cpp-source/gen/staging -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/nested/INestedService.aidl
  *
  * DO NOT CHECK THIS FILE INTO A CODE TREE (e.g. git, etc..).
  * ALWAYS GENERATE THIS FILE FROM UPDATED AIDL COMPILER
@@ -111,17 +111,11 @@ static const char* INestedService_names[] = {
   "flipStatusWithCallback",
 };
 
-static const char* INestedService_schemas[] = {
-  "P{EB}:P{EB}",
-  "EB*:V",
-};
-
 alignas(16) static const ::android::TransactionCodeData INestedService_data = {
   .totalSize = sizeof(::android::TransactionCodeData),
   .backendType = "cpp",
   .names = INestedService_names,
   .count = 2,
-  .schemas = INestedService_schemas,
 };
 
 namespace android {
@@ -326,16 +320,11 @@ static const char* ICallback_names[] = {
   "done",
 };
 
-static const char* ICallback_schemas[] = {
-  "EB:V",
-};
-
 alignas(16) static const ::android::TransactionCodeData ICallback_data = {
   .totalSize = sizeof(::android::TransactionCodeData),
   .backendType = "cpp",
   .names = ICallback_names,
   .count = 1,
-  .schemas = ICallback_schemas,
 };
 
 namespace android {
