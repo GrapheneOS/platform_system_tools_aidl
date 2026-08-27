@@ -1,6 +1,6 @@
 /*
  * This file is auto-generated.  DO NOT MODIFY.
- * Using: aidl --lang=ndk -Weverything -Wno-missing-permission-annotation -Werror -t --enable_binder_inspect --min_sdk_version current -pout/soong/.intermediates/system/tools/aidl/aidl-fixedsize-transitive_interface/preprocessed.aidl --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging/android/aidl/tests/ArrayOfInterfaces.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/ArrayOfInterfaces.aidl
+ * Using: aidl --lang=ndk -Weverything -Wno-missing-permission-annotation -Werror -t --min_sdk_version current -pout/soong/.intermediates/system/tools/aidl/aidl-fixedsize-transitive_interface/preprocessed.aidl --ninja -d out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging/android/aidl/tests/ArrayOfInterfaces.cpp.d -h out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/include/staging -o out/soong/.intermediates/system/tools/aidl/aidl-test-interface-ndk-source/gen/staging -Nsystem/tools/aidl/tests system/tools/aidl/tests/android/aidl/tests/ArrayOfInterfaces.aidl
  *
  * DO NOT CHECK THIS FILE INTO A CODE TREE (e.g. git, etc..).
  * ALWAYS GENERATE THIS FILE FROM UPDATED AIDL COMPILER
@@ -62,7 +62,7 @@ static binder_status_t _aidl_android_aidl_tests_ArrayOfInterfaces_IEmptyInterfac
 }
 
 static AIBinder_Class* get_g_aidl_android_aidl_tests_ArrayOfInterfaces_IEmptyInterface_clazz() {
-  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(ArrayOfInterfaces::IEmptyInterface::descriptor, _aidl_android_aidl_tests_ArrayOfInterfaces_IEmptyInterface_onTransact, nullptr, nullptr,0);
+  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(ArrayOfInterfaces::IEmptyInterface::descriptor, _aidl_android_aidl_tests_ArrayOfInterfaces_IEmptyInterface_onTransact, nullptr, 0);
   return clazz;
 }
 
@@ -199,10 +199,7 @@ static AIBinder_Class* get_g_aidl_android_aidl_tests_ArrayOfInterfaces_IMyInterf
   static const char* get_g_aidl_android_aidl_tests_ArrayOfInterfaces_IMyInterface_clazz_names[] = {
     "methodWithInterfaces",
   };
-  static const char* get_g_aidl_android_aidl_tests_ArrayOfInterfaces_IMyInterface_clazz_schemas[] = {
-    "*?*[*[*?[*?[*:?[*[*[*?[*?[*",
-  };
-  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(ArrayOfInterfaces::IMyInterface::descriptor, _aidl_android_aidl_tests_ArrayOfInterfaces_IMyInterface_onTransact, get_g_aidl_android_aidl_tests_ArrayOfInterfaces_IMyInterface_clazz_names, get_g_aidl_android_aidl_tests_ArrayOfInterfaces_IMyInterface_clazz_schemas,1);
+  static AIBinder_Class* clazz = ::ndk::ICInterface::defineClass(ArrayOfInterfaces::IMyInterface::descriptor, _aidl_android_aidl_tests_ArrayOfInterfaces_IMyInterface_onTransact, get_g_aidl_android_aidl_tests_ArrayOfInterfaces_IMyInterface_clazz_names, 1);
   return clazz;
 }
 
