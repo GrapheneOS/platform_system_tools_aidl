@@ -32,32 +32,6 @@ license {
     ],
 }
 
-cc_library_headers {
-    name: "libbinder_schema_headers",
-    host_supported: true,
-    vendor_available: true,
-    product_available: true,
-    recovery_available: true,
-    native_bridge_supported: true,
-    min_sdk_version: "29",
-    cmake_snapshot_supported: true,
-    export_include_dirs: ["include_schema"],
-    target: {
-        windows: {
-            enabled: true,
-        },
-    },
-    visibility: [
-        "//system/tools/aidl:__subpackages__",
-        "//frameworks/native/libs/binder:__subpackages__",
-        "//frameworks/native/cmds/binder_inspect",
-    ],
-    apex_available: [
-        "//apex_available:platform",
-        "//apex_available:anyapex",
-    ],
-}
-
 cc_defaults {
     name: "aidl_defaults",
     cflags: [
@@ -90,7 +64,6 @@ cc_defaults {
     header_libs: [
         "libgtest_prod_headers",
         "libaidl_transactions",
-        "libbinder_schema_headers",
     ],
     static_libs: [
         "libbase",
@@ -148,7 +121,6 @@ cc_library_static {
         "diagnostics.cpp",
         "generate_aidl_mappings.cpp",
         "generate_cpp.cpp",
-        "generate_parcel_schema.cpp",
         "generate_cpp_analyzer.cpp",
         "generate_java_binder.cpp",
         "generate_java.cpp",
@@ -227,7 +199,6 @@ cc_test {
         "tests/fake_io_delegate.cpp",
         "tests/main.cpp",
         "tests/test_util.cpp",
-        "generate_parcel_schema_unittest.cpp",
     ],
 
     static_libs: [
